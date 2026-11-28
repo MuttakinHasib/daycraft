@@ -61,7 +61,7 @@ interface MonthYearWheelProps {
 }
 
 /** The month's days in weeks, with hue dots; days of the neighbouring months are dimmed. */
-function DayGrid({ shown, selected, today, onPick }: DayGridProps) {
+export function DayGrid({ shown, selected, today, onPick }: DayGridProps) {
   const dates = monthGrid(shown);
   const dots = useWeekDots(dates);
   const weeks = Array.from({ length: dates.length / 7 }, (_, week) => dates.slice(week * 7, week * 7 + 7));

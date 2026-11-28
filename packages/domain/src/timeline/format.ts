@@ -100,6 +100,14 @@ export function formatRelativeDate(date: ISODate, today: ISODate): string {
   return formatShortDate(date);
 }
 
+/** `Today · Nov 17`, `Tomorrow · Nov 18`, else `Thu, Nov 19`: the Date row and the date drawer's chip. */
+export function dateSummary(date: ISODate, today: ISODate): string {
+  const relative = formatRelativeDate(date, today);
+  return relative === 'Today' || relative === 'Tomorrow' || relative === 'Yesterday'
+    ? `${relative} · ${formatMonthDay(date)}`
+    : relative;
+}
+
 /** The parts of Plan's date title and subline. */
 /** The month's name (1–12), or its first three letters when `short`. */
 export function monthName(month: number, short = false): string {

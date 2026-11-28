@@ -9,7 +9,7 @@ import {
 } from '@daycraft/domain';
 import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Keyboard, ScrollView, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -24,6 +24,7 @@ import { activityRepository } from '@/data/activity-store';
 import { markJustCreated } from '@/features/plan/plan-state';
 
 import { confirmDiscard } from './discard';
+import { DateDrawer } from './date-drawer';
 import { ColourRow } from './spine-colour-row';
 import { IconRow } from './spine-icon-row';
 import { IdentityRow } from './spine-identity';
@@ -48,9 +49,10 @@ interface CreateTaskSheetProps {
  * centred "New task" · accent confirm check) → identity row → ICON row → WHEN card → COLOR row →
  * SUBTASKS → NOTES, and no bottom CTA — the header check commits the entry's defaults as a real
  * task. The route's slide-up carries the sheet's motion, and dragging the header pulls the sheet
- * down to dismiss it. WHEN rows, the dashed ⋯ and + swatches are inert until their drawers land
- * (tickets 02–05); subtasks and notes are not editable yet (ticket 06). Closing with unsaved
- * changes asks first — the discard guard replaces native swipe-to-dismiss.
+ * down to dismiss it. The Date row opens the date drawer; Time, Repeat, the dashed ⋯ and +
+ * swatches are inert until their drawers land (tickets 03–05); subtasks and notes are not editable
+ * yet (ticket 06). Closing with unsaved changes asks first — the discard guard replaces native
+ * swipe-to-dismiss.
  */
 export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
   const toast = useToast();
@@ -61,6 +63,9 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
   const [draft, setDraft] = useState(initial);
   // Set once saving or discarding is done, so leaving skips the unsaved-changes question.
   const [leaving, setLeaving] = useState(false);
+  // One drawer at a time: the slot holds the open drawer (Date now; Time, Repeat, Color next), so
+  // opening one closes any other, and null returns to the sheet.
+  const [drawer, setDrawer] = useState<'date' | null>(null);
   const dirty = draftChanged(saved, draft);
   const change = (changes: Partial<ActivityInput>) => setDraft((current) => ({ ...current, ...changes }));
 
@@ -141,13 +146,31 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
               onChangeTitle={(title) => change({ title })}
             />
             <IconRow icon={draft.icon} hue={draft.hue} title={draft.title} onPick={(icon) => change({ icon })} />
-            <WhenCard draft={draft} today={today} />
+            <WhenCard
+              draft={draft}
+              today={today}
+              onPressDate={() => {
+                Keyboard.dismiss();
+                setDrawer('date');
+              }}
+            />
             <ColourRow hue={draft.hue} onSelect={(hue) => change({ hue })} />
             <SubtasksSection hue={draft.hue} subtasks={draft.subtasks} />
             <NotesSection notes={draft.notes} />
           </ScrollView>
         </GlassPanel>
       </Animated.View>
+      {drawer === 'date' && (
+        <DateDrawer
+          date={draft.date}
+          today={today}
+          onClose={() => setDrawer(null)}
+          onCommit={(date) => {
+            change({ date });
+            setDrawer(null);
+          }}
+        />
+      )}
     </View>
   );
 }
