@@ -83,17 +83,18 @@ interface DrawerHeaderProps {
   /** The live value beside the centred title: the picked date, the derived duration, the summary. */
   chip?: string;
   onClose: () => void;
-  /** The accent check: commits the drawer's value back to the sheet and closes the drawer. */
-  onConfirm: () => void;
+  /** The accent check: commits the drawer's value back to the sheet and closes the drawer. Absent
+   * when the drawer commits on tap instead (the date drawer). */
+  onConfirm?: () => void;
   /** What the check says to VoiceOver, such as "Set date". */
-  confirmLabel: string;
+  confirmLabel?: string;
   confirmDisabled?: boolean;
 }
 
 /**
  * The drawer's chrome, per the header pattern (interaction-patterns "Sheet headers: confirm check"):
- * a grabber and a × that both close, the centred title with its value chip, and the filled accent
- * check that commits. There is no bottom CTA anywhere on a drawer.
+ * a grabber and a × that both close, the centred title with its value chip, and — for drawers that
+ * commit explicitly — the filled accent check. There is no bottom CTA anywhere on a drawer.
  */
 export function DrawerHeader({
   title,
@@ -129,18 +130,22 @@ export function DrawerHeader({
             </View>
           )}
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={confirmLabel}
-          accessibilityState={{ disabled: confirmDisabled }}
-          disabled={confirmDisabled}
-          onPress={onConfirm}
-          className={cn('size-11 items-center justify-center rounded-full bg-accent active:opacity-85', {
-            'opacity-50': confirmDisabled,
-          })}
-        >
-          <Icon name="check" size={20} strokeWidth={2.4} colorClassName="text-on-accent" />
-        </Pressable>
+        {onConfirm ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={confirmLabel}
+            accessibilityState={{ disabled: confirmDisabled }}
+            disabled={confirmDisabled}
+            onPress={onConfirm}
+            className={cn('size-11 items-center justify-center rounded-full bg-accent active:opacity-85', {
+              'opacity-50': confirmDisabled,
+            })}
+          >
+            <Icon name="check" size={20} strokeWidth={2.4} colorClassName="text-on-accent" />
+          </Pressable>
+        ) : (
+          <View className="size-11" />
+        )}
       </View>
     </View>
   );
