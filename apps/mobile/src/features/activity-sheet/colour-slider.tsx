@@ -18,6 +18,9 @@ interface ColourSliderProps {
 const THUMB = 30;
 const STEP = 0.05;
 
+/** The hue track's full spectrum, red → yellow → green → cyan → blue → magenta → red. */
+export const RAINBOW = 'linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)';
+
 /** A gradient track with a round thumb: drag or tap along it; screen readers step it in 5% increments. */
 export function ColourSlider({
   value,

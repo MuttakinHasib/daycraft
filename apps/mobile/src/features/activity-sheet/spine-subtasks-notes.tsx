@@ -2,15 +2,12 @@ import type { ActivityColor, SubtaskInput } from '@daycraft/domain';
 import { useRef, useState, type ComponentRef, type Ref } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { colorValue, Icon, inkClassOn, SectionLabel } from '@/components/ui';
+import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD, SectionLabel } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
 const ADD_ROW = 'Add subtask';
 const NOTES_PLACEHOLDER = 'Add a note…';
-
-// iOS draws a single-line field's text below center when it has a line height; 0 leaves the font's own.
-const ONE_LINE_FIELD = { lineHeight: 0 };
 
 let nextDraftKey = 0;
 
@@ -121,7 +118,7 @@ export function SubtasksSection({ hue, subtasks, onChangeSubtasks }: SubtasksSec
         {[
           ...subtasks.map((subtask, index) => (
             <SubtaskRow
-              key={subtask.id ?? `row-${index}`}
+              key={subtask.id}
               subtask={subtask}
               index={index}
               hue={hue}

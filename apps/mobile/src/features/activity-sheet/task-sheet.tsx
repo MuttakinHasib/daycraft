@@ -139,9 +139,11 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
     ]);
   };
 
-  // Closing through the drag runs the same guard: Discard closes, Keep editing springs back below.
-  const requestClose = () => {
-    if (dirty) confirmDiscard(() => setLeaving(true));
+  // Closing through the drag runs the same guard: Discard leaves (the route's slide-down takes over
+  // from the dragged offset); when the guard cancels ("Keep editing"), its callback springs the
+  // sheet back below so it doesn't stay stuck at the drag.
+  const requestClose = (onCancelled: () => void) => {
+    if (dirty) confirmDiscard(() => setLeaving(true), onCancelled);
     else setLeaving(true);
   };
 
@@ -159,8 +161,9 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
       const pulled = event.translationY > DISMISS_TRANSLATION && event.velocityY >= 0;
       const flicked = event.velocityY > DISMISS_VELOCITY;
       if (pulled || flicked) {
-        // The route's slide-down takes over from wherever the drag left the sheet.
-        requestClose();
+        // On a real close the route's slide-down takes over from wherever the drag left the sheet;
+        // a cancelled guard ("Keep editing") springs the sheet back to rest.
+        requestClose(() => dragY.set(withSpring(0, springs.snap)));
         return;
       }
       dragY.set(withSpring(0, springs.snap));

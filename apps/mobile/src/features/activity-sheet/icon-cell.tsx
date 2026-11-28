@@ -1,0 +1,32 @@
+import type { ActivityColor, IconName } from '@daycraft/domain';
+import { Pressable, View } from 'react-native';
+
+import { colorValue, Icon, inkClassOn } from '@/components/ui';
+import { cn } from '@/lib/cn';
+
+const ICON_CELL_WIDTH = `${100 / 6}%` as const;
+
+interface IconCellProps {
+  icon: IconName;
+  color: ActivityColor;
+  selected: boolean;
+  onPress: () => void;
+}
+
+/** One icon in the six-column picker grid, tinted with `color` when selected. Shared by the Colour & icon sheet and the icon drawer. */
+export function IconCell({ icon, color, selected, onPress }: IconCellProps) {
+  return (
+    <View style={{ width: ICON_CELL_WIDTH }} className="items-center">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={icon}
+        accessibilityState={{ selected }}
+        onPress={onPress}
+        style={selected ? { backgroundColor: colorValue(color) } : undefined}
+        className={cn('size-11 items-center justify-center rounded-full', { 'bg-sunken': !selected })}
+      >
+        <Icon name={icon} size={20} colorClassName={selected ? inkClassOn(color) : 'text-ink-muted'} />
+      </Pressable>
+    </View>
+  );
+}

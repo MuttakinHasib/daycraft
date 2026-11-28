@@ -28,8 +28,8 @@ interface TimeDrawerProps {
 
 /**
  * "Pick a time": the dual start → end wheels with a live duration chip in the header, and Anytime
- * for a task that keeps its date without a time. Nothing touches the sheet until the header check
- * commits — the same pattern as the date drawer.
+ * for a task that keeps its date without a time. The wheels stage the schedule; nothing reaches the
+ * sheet until the header check commits it (the date drawer commits on tap instead, with no check).
  */
 export function TimeDrawer({ start, durationMinutes, fallbackStart, onClose, onCommit }: TimeDrawerProps) {
   const initialStart = clampStart(start ?? fallbackStart);

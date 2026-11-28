@@ -2,13 +2,11 @@ import type { ActivityColor, IconName, SubtaskInput } from '@daycraft/domain';
 import { useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { colorValue, Icon, inkClassOn, strokeColor } from '@/components/ui';
+import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD, strokeColor } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
 const TABULAR = { fontVariant: ['tabular-nums' as const] };
-// iOS draws a single-line field's text below center when it has a line height; 0 leaves the font's own.
-const ONE_LINE_FIELD = { lineHeight: 0 };
 
 let nextDraftKey = 0;
 
