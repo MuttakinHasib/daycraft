@@ -45,15 +45,16 @@ The **Onboarding flow**, the **Habits tab**, and the **create sheets and pickers
 | `project-board` | Project detail, Board (kanban) view |
 | `journal` | More → Journal: mood, prompt, entry, history |
 | `sheet-detail` | Activity detail sheet (tinted hue header, info rows, subtasks, Start focus) |
-| `sheet-new-task` | Create task sheet (v3, Liquid Glass): icon picker, When (date, start → end with derived duration), color presets + custom color |
-| `sheet-new-event` | Create event sheet (v3, Liquid Glass): icon picker, When (date + time range), Where, color presets |
-| `sheet-new-habit` | Create habit sheet (v3, Liquid Glass): icon picker, check-in type (once a day / count × per day), repeats with streak rule, reminder, color presets |
-| `sheet-new-goal` | Create goal sheet (v3, Liquid Glass): icon picker, target date, milestones, color presets |
+| `sheet-new-task` | Create task sheet (v3, Liquid Glass): icon picker, When (date, start → end with derived duration), color presets + custom color, subtasks card and notes; confirm check in the header |
+| `sheet-edit-task` | Edit task sheet (v3, Liquid Glass): the same sheet filled in — done subtask, notes — with a Delete task danger row and the header check |
+| `sheet-new-event` | Create event sheet (v3, Liquid Glass): icon picker, When (date + time range), Where, color presets; confirm check in the header |
+| `sheet-new-habit` | Create habit sheet (v3, Liquid Glass): icon picker, check-in type (once a day / count × per day), repeats with streak rule, reminder, color presets; confirm check in the header |
+| `sheet-new-goal` | Create goal sheet (v3, Liquid Glass): icon picker, target date, milestones, color presets; confirm check in the header |
 | `sheet-new-routine` | New routine sheet (previous generation) |
-| `sheet-time-picker` | Time drawer over Create task (v3, Liquid Glass): start → end wheels in a selection pill, derived-duration chip, Set time |
-| `sheet-color-picker` | Color drawer over Create task (v3, Liquid Glass): hue + darkness sliders, presets grid with live icon preview, Set color |
+| `sheet-time-picker` | Time drawer over Create task (v3, Liquid Glass): start → end wheels in a selection pill, derived-duration chip; confirm check in the drawer header |
+| `sheet-color-picker` | Color drawer over Create task (v3, Liquid Glass): hue + darkness sliders, presets grid with live icon preview; confirm check in the drawer header |
 | `goal-detail` | Goal detail (v3): hero with progress ring, target date and linked-task count, checkable milestones (done / NEXT chip / due), planned tasks with timeline slots, add milestone |
-| `sheet-repeat-picker.png` | Repeat drawer over Create task (v3, Liquid Glass): live summary (“Mon, Tue, Wed, and Fri”), seven day toggles, quick preset chips |
+| `sheet-repeat-picker.png` | Repeat drawer over Create task (v3, Liquid Glass): live summary (“Mon, Tue, Wed, and Fri”), seven day toggles, quick preset chips; confirm check in the drawer header |
 | `focus.png` | v3 Focus: immersive session — ambient ember glow, gradient countdown ring in the task hue, glass task capsule, ambient-sound tiles (None / Rain / Waves / Forest / Cafe, “None” included), −5 / Pause / +5, End session, notifications off |
 | `toast` | Onboarding success toast component: check, “Today is set up”, Replay |
 | `sheet-month-picker` | Month picker sheet (tap the date title) |

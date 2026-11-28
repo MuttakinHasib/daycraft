@@ -64,9 +64,9 @@ Entry: first tab. File: `screens/phone/dark/plan.png` (v2 prototype render; v3 c
 
 ```
 FAB → Add menu sheet ── tile ──→ Create task / Create event / Create habit /
-                                   Create goal sheet → CTA → item on Plan
-        └─ Time row  → Time drawer  → Set time
-        └─ "+" swatch → Color drawer → Set color
+                                   Create goal sheet → header check → item on Plan
+        └─ Time row  → Time drawer  → check in the drawer header
+        └─ "+" swatch → Color drawer → check in the drawer header
         └─ From Inbox card → plan an inbox thought (Task flow pre-filled)
 ```
 
@@ -75,12 +75,17 @@ FAB → Add menu sheet ── tile ──→ Create task / Create event / Create
 tiles: **Task** (block time), **Event** (already set), **Habit** (one tap),
 **Routine** (step by step), **Goal** (aim further), **Capture** (park a thought).
 
-**Shared create-sheet spine** — every sheet is: grabber → `New {type}` + close →
-**identity row** (hue tile + name, a live preview) → **ICON** row (type-flavored set
-+ dashed More) → type-specific cards → **COLOR** (9 presets + dashed "+") → accent
-CTA `Create {type}`. Tasks and events carry a **Repeat** row in WHEN (default
-Never); habits carry their schedule as weekday toggles — three flavors of the same
-"when does this come back?" question.
+**Shared create-sheet spine** — every sheet is: grabber → header (× in a glass
+circle · centred `New {type}` · filled accent check — the confirm; there is no
+bottom CTA) → **identity row** (hue tile + name, a live preview) → **ICON** row
+(type-flavored set + dashed More) → type-specific cards → **COLOR** (9 presets +
+dashed "+"). Tasks and events carry a **Repeat** row in WHEN (default Never);
+habits carry their schedule as weekday toggles — three flavors of the same
+"when does this come back?" question. Tasks end with **SUBTASKS** (a card of
+subtask rows — open ring or filled check tile, hairlines between, an "Add
+subtask" row) and a **NOTES** field after COLOR. Editing an existing activity
+reuses the same sheet filled in ([sheet-edit-task.png](screens/phone/dark/sheet-edit-task.png))
+with a **Delete task** danger row.
 
 | Sheet | File | Type-specific cards |
 |---|---|---|
@@ -92,20 +97,20 @@ Never); habits carry their schedule as weekday toggles — three flavors of the 
 **Time drawer** ([sheet-time-picker.png](screens/phone/dark/sheet-time-picker.png)):
 opened from the Time row. Dual start → end wheels (hour / minute / AM-PM) with the
 selected row in a full-width pill and edge fades; the header chip shows the derived
-duration. `Set time` commits; the sheet's Time row then reads
+duration; the check in the header commits. The sheet's Time row then reads
 `start → end · duration`.
 
 **Repeat drawer** ([sheet-repeat-picker.png](screens/phone/dark/sheet-repeat-picker.png)):
 opened from the Repeat row (tasks and events). Same drawer anatomy as time and
-color: header (**Repeat** + summary chip "Mon, Tue, Wed, and Fri" + close), a
-glass hairline over seven **day toggles** (tap to select, deselect all = one-time),
-quick preset chips (Never / Every day / Weekdays / Weekends) that set the circles,
-and a **Set repeat** commit button. The sheet row mirrors the summary.
+color: header (× · **Repeat** + summary chip "Mon, Tue, Wed, and Fri" · accent
+check), a glass hairline over seven **day toggles** (tap to select, deselect all =
+one-time) and quick preset chips (Never / Every day / Weekdays / Weekends) that set
+the circles. The sheet row mirrors the summary.
 
 **Color drawer** ([sheet-color-picker.png](screens/phone/dark/sheet-color-picker.png)):
 opened from the "+" swatch. Hue spectrum slider + darkness slider (black → hue),
-resolved hex in the header, **Presets** grid (the 9 system hues) with a live icon
-preview, `Set color`.
+resolved hex beside the title, **Presets** grid (the 9 system hues) with a live icon
+preview; the check in the header commits.
 
 Routine and Capture reuse the same spine (screens pending). Custom duration lives
 inside the time pick (any end time is allowed); nothing is preset-locked.
