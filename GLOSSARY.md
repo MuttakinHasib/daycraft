@@ -89,10 +89,11 @@ A raw capture in the Inbox, not yet an activity.
 _Avoid_: note
 
 **Priority**:
-A task's importance: none, low, medium or high. High shows a flag on the capsule.
+A task's importance: none, low, medium or high. Removed from the UI for now — the stored field stays so it can return.
+_Avoid_: importance
 
 **Label**:
-A grouping name on an activity (Work, Personal, Health, Errand, Learning), shown with the `Tag` primitive.
+A grouping name on an activity (Work, Personal, Health, Errand, Learning). Removed from the UI for now — the stored field stays so it can return.
 _Avoid_: category
 
 **Repeat**:
