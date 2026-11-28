@@ -206,7 +206,6 @@ export function TimelineRow({
             {formatTimeText(start, activity.durationMinutes)}
           </Text>
           {activity.repeat !== 'never' && <Icon name="repeat" size={12} colorClassName="text-ink-muted" />}
-          {activity.priority === 'high' && !done && <Icon name="flag" size={12} colorClassName="text-danger" />}
         </View>
         <Text
           numberOfLines={1}

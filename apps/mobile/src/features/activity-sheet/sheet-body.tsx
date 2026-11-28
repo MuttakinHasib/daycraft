@@ -79,7 +79,7 @@ export function Row({ icon, hue, value, hint, accessibilityLabel, onPress, first
   );
 }
 
-/** A 48pt pill for a setting with a few values: Repeat, Priority, Colour, Location. */
+/** A 48pt pill for a setting with a few values: Repeat, Colour, Location. */
 export function Pill({ icon, label, onPress, swatch, disabled = false, accessibilityLabel }: PillProps) {
   return (
     <Pressable

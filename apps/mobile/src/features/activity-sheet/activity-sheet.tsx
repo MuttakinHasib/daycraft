@@ -9,7 +9,6 @@ import {
   formatRange,
   formatRelativeDate,
   formatShortDate,
-  Priority,
   savedToast,
   templateChanged,
   validateActivity,
@@ -37,7 +36,7 @@ import { askScope, ScopeAction, scopeToastSuffix } from '@/features/repeat/ask-s
 
 import { ColourIconSheet, colourName, CustomColourSheet } from './colour-sheets';
 import { confirmDiscard } from './discard';
-import { DateSheet, LocationSheet, PRIORITY_LABEL, PrioritySheet, RepeatSheet } from './option-sheets';
+import { DateSheet, LocationSheet, RepeatSheet } from './option-sheets';
 import { Card, Pill, Row, SubtasksNotesCard } from './sheet-body';
 import { SheetHeader } from './sheet-header';
 import { SubSheet } from './sub-sheet';
@@ -58,7 +57,6 @@ const Panel = {
   DATE: 'date',
   TIME: 'time',
   REPEAT: 'repeat',
-  PRIORITY: 'priority',
   COLOUR: 'colour',
   /** "Choose a colour", stacked over Colour & icon. */
   CUSTOM_COLOUR: 'customColour',
@@ -102,8 +100,9 @@ function withTicks(subtasks: ActivityInput['subtasks'], from: Activity['subtasks
 }
 
 /**
- * The activity sheet (interaction patterns): opens ready to edit, saves only what changed, and creates new
- * activities. Completion and subtask ticks save at once; everything else waits for Save, which closes the sheet.
+ * The activity sheet (interaction patterns) for an existing event or routine — tasks open the v3 task sheet
+ * instead, and creation no longer runs here. Opens ready to edit and saves only what changed. Completion and
+ * subtask ticks save at once; everything else waits for Save, which closes the sheet.
  */
 export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps) {
   const toast = useToast();
@@ -216,16 +215,6 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
     ]);
   };
 
-  const duplicate = () => {
-    if (activityId) router.replace({ pathname: '/activity/new', params: { from: activityId } });
-  };
-
-  // Both Start focus entries (the ⋯ menu and the button on the sheet) open Focus on this task, in the
-  // sheet's place: Focus is full-screen, and its × returns to Plan.
-  const startFocus = () => {
-    if (activityId) router.replace({ pathname: '/focus/[activityId]', params: { activityId } });
-  };
-
   const relative = formatRelativeDate(draft.date, today);
   const short = formatShortDate(draft.date);
   const time = timeRow(draft);
@@ -238,16 +227,8 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
         isNew={isNew}
         onClose={() => router.back()}
         onChangeTitle={(title) => change({ title })}
-        onChangeKind={(kind) =>
-          change({
-            kind,
-            start: kind === ActivityKind.EVENT && draft.start === null ? (saved.start ?? 540) : draft.start,
-          })
-        }
         onToggleDone={toggleDone}
         onOpenColour={() => openPanel(Panel.COLOUR)}
-        onStartFocus={isEvent ? undefined : startFocus}
-        onDuplicate={duplicate}
         onDelete={remove}
       />
       {/* Native form sheets lay out a direct ScrollView child specially; wrapping it keeps the header in place. */}
@@ -286,19 +267,12 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
               accessibilityLabel={`Repeat: ${draft.repeat === 'never' ? 'once' : REPEAT_LABEL[draft.repeat]}`}
               onPress={() => openPanel(Panel.REPEAT)}
             />
-            {isEvent ? (
+            {isEvent && (
               <Pill
                 icon="pin"
                 label={draft.location || 'Location'}
                 accessibilityLabel={`Location${draft.location ? `: ${draft.location}` : ''}`}
                 onPress={() => openPanel(Panel.LOCATION)}
-              />
-            ) : (
-              <Pill
-                icon="flag"
-                label={draft.priority === Priority.NONE ? 'Priority' : PRIORITY_LABEL[draft.priority]}
-                accessibilityLabel={`Priority: ${PRIORITY_LABEL[draft.priority]}`}
-                onPress={() => openPanel(Panel.PRIORITY)}
               />
             )}
             <Pill
@@ -318,11 +292,6 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
             onToggleSubtask={toggleSubtask}
             onChangeNotes={(notes) => change({ notes })}
           />
-          {!isNew && !isEvent && (
-            <Button icon="timer" onPress={startFocus}>
-              Start focus
-            </Button>
-          )}
           {!isNew && (
             <Pressable
               accessibilityRole="button"
@@ -371,16 +340,6 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
           )}
           {panel === Panel.REPEAT && (
             <RepeatSheet value={draft.repeat} onChange={(repeat) => change({ repeat })} onClose={closePanel} />
-          )}
-          {panel === Panel.PRIORITY && (
-            <PrioritySheet
-              value={draft.priority}
-              onPick={(priority) => {
-                change({ priority });
-                closePanel();
-              }}
-              onClose={closePanel}
-            />
           )}
           {panel === Panel.COLOUR && (
             <ColourIconSheet
