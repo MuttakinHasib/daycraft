@@ -1,3 +1,4 @@
+import { springs } from '@daycraft/design-tokens';
 import {
   draftChanged,
   savedToast,
@@ -9,10 +10,16 @@ import {
 import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Keyboard, ScrollView, View } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassPanel, sheetUp, useToast } from '@/components/ui';
+import { GlassPanel, useToast } from '@/components/ui';
 import { activityRepository } from '@/data/activity-store';
 import { markJustCreated } from '@/features/plan/plan-state';
 
@@ -25,6 +32,13 @@ import { NotesSection, SubtasksSection } from './spine-subtasks-notes';
 import { SpineHeader } from './spine-header';
 import { WhenCard } from './spine-when-card';
 
+// Pulling the header this far down — or flicking it at this speed — dismisses the sheet;
+// anything less springs back.
+const DISMISS_TRANSLATION = 120;
+const DISMISS_VELOCITY = 900;
+// The drag activates after this small pull, so taps on × and the check still land.
+const DRAG_ACTIVATION = 12;
+
 interface CreateTaskSheetProps {
   initial: ActivityInput;
   today: ISODate;
@@ -34,9 +48,11 @@ interface CreateTaskSheetProps {
  * The activity sheet's task flavor on the v3 spine (Liquid Glass over Plan): grabber → header (× ·
  * centred "New task" · accent confirm check) → identity row → ICON row → WHEN card → COLOR row →
  * SUBTASKS → NOTES, and no bottom CTA — the header check commits the entry's defaults as a real
- * task. The Date row opens the date drawer; Time, Repeat, the dashed ⋯ and + swatches are inert
- * until their drawers land (tickets 03–05); subtasks and notes are not editable yet (ticket 06).
- * Closing with unsaved changes asks first — the discard guard replaces native swipe-to-dismiss.
+ * task. The route's slide-up carries the sheet's motion, and dragging the header pulls the sheet
+ * down to dismiss it. The Date row opens the date drawer; Time, Repeat, the dashed ⋯ and +
+ * swatches are inert until their drawers land (tickets 03–05); subtasks and notes are not editable
+ * yet (ticket 06). Closing with unsaved changes asks first — the discard guard replaces native
+ * swipe-to-dismiss.
  */
 export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
   const toast = useToast();
@@ -72,17 +88,49 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
     setLeaving(true);
   };
 
+  // Closing through the drag runs the same guard: Discard closes, Keep editing springs back below.
+  const requestClose = () => {
+    if (dirty) confirmDiscard(() => setLeaving(true));
+    else setLeaving(true);
+  };
+
+  // Dragging the header follows the finger downward; with Reduce Motion the sheet stays put and a
+  // past-threshold release closes it directly.
+  const dragY = useSharedValue(0);
+  const dragStyle = useAnimatedStyle(() => ({ transform: [{ translateY: dragY.get() }] }));
+  const pullToDismiss = usePanGesture({
+    activeOffsetY: DRAG_ACTIVATION,
+    runOnJS: true,
+    onUpdate: (event) => {
+      if (!reduceMotion) dragY.set(Math.max(0, event.translationY));
+    },
+    onDeactivate: (event) => {
+      const pulled = event.translationY > DISMISS_TRANSLATION && event.velocityY >= 0;
+      const flicked = event.velocityY > DISMISS_VELOCITY;
+      if (pulled || flicked) {
+        // The route's slide-down takes over from wherever the drag left the sheet.
+        requestClose();
+        return;
+      }
+      dragY.set(withSpring(0, springs.snap));
+    },
+  });
+
   return (
     <View className="flex-1">
-      <Animated.View entering={reduceMotion ? undefined : sheetUp} className="flex-1 justify-end">
+      <Animated.View style={dragStyle} className="flex-1 justify-end">
         <GlassPanel>
-          {/* The header sits outside the scroll, so the confirm check is reachable while typing. */}
-          <SpineHeader
-            title="New task"
-            onClose={() => router.back()}
-            onConfirm={save}
-            confirmDisabled={draft.title.trim() === ''}
-          />
+          <GestureDetector gesture={pullToDismiss}>
+            <View collapsable={false}>
+              {/* The header sits outside the scroll, so the confirm check is reachable while typing. */}
+              <SpineHeader
+                title="New task"
+                onClose={() => router.back()}
+                onConfirm={save}
+                confirmDisabled={draft.title.trim() === ''}
+              />
+            </View>
+          </GestureDetector>
           <ScrollView
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets
