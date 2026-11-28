@@ -143,7 +143,8 @@ export function HueSheet({ hue, onChange, onClose }: HueSheetProps) {
   );
 }
 
-function IconCell({ icon, color, selected, onPress }: IconCellProps) {
+/** One icon in the six-column picker grid, tinted with `color` when selected. Shared with the icon drawer. */
+export function IconCell({ icon, color, selected, onPress }: IconCellProps) {
   return (
     <View style={{ width: ICON_CELL_WIDTH }} className="items-center">
       <Pressable
@@ -278,7 +279,7 @@ function fromShade(hue: number, shade: number): HexColor {
   return toHexColor(hexFromHsv({ h: hue, ...sv })) ?? '#000000';
 }
 
-const RAINBOW = 'linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)';
+export const RAINBOW = 'linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)';
 
 /**
  * "Choose a colour": a hue slider, a shade slider and a hex field, a preview capsule, and presets (the nine named

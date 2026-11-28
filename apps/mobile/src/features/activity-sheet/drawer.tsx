@@ -68,7 +68,8 @@ export function Drawer({ onClose, children }: DrawerProps) {
         style={{ margin: FLOAT_INSET, marginBottom: insets.bottom + FLOAT_INSET }}
       >
         <GlassPanel rounded maxHeight={CARD_MAX_HEIGHT}>
-          <ScrollView bounces={false} contentContainerStyle={{ paddingBottom: 16 }}>
+          {/* `handled` keeps an icon-grid tap working with the search field's keyboard up. */}
+          <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 16 }}>
             {children}
           </ScrollView>
         </GlassPanel>
@@ -82,6 +83,8 @@ interface DrawerHeaderProps {
   title: string;
   /** The live value beside the centred title: the picked date, the derived duration, the summary. */
   chip?: string;
+  /** Renders the chip as plain text in this color instead of the soft pill — the color drawer's resolved hex. */
+  chipColor?: string;
   onClose: () => void;
   /** The accent check: commits the drawer's value back to the sheet and closes the drawer. Absent
    * when the drawer commits on tap instead (the date drawer). */
@@ -99,6 +102,7 @@ interface DrawerHeaderProps {
 export function DrawerHeader({
   title,
   chip,
+  chipColor,
   onClose,
   onConfirm,
   confirmLabel,
@@ -122,13 +126,18 @@ export function DrawerHeader({
           <Text accessibilityRole="header" numberOfLines={1} className="type-heading text-ink">
             {title}
           </Text>
-          {chip && (
-            <View className="h-8 shrink-0 items-center justify-center rounded-full bg-accent-soft px-3">
-              <Text numberOfLines={1} className="type-control text-accent-text">
+          {chip &&
+            (chipColor ? (
+              <Text numberOfLines={1} style={{ color: chipColor }} className="shrink-0 type-heading">
                 {chip}
               </Text>
-            </View>
-          )}
+            ) : (
+              <View className="h-8 shrink-0 items-center justify-center rounded-full bg-accent-soft px-3">
+                <Text numberOfLines={1} className="type-control text-accent-text">
+                  {chip}
+                </Text>
+              </View>
+            ))}
         </View>
         {onConfirm ? (
           <Pressable
