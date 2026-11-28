@@ -152,10 +152,10 @@ export function weekdaysOf({ repeat, weekdays }: RepeatInput): number[] | null {
   return null;
 }
 
-/** The rule an input asks for, anchored on the series' first date; the weekday set wins over the preset; null for a one-off. */
+/** The rule an input asks for, anchored on the series' first date; the weekday set rides on the weekly preset (a stale set from another preset is ignored); null for a one-off. */
 export function ruleForInput({ repeat, weekdays }: RepeatInput, start: ISODate): RepeatRule | null {
   if (repeat === Repeat.NEVER) return null;
-  if (weekdays) return ruleForWeekdays(weekdays);
+  if (repeat === Repeat.WEEKLY && weekdays) return ruleForWeekdays(weekdays);
   return ruleFor(repeat, start);
 }
 

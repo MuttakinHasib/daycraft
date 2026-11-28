@@ -1,9 +1,12 @@
 import { springs } from '@daycraft/design-tokens';
 import {
+  changeSummary,
   DEFAULT_START,
   draftChanged,
+  EditScope,
   repeatForWeekdays,
   savedToast,
+  templateChanged,
   validateActivity,
   VALIDATION_MESSAGES,
   type ActivityInput,
@@ -12,7 +15,7 @@ import {
 } from '@daycraft/domain';
 import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Keyboard, ScrollView, View } from 'react-native';
+import { Alert, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -22,9 +25,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassPanel, useToast } from '@/components/ui';
+import { GlassPanel, Icon, useToast } from '@/components/ui';
 import { activityRepository } from '@/data/activity-store';
 import { markJustCreated } from '@/features/plan/plan-state';
+import { askScope, ScopeAction, scopeToastSuffix } from '@/features/repeat/ask-scope';
 
 import { confirmDiscard } from './discard';
 import { DateDrawer } from './date-drawer';
@@ -46,28 +50,33 @@ const DISMISS_VELOCITY = 900;
 // The drag activates after this small pull, so taps on × and the check still land.
 const DRAG_ACTIVATION = 12;
 
-interface CreateTaskSheetProps {
+interface TaskSheetProps {
   initial: ActivityInput;
   today: ISODate;
+  /** The stored task being edited, or null while creating one. */
+  activityId: string | null;
 }
 
 /**
  * The activity sheet's task flavor on the v3 spine (Liquid Glass over Plan): grabber → header (× ·
- * centred "New task" · accent confirm check) → identity row → ICON row → WHEN card → COLOR row →
- * SUBTASKS → NOTES, and no bottom CTA — the header check commits the entry's defaults as a real
- * task. The route's slide-up carries the sheet's motion, and dragging the header pulls the sheet
+ * centred "New task" or "Edit task" · accent confirm check) → identity row → ICON row → WHEN card →
+ * COLOR row → SUBTASKS → NOTES → "Delete task", and no bottom CTA — the header check commits the
+ * draft. The route's slide-up carries the sheet's motion, and dragging the header pulls the sheet
  * down to dismiss it. The Date, Time, Repeat, Color and Icon rows open their drawers; subtask lines
- * and notes stage into the draft and commit with the task. Closing with unsaved changes asks first
- * — the discard guard replaces native swipe-to-dismiss.
+ * and notes stage into the draft and commit with the task. The check stays disabled until the draft
+ * is valid and, while editing, something actually changed. Closing with unsaved changes asks first —
+ * the discard guard replaces native swipe-to-dismiss; it covers edit sessions the same way.
  */
-export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
+export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  // Creating never writes back to `saved`; edit mode (ticket 07) picks the setter up.
+  const isNew = activityId === null;
+  // Editing compares the draft against the stored values and never writes back to `saved`: completion
+  // stays on the capsule's check ring and subtask ticks stage into the draft here.
   const [saved] = useState(initial);
   const [draft, setDraft] = useState(initial);
-  // Set once saving or discarding is done, so leaving skips the unsaved-changes question.
+  // Set once saving, deleting or discarding is done, so leaving skips the unsaved-changes question.
   const [leaving, setLeaving] = useState(false);
   // One drawer at a time: the slot holds the open drawer (date, time, repeat, color and icon), so
   // opening one closes any other, and null returns to the sheet.
@@ -84,16 +93,50 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
     if (leaving) router.back();
   }, [leaving]);
 
-  const save = () => {
+  const save = async () => {
     const result = validateActivity(draft);
     if (!result.ok) {
       toast(VALIDATION_MESSAGES[result.reason]);
       return;
     }
-    const written = activityRepository.create(result.value);
-    markJustCreated(written.id);
-    toast(savedToast({ activity: written, today, created: true }));
+    // A change to what a repeating task's dates share asks where it goes; anything else is this date only.
+    let scope: EditScope = EditScope.THIS;
+    if (activityId && saved.seriesId && templateChanged(saved, result.value)) {
+      const asked = await askScope({
+        action: ScopeAction.UPDATE,
+        summary: changeSummary(saved, result.value),
+        noun: 'task',
+      });
+      if (!asked) return;
+      scope = asked;
+    }
+    const written = activityId
+      ? activityRepository.update(activityId, result.value, scope)
+      : activityRepository.create(result.value);
+    if (isNew) markJustCreated(written.id);
+    toast(`${savedToast({ activity: written, today, created: isNew })}${scopeToastSuffix(scope)}`);
     setLeaving(true);
+  };
+
+  const removeWith = (scope: EditScope) => {
+    if (!activityId) return;
+    activityRepository.remove(activityId, scope);
+    toast(`Deleted · ${saved.title}${scopeToastSuffix(scope)}`);
+    setLeaving(true);
+  };
+
+  const remove = async () => {
+    if (!activityId) return;
+    // Deleting a repeating task asks which dates it takes; a one-off gets one plain question.
+    if (saved.seriesId) {
+      const scope = await askScope({ action: ScopeAction.DELETE, noun: 'task' });
+      if (scope) removeWith(scope);
+      return;
+    }
+    Alert.alert(`Delete “${saved.title}”?`, 'This can’t be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete task', style: 'destructive', onPress: () => removeWith(EditScope.THIS) },
+    ]);
   };
 
   // Closing through the drag runs the same guard: Discard closes, Keep editing springs back below.
@@ -132,10 +175,10 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
             <View collapsable={false}>
               {/* The header sits outside the scroll, so the confirm check is reachable while typing. */}
               <SpineHeader
-                title="New task"
+                title={isNew ? 'New task' : 'Edit task'}
                 onClose={() => router.back()}
                 onConfirm={save}
-                confirmDisabled={draft.title.trim() === ''}
+                confirmDisabled={!validateActivity(draft).ok || (!isNew && !dirty)}
               />
             </View>
           </GestureDetector>
@@ -193,6 +236,16 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
               onChangeSubtasks={(subtasks) => change({ subtasks })}
             />
             <NotesSection notes={draft.notes} onChangeNotes={(notes) => change({ notes })} />
+            {!isNew && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={remove}
+                className="h-12 flex-row items-center justify-center gap-2 active:opacity-70"
+              >
+                <Icon name="trash" size={18} colorClassName="text-danger" />
+                <Text className="type-body font-sans-semibold text-danger">Delete task</Text>
+              </Pressable>
+            )}
           </ScrollView>
         </GlassPanel>
       </Animated.View>

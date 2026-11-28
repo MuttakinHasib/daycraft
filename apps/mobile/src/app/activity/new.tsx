@@ -3,8 +3,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { activityRepository } from '@/data/activity-store';
-import { CreateTaskSheet } from '@/features/activity-sheet/create-sheet';
 import { selectedDateOr } from '@/features/plan/plan-state';
+import { TaskSheet } from '@/features/activity-sheet/task-sheet';
 
 const ENTRY_POINTS: ReadonlySet<string> = new Set(Object.values(EntryPoint));
 
@@ -35,5 +35,5 @@ export default function NewActivityRoute() {
     });
     return { today, initial };
   });
-  return <CreateTaskSheet initial={setup.initial} today={setup.today} />;
+  return <TaskSheet initial={setup.initial} today={setup.today} activityId={null} />;
 }
