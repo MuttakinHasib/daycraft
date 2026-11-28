@@ -17,6 +17,7 @@ export { Segmented, SegmentedTone } from './segmented';
 export { Sheet, sheetUp } from './sheet';
 export { CreateAction, TabBar, TabRoute } from './tab-bar';
 export { Tag, TagTone } from './tag';
+export { ONE_LINE_FIELD } from './text-input';
 export { ToastProvider, useToast, type ToastAction } from './toast';
 export { Wheel } from './wheel';
 export type { WheelColumn, WheelOption } from './wheel-types';

@@ -2,12 +2,13 @@ import { ICON_CATEGORIES, searchIcons, suggestIcons, type ActivityColor, type Ic
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { colorValue, Icon, inkClassOn } from '@/components/ui';
+import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
-import { colourName, IconCell } from './colour-sheets';
+import { colourName } from './colour-sheets';
 import { Drawer, DrawerHeader } from './drawer';
+import { IconCell } from './icon-cell';
 
 interface IconDrawerProps {
   /** The sheet's color: the preview tile's fill and the picked cells' tint. */
@@ -39,6 +40,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
     <Drawer onClose={onClose}>
       <DrawerHeader
         title="Choose an icon"
+        chip={picked}
         onClose={onClose}
         onConfirm={() => onCommit(picked)}
         confirmLabel="Set icon"
@@ -62,7 +64,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
             placeholder="Search"
             placeholderTextColor={colors['ink-subtle']}
             returnKeyType="search"
-            style={{ lineHeight: 0 }}
+            style={ONE_LINE_FIELD}
             className="h-full flex-1 type-body text-ink"
           />
         </View>

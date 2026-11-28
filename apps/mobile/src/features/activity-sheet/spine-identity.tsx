@@ -1,11 +1,8 @@
 import type { ActivityColor, IconName } from '@daycraft/domain';
 import { TextInput, View } from 'react-native';
 
-import { colorValue, Icon, inkClassOn } from '@/components/ui';
+import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
-
-// iOS draws a single-line field's text below center when it has a line height; 0 leaves the font's own.
-const ONE_LINE_FIELD = { lineHeight: 0 };
 
 interface IdentityRowProps {
   hue: ActivityColor;

@@ -8,8 +8,8 @@ import { useUsedCustomColors } from '@/data/activity-store';
 import { cn } from '@/lib/cn';
 import { useColorScheme } from '@/theme/app-theme';
 
-import { ColourSlider } from './colour-slider';
-import { colourName, RAINBOW } from './colour-sheets';
+import { ColourSlider, RAINBOW } from './colour-slider';
+import { colourName } from './colour-sheets';
 import { Drawer, DrawerHeader } from './drawer';
 
 const NAMED_HUES = Object.values(ActivityHue);

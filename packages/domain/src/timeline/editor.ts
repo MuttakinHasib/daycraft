@@ -156,7 +156,8 @@ export function draftChanged(saved: ActivityInput, draft: ActivityInput): boolea
   return JSON.stringify(editableFields(saved)) !== JSON.stringify(editableFields(draft));
 }
 
-/** A new activity copied from `activity`, starting when it ends, not done, with unticked subtasks of its own. */
+/** A new activity copied from `activity`, starting when it ends, not done, with unticked subtasks of its own. The
+ * copies keep the original's subtask ids so the sheet's rows key stably; the store mints fresh rows on save. */
 export function duplicateDraft(activity: Activity): ActivityInput {
   const { id: _id, subtasks, ...fields } = activity;
   const timing =
@@ -169,7 +170,7 @@ export function duplicateDraft(activity: Activity): ActivityInput {
     // A copy is a one-off: it doesn't join the original's series.
     seriesId: null,
     done: false,
-    subtasks: subtasks.map(({ title }) => ({ title, done: false })),
+    subtasks: subtasks.map(({ id, title }) => ({ id, title, done: false })),
   };
 }
 

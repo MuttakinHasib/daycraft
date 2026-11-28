@@ -15,15 +15,15 @@ import {
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { Capsule, colorValue, Icon, IconButton, IconButtonSize, inkClassOn } from '@/components/ui';
+import { Capsule, colorValue, Icon, IconButton, IconButtonSize, inkClassOn, ONE_LINE_FIELD } from '@/components/ui';
 import { useUsedCustomColors } from '@/data/activity-store';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
-import { ColourSlider } from './colour-slider';
+import { ColourSlider, RAINBOW } from './colour-slider';
+import { IconCell } from './icon-cell';
 import { SubSheetHeader } from './sub-sheet';
 
-const ICON_CELL_WIDTH = `${100 / 6}%` as const;
 const NAMED_COLOURS = Object.values(ActivityHue);
 
 export const HUE_NAMES: Record<ActivityHue, string> = {
@@ -75,13 +75,6 @@ interface HueSheetProps {
   hue: ActivityHue;
   onChange: (hue: ActivityHue) => void;
   onClose: () => void;
-}
-
-interface IconCellProps {
-  icon: IconName;
-  color: ActivityColor;
-  selected: boolean;
-  onPress: () => void;
 }
 
 /** A color's name for screen readers. */
@@ -139,24 +132,6 @@ export function HueSheet({ hue, onChange, onClose }: HueSheetProps) {
           onClose();
         }}
       />
-    </View>
-  );
-}
-
-/** One icon in the six-column picker grid, tinted with `color` when selected. Shared with the icon drawer. */
-export function IconCell({ icon, color, selected, onPress }: IconCellProps) {
-  return (
-    <View style={{ width: ICON_CELL_WIDTH }} className="items-center">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={icon}
-        accessibilityState={{ selected }}
-        onPress={onPress}
-        style={selected ? { backgroundColor: colorValue(color) } : undefined}
-        className={cn('size-11 items-center justify-center rounded-full', { 'bg-sunken': !selected })}
-      >
-        <Icon name={icon} size={20} colorClassName={selected ? inkClassOn(color) : 'text-ink-muted'} />
-      </Pressable>
     </View>
   );
 }
@@ -239,7 +214,7 @@ export function ColourIconSheet({ color, icon, title, onChange, onCustom, onClos
             placeholder="Search"
             placeholderTextColor={colors['ink-subtle']}
             returnKeyType="search"
-            style={{ lineHeight: 0 }}
+            style={ONE_LINE_FIELD}
             className="h-full flex-1 type-body text-ink"
           />
         </View>
@@ -278,8 +253,6 @@ function fromShade(hue: number, shade: number): HexColor {
       : { s: 1 - ((shade - 0.5) / 0.5) * (1 - PALE_SATURATION), v: 1 };
   return toHexColor(hexFromHsv({ h: hue, ...sv })) ?? '#000000';
 }
-
-export const RAINBOW = 'linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)';
 
 /**
  * "Choose a colour": a hue slider, a shade slider and a hex field, a preview capsule, and presets (the nine named
@@ -340,7 +313,7 @@ export function CustomColourSheet({ color, icon, onChange, onClose }: CustomColo
               autoCorrect={false}
               maxLength={6}
               placeholderTextColor={colors['ink-subtle']}
-              style={{ lineHeight: 0, fontVariant: ['tabular-nums'] }}
+              style={{ ...ONE_LINE_FIELD, fontVariant: ['tabular-nums'] }}
               className="w-18 type-control text-ink"
             />
           </View>
