@@ -21,7 +21,7 @@ import {
   Priority,
   Repeat,
   repeatOf,
-  ruleFor,
+  ruleForInput,
   templateChanged,
   uuidV5,
   type Activity,
@@ -571,8 +571,9 @@ export function createActivityRepository(db: AppDatabase, deps: RepositoryDeps):
     }
 
     const oldRule = parseRule(series.rrule);
-    const repeatChanged = !oldRule || repeatOf(oldRule) !== draft.repeat;
-    const rule = (repeatChanged ? ruleFor(draft.repeat, fromDate) : oldRule) ?? oldRule;
+    const draftRule = ruleForInput(draft, fromDate);
+    const repeatChanged = !oldRule || (draftRule !== null && formatRule(draftRule) !== formatRule(oldRule));
+    const rule = (repeatChanged ? draftRule : oldRule) ?? oldRule;
     if (!rule) return;
     const splits = daysBetween(series.startDate as ISODate, fromDate) > 0;
     if (splits) {
@@ -603,7 +604,7 @@ export function createActivityRepository(db: AppDatabase, deps: RepositoryDeps):
   // Makes a one-off repeat: a series starts on its date, and the activity becomes that date's occurrence.
   function startSeries(tx: AppDatabase, row: ActivityRow, draft: ActivityInput) {
     const date = row.activityDate as ISODate;
-    const rule = ruleFor(draft.repeat, date);
+    const rule = ruleForInput(draft, date);
     if (!rule) return;
     const seriesId = deps.newId();
     tx.insert(activitySeries)
@@ -720,7 +721,7 @@ export function createActivityRepository(db: AppDatabase, deps: RepositoryDeps):
     },
 
     create(input) {
-      const rule = ruleFor(input.repeat, input.date);
+      const rule = ruleForInput(input, input.date);
       const seriesId = rule ? deps.newId() : null;
       const id = seriesId ? occurrenceId(seriesId, input.date) : deps.newId();
       const now = stamp();

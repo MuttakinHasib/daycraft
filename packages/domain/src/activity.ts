@@ -105,7 +105,11 @@ export interface SubtaskInput {
 }
 
 /** Everything needed to create an activity. The store assigns the id. */
-export type ActivityInput = Omit<Activity, 'id' | 'subtasks'> & { subtasks: SubtaskInput[] };
+export type ActivityInput = Omit<Activity, 'id' | 'subtasks'> & {
+  subtasks: SubtaskInput[];
+  /** The weekdays the activity comes back on (0 = Sunday, ascending), when the repeat preset alone can't say it; the repeat drawer sets them. */
+  weekdays?: readonly number[];
+};
 
 /** The fields an edit may change. Subtasks, when given, replace the whole list. */
 export type ActivityChanges = Partial<ActivityInput>;
