@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { colorValue, Icon, inkClassOn, SectionLabel } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
-// Seven icons fit the row beside the dashed ⋯ that will open the full picker (ticket 05).
+// Seven icons fit the row beside the dashed ⋯ that opens the full picker.
 const ICON_ROW_SLOTS = 7;
 // The 36pt circles reach a 44pt touch target with this slop.
 const TOUCH_SLOP = 4;
@@ -14,6 +14,8 @@ interface IconRowProps {
   hue: ActivityColor;
   title: string;
   onPick: (icon: IconName) => void;
+  /** Opens the full icon picker drawer. */
+  onOpenPicker: () => void;
 }
 
 interface IconCellProps {
@@ -51,9 +53,9 @@ function rowChoices(current: IconName, title: string): IconName[] {
 
 /**
  * The ICON row on the spine: title-derived suggestions selectable inline, ending in the dashed ⋯
- * that stands for the full icon picker (inert until its drawer lands).
+ * that opens the full icon picker drawer.
  */
-export function IconRow({ icon, hue, title, onPick }: IconRowProps) {
+export function IconRow({ icon, hue, title, onPick, onOpenPicker }: IconRowProps) {
   return (
     <View className="gap-2.5">
       <SectionLabel>Icon</SectionLabel>
@@ -67,9 +69,15 @@ export function IconRow({ icon, hue, title, onPick }: IconRowProps) {
             onPress={() => onPick(choice)}
           />
         ))}
-        <View className="size-9 items-center justify-center rounded-full border-2 border-dashed border-line-strong">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="More icons"
+          hitSlop={TOUCH_SLOP}
+          onPress={onOpenPicker}
+          className="size-9 items-center justify-center rounded-full border-2 border-dashed border-line-strong"
+        >
           <Icon name="more" size={18} colorClassName="text-ink-subtle" />
-        </View>
+        </Pressable>
       </View>
     </View>
   );

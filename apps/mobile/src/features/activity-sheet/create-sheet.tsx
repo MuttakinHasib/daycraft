@@ -28,6 +28,8 @@ import { markJustCreated } from '@/features/plan/plan-state';
 
 import { confirmDiscard } from './discard';
 import { DateDrawer } from './date-drawer';
+import { ColourDrawer } from './colour-drawer';
+import { IconDrawer } from './icon-drawer';
 import { RepeatDrawer } from './repeat-drawer';
 import { TimeDrawer } from './time-drawer';
 import { ColourRow } from './spine-colour-row';
@@ -54,10 +56,9 @@ interface CreateTaskSheetProps {
  * centred "New task" · accent confirm check) → identity row → ICON row → WHEN card → COLOR row →
  * SUBTASKS → NOTES, and no bottom CTA — the header check commits the entry's defaults as a real
  * task. The route's slide-up carries the sheet's motion, and dragging the header pulls the sheet
- * down to dismiss it. The Date, Time and Repeat rows open their drawers; the dashed ⋯ and +
- * swatches are inert until their drawers land (ticket 05); subtask lines and notes stage into the
- * draft and commit with the task. Closing with unsaved changes asks first — the discard guard replaces
- * native swipe-to-dismiss.
+ * down to dismiss it. The Date, Time, Repeat, Color and Icon rows open their drawers; subtask lines
+ * and notes stage into the draft and commit with the task. Closing with unsaved changes asks first
+ * — the discard guard replaces native swipe-to-dismiss.
  */
 export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
   const toast = useToast();
@@ -68,9 +69,9 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
   const [draft, setDraft] = useState(initial);
   // Set once saving or discarding is done, so leaving skips the unsaved-changes question.
   const [leaving, setLeaving] = useState(false);
-  // One drawer at a time: the slot holds the open drawer (Date, Time and Repeat now; Color next),
-  // so opening one closes any other, and null returns to the sheet.
-  const [drawer, setDrawer] = useState<'date' | 'time' | 'repeat' | null>(null);
+  // One drawer at a time: the slot holds the open drawer (date, time, repeat, color and icon), so
+  // opening one closes any other, and null returns to the sheet.
+  const [drawer, setDrawer] = useState<'date' | 'time' | 'repeat' | 'colour' | 'icon' | null>(null);
   // The last start the sheet held, so a task gone Anytime can pick its time up again.
   const [lastStart, setLastStart] = useState<MinutesOfDay | null>(initial.start);
   const dirty = draftChanged(saved, draft);
@@ -152,7 +153,16 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
               title={draft.title}
               onChangeTitle={(title) => change({ title })}
             />
-            <IconRow icon={draft.icon} hue={draft.hue} title={draft.title} onPick={(icon) => change({ icon })} />
+            <IconRow
+              icon={draft.icon}
+              hue={draft.hue}
+              title={draft.title}
+              onPick={(icon) => change({ icon })}
+              onOpenPicker={() => {
+                Keyboard.dismiss();
+                setDrawer('icon');
+              }}
+            />
             <WhenCard
               draft={draft}
               today={today}
@@ -169,7 +179,14 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
                 setDrawer('repeat');
               }}
             />
-            <ColourRow hue={draft.hue} onSelect={(hue) => change({ hue })} />
+            <ColourRow
+              hue={draft.hue}
+              onSelect={(hue) => change({ hue })}
+              onOpenCustom={() => {
+                Keyboard.dismiss();
+                setDrawer('colour');
+              }}
+            />
             <SubtasksSection
               hue={draft.hue}
               subtasks={draft.subtasks}
@@ -210,6 +227,29 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
           onCommit={(weekdays) => {
             // null keeps a repeat the drawer cannot represent untouched; empty means one-time.
             if (weekdays) change(repeatForWeekdays(weekdays));
+            setDrawer(null);
+          }}
+        />
+      )}
+      {drawer === 'colour' && (
+        <ColourDrawer
+          color={draft.hue}
+          icon={draft.icon}
+          onClose={() => setDrawer(null)}
+          onCommit={(color) => {
+            change({ hue: color });
+            setDrawer(null);
+          }}
+        />
+      )}
+      {drawer === 'icon' && (
+        <IconDrawer
+          color={draft.hue}
+          icon={draft.icon}
+          title={draft.title}
+          onClose={() => setDrawer(null)}
+          onCommit={(icon) => {
+            change({ icon });
             setDrawer(null);
           }}
         />

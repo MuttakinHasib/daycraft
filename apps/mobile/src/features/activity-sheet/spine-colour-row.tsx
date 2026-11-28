@@ -1,4 +1,4 @@
-import { ActivityHue, type ActivityColor, type ActivityHue as Hue } from '@daycraft/domain';
+import { ActivityHue, isHexColor, type ActivityColor, type ActivityHue as Hue } from '@daycraft/domain';
 import { Pressable, View } from 'react-native';
 
 import { colorValue, Icon, SectionLabel } from '@/components/ui';
@@ -32,16 +32,19 @@ function HueCell({ hue, selected, onSelect }: HueCellProps) {
 }
 
 interface ColourRowProps {
-  /** The draft's hue; a custom colour shows no named swatch selected. */
+  /** The draft's hue; a custom color takes the row's trailing swatch. */
   hue: ActivityColor;
   onSelect: (hue: Hue) => void;
+  /** Opens the color drawer — from the dashed + swatch, or from the custom swatch once one is set. */
+  onOpenCustom: () => void;
 }
 
 /**
  * The COLOR row on the spine: the nine named hues selectable inline, ending in the dashed + that
- * stands for the custom colour drawer (inert until ticket 05).
+ * opens the color drawer. Once a custom color is set, the trailing swatch shows it (selected) and
+ * still opens the drawer, where the recent custom colors stay available as presets.
  */
-export function ColourRow({ hue, onSelect }: ColourRowProps) {
+export function ColourRow({ hue, onSelect, onOpenCustom }: ColourRowProps) {
   return (
     <View className="gap-2.5">
       <SectionLabel>Color</SectionLabel>
@@ -49,9 +52,29 @@ export function ColourRow({ hue, onSelect }: ColourRowProps) {
         {NAMED_HUES.map((named) => (
           <HueCell key={named} hue={named} selected={named === hue} onSelect={() => onSelect(named)} />
         ))}
-        <View className="size-8 items-center justify-center rounded-full border-2 border-dashed border-line-strong">
-          <Icon name="plus" size={16} colorClassName="text-ink-subtle" />
-        </View>
+        {isHexColor(hue) ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={colourName(hue)}
+            accessibilityState={{ selected: true }}
+            hitSlop={TOUCH_SLOP}
+            onPress={onOpenCustom}
+            className="size-8 items-center justify-center rounded-full"
+          >
+            <View style={{ backgroundColor: colorValue(hue) }} className="size-8 rounded-full" />
+            <View className="absolute -inset-1.5 rounded-full border-2 border-ink" />
+          </Pressable>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Custom color"
+            hitSlop={TOUCH_SLOP}
+            onPress={onOpenCustom}
+            className="size-8 items-center justify-center rounded-full border-2 border-dashed border-line-strong"
+          >
+            <Icon name="plus" size={16} colorClassName="text-ink-subtle" />
+          </Pressable>
+        )}
       </View>
     </View>
   );
