@@ -1,10 +1,9 @@
-import { Priority, Repeat, type ISODate, type Priority as PriorityLevel } from '@daycraft/domain';
+import { Repeat, type ISODate } from '@daycraft/domain';
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { Button, Icon, Segmented } from '@/components/ui';
 import { MonthPicker } from '@/features/plan/month-picker';
-import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
 import { SubSheetHeader } from './sub-sheet';
@@ -16,13 +15,6 @@ const REPEAT_OPTIONS = [
   { value: Repeat.MONTHLY, label: 'Monthly' },
 ] as const;
 
-export const PRIORITY_LABEL: Record<PriorityLevel, string> = {
-  none: 'None',
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-};
-
 interface DateSheetProps {
   date: ISODate;
   today: ISODate;
@@ -30,12 +22,6 @@ interface DateSheetProps {
   onClose: () => void;
   /** Clears the date instead of picking one; absent when the date is required (the activity sheet). */
   onClear?: () => void;
-}
-
-interface PrioritySheetProps {
-  value: PriorityLevel;
-  onPick: (priority: PriorityLevel) => void;
-  onClose: () => void;
 }
 
 interface RepeatSheetProps {
@@ -61,42 +47,6 @@ export function DateSheet({ date, today, onPick, onClose, onClear }: DateSheetPr
       onToday={() => onPick(today)}
       onClear={onClear}
     />
-  );
-}
-
-/** None, Low, Medium or High; picking one closes the sheet. */
-export function PrioritySheet({ value, onPick, onClose }: PrioritySheetProps) {
-  return (
-    <View>
-      <SubSheetHeader title="Priority" onClose={onClose} />
-      <View className="mx-5 overflow-hidden rounded-card bg-card">
-        {Object.values(Priority).map((priority, index) => {
-          const selected = priority === value;
-          return (
-            <Pressable
-              key={priority}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              onPress={() => onPick(priority)}
-              className={cn('h-14 flex-row items-center gap-3 px-4 active:bg-sunken', {
-                'border-t border-line': index > 0,
-              })}
-            >
-              <Icon
-                name="flag"
-                size={20}
-                colorClassName={cn({
-                  'text-danger': priority === Priority.HIGH,
-                  'text-ink-subtle': priority !== Priority.HIGH,
-                })}
-              />
-              <Text className="flex-1 type-body text-ink">{PRIORITY_LABEL[priority]}</Text>
-              {selected && <Icon name="check" size={18} strokeWidth={2.5} colorClassName="text-accent-text" />}
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
   );
 }
 

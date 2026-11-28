@@ -1,57 +1,36 @@
 import { inkOn, withOpacity } from '@daycraft/design-tokens';
-import { ActivityKind, formatTimeText, type ActivityInput, type ActivityKind as Kind } from '@daycraft/domain';
-import { Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityKind, formatTimeText, type ActivityInput } from '@daycraft/domain';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import {
-  bandTextOn,
-  colorValue,
-  Icon,
-  IconButton,
-  IconButtonSize,
-  popIn,
-  Segmented,
-  SegmentedTone,
-} from '@/components/ui';
+import { bandTextOn, colorValue, Icon, IconButton, IconButtonSize, popIn } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 import { MoreMenu } from './more-menu';
 import { BandTile, HueBand } from './sheet-chrome';
 
-const KIND_OPTIONS = [
-  { value: ActivityKind.TASK, label: 'Task' },
-  { value: ActivityKind.EVENT, label: 'Event' },
-] as const;
-
 const TITLE_RULE = 1.5;
 
 interface SheetHeaderProps {
   draft: ActivityInput;
-  /** True while creating: Task/Event in place of ⋯, and no check ring. */
+  /** True while creating, which no longer happens here (the v3 sheet creates): no check ring. */
   isNew: boolean;
   onClose: () => void;
   onChangeTitle: (title: string) => void;
-  onChangeKind: (kind: Kind) => void;
   onToggleDone: () => void;
   onOpenColour: () => void;
-  /** Opens Focus on this task. Left out for events: the docs give Start focus to tasks only. */
-  onStartFocus?: () => void;
-  onDuplicate: () => void;
   onDelete: () => void;
 }
 
-/** The band in the activity's hue: ×, ⋯ or Task/Event, the icon capsule, the time, the title and the check ring. */
+/** The band in the activity's hue: ×, the ⋯ menu, the icon capsule, the time, the title and the check ring. */
 export function SheetHeader({
   draft,
   isNew,
   onClose,
   onChangeTitle,
-  onChangeKind,
   onToggleDone,
   onOpenColour,
-  onStartFocus,
-  onDuplicate,
   onDelete,
 }: SheetHeaderProps) {
   const scheme = useColorScheme();
@@ -64,30 +43,13 @@ export function SheetHeader({
   // The band is a tint in light mode (and on light custom colours in dark), so white would not reach 3:1
   // against it; the ring takes the band's ink colour there, as the time and title do.
   const bandIsTinted = scheme === 'light' || lightColour;
-  // The segmented control has a fixed width that fits its labels at the default size; at accessibility
-  // sizes the labels grow past it, so there it takes the free width between × and the spacer instead.
-  const { fontScale } = useWindowDimensions();
-  const largeType = fontScale >= 1.3;
   const doneSubtasks = draft.subtasks.filter((subtask) => subtask.done).length;
   const timeLabel = draft.start === null ? 'Anytime' : formatTimeText(draft.start, draft.durationMinutes);
   return (
     <HueBand hue={draft.hue}>
       <View className="flex-row items-center justify-between gap-3">
         <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} />
-        {isNew ? (
-          <View className={cn(largeType ? 'flex-1' : 'w-47.5')}>
-            <Segmented
-              options={KIND_OPTIONS}
-              value={draft.kind}
-              onChange={onChangeKind}
-              accessibilityLabel="Type"
-              tone={SegmentedTone.ON_HUE}
-            />
-          </View>
-        ) : (
-          <MoreMenu onStartFocus={onStartFocus} onDuplicate={onDuplicate} onDelete={onDelete} />
-        )}
-        {isNew && <View className={cn({ 'size-11': !largeType, 'w-11': largeType })} />}
+        <MoreMenu onDelete={onDelete} />
       </View>
       <View className="mt-4.5 flex-row items-center gap-3.5">
         <BandTile icon={draft.icon} textClass={bandText} onPress={onOpenColour} />
