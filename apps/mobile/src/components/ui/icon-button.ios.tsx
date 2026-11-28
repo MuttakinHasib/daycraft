@@ -13,9 +13,9 @@ const SIZE_PX = { sm: 32, lg: 44 } as const;
 const SYMBOL_PX = { sm: 15, lg: 18 } as const;
 
 /**
- * A round icon-only button: a Liquid Glass circle of a fixed size. The system glass button sizes itself to its
- * symbol, so a flat one (minus) came out smaller than its neighbour; the glass here only draws, and a React Native
- * tap target sits on top because native taps inside a form sheet can fall through.
+ * A round icon-only button: an interactive Liquid Glass circle of a fixed size. The system glass button sizes
+ * itself to its symbol, so a flat one (minus) came out smaller than its neighbour; the glass here only draws,
+ * and a React Native tap target sits on top because native taps inside a form sheet can fall through.
  */
 export function IconButton(props: IconButtonProps) {
   const { icon, accessibilityLabel, onPress, size = IconButtonSize.SM } = props;
@@ -62,7 +62,7 @@ export function IconButton(props: IconButtonProps) {
             color={colors.ink}
             modifiers={[
               frame({ width: px, height: px }),
-              glassEffect({ glass: { variant: 'regular' }, shape: 'circle' }),
+              glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' }),
             ]}
           />
         </Host>

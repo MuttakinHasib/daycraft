@@ -1,4 +1,5 @@
-export { Button, ButtonSize, ButtonVariant } from './button';
+export { Button } from './button';
+export { ButtonSize, ButtonVariant } from './button-types';
 export { Capsule, CapsuleState, type CapsuleAccessibilityProps } from './capsule';
 export { CheckRing } from './check-ring';
 export { Chip, ChipSize, ChipTone } from './chip';

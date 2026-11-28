@@ -15,14 +15,16 @@ const TEXT_WIDTH = 84;
 // Separate pieces of glass at rest; while one is pressed they flow into one, as the system's toolbar buttons do.
 const GAP = 8;
 const MERGE_DISTANCE = 16;
-const GLASS = { glass: { variant: 'regular' as const, interactive: false } };
+// Interactive glass: the rim and pressed look of the system's glass buttons (a plain glass button cannot
+// participate in the container's merge, so the pieces are drawn glass that behaves like buttons).
+const GLASS = { glass: { variant: 'regular' as const, interactive: true } };
 
 const widthOf = (button: GroupButton) => ('icon' in button ? SIZE : TEXT_WIDTH);
 
 /**
- * Buttons side by side in a sheet header (Today ×, ‹ › ×), each its own piece of Liquid Glass; a press joins them.
- * The glass only draws; React Native tap targets of the same size sit on top, because native taps inside a
- * form sheet's own gesture area can fall through to the content below.
+ * Buttons side by side in a sheet header (Today ×, ‹ › ×), each its own piece of interactive Liquid Glass; a
+ * press joins them. The glass only draws; React Native tap targets of the same size sit on top, because native
+ * taps inside a form sheet's own gesture area can fall through to the content below.
  */
 export function ButtonGroup(props: ButtonGroupProps) {
   const colors = useThemeColors();

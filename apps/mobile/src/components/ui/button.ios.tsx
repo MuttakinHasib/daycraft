@@ -1,0 +1,44 @@
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { Pressable, Text } from 'react-native';
+
+import { cn } from '@/lib/cn';
+import { useColorScheme, useThemeColors } from '@/theme/app-theme';
+
+import { ButtonSize, ButtonVariant, type ButtonProps } from './button-types';
+import { DrawnButton } from './drawn-button';
+import { Icon } from './icon';
+
+// The GlassView sizes itself by style, not by class: class sizing left the glass unpainted here.
+const HEIGHT_PX = { lg: 52, md: 44 } as const;
+
+// Read once at load. Liquid Glass needs iOS 26; below it the drawn button takes over.
+const LIQUID_GLASS = isLiquidGlassAvailable();
+
+/** The sheet CTA as native Liquid Glass (ADR-0010): interactive glass, accent-tinted on primary. */
+export function Button(props: ButtonProps) {
+  const colors = useThemeColors();
+  const scheme = useColorScheme();
+  if (!LIQUID_GLASS) return <DrawnButton {...props} />;
+  const { variant = ButtonVariant.PRIMARY, size = ButtonSize.LG, icon, disabled = false, onPress, children } = props;
+  const isPrimary = variant === ButtonVariant.PRIMARY;
+  const textColor = cn({ 'text-on-accent': isPrimary, 'text-ink': !isPrimary });
+  return (
+    <GlassView
+      colorScheme={scheme}
+      glassEffectStyle="regular"
+      isInteractive
+      tintColor={isPrimary ? colors.accent : undefined}
+      style={{ borderRadius: 9999, height: HEIGHT_PX[size] }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        disabled={disabled}
+        onPress={onPress}
+        className="h-full w-full flex-row items-center justify-center gap-2 disabled:opacity-50"
+      >
+        {icon && <Icon name={icon} size={18} colorClassName={textColor} />}
+        <Text className={cn('type-body font-sans-semibold', textColor)}>{children}</Text>
+      </Pressable>
+    </GlassView>
+  );
+}
