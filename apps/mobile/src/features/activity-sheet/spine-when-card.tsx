@@ -22,7 +22,7 @@ interface WhenRowProps {
   onPress?: () => void;
 }
 
-/** One WHEN row: the values are real; Date and Repeat open their drawers, Time arrives with ticket 03. */
+/** One WHEN row: the values are real; Date, Time and Repeat open their drawers. */
 function WhenRow({ icon, label, value, first = false, onPress }: WhenRowProps) {
   return (
     <Pressable
@@ -52,10 +52,12 @@ interface WhenCardProps {
   onPressDate?: () => void;
   /** Opens the repeat drawer (ticket 04). */
   onPressRepeat?: () => void;
+  /** Opens the time drawer (ticket 03). */
+  onPressTime?: () => void;
 }
 
 /** The WHEN card on the spine: Date, Time and Repeat with the draft's real values. */
-export function WhenCard({ draft, today, onPressDate, onPressRepeat }: WhenCardProps) {
+export function WhenCard({ draft, today, onPressDate, onPressRepeat, onPressTime }: WhenCardProps) {
   return (
     <View className="gap-2.5">
       <SectionLabel>When</SectionLabel>
@@ -65,6 +67,7 @@ export function WhenCard({ draft, today, onPressDate, onPressRepeat }: WhenCardP
           icon="clock"
           label="Time"
           value={draft.start === null ? 'Anytime' : formatSchedule(draft.start, draft.durationMinutes)}
+          onPress={onPressTime}
         />
         <WhenRow icon="repeat" label="Repeat" value={repeatInputSummary(draft)} onPress={onPressRepeat} />
       </View>

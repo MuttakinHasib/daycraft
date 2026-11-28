@@ -1,5 +1,6 @@
 import { springs } from '@daycraft/design-tokens';
 import {
+  DEFAULT_START,
   draftChanged,
   repeatForWeekdays,
   savedToast,
@@ -7,6 +8,7 @@ import {
   VALIDATION_MESSAGES,
   type ActivityInput,
   type ISODate,
+  type MinutesOfDay,
 } from '@daycraft/domain';
 import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -27,6 +29,7 @@ import { markJustCreated } from '@/features/plan/plan-state';
 import { confirmDiscard } from './discard';
 import { DateDrawer } from './date-drawer';
 import { RepeatDrawer } from './repeat-drawer';
+import { TimeDrawer } from './time-drawer';
 import { ColourRow } from './spine-colour-row';
 import { IconRow } from './spine-icon-row';
 import { IdentityRow } from './spine-identity';
@@ -51,9 +54,9 @@ interface CreateTaskSheetProps {
  * centred "New task" · accent confirm check) → identity row → ICON row → WHEN card → COLOR row →
  * SUBTASKS → NOTES, and no bottom CTA — the header check commits the entry's defaults as a real
  * task. The route's slide-up carries the sheet's motion, and dragging the header pulls the sheet
- * down to dismiss it. The Date and Repeat rows open their drawers; Time, the dashed ⋯ and +
- * swatches are inert until their drawers land (tickets 03 and 05); subtasks and notes are not
- * editable yet (ticket 06). Closing with unsaved changes asks first — the discard guard replaces
+ * down to dismiss it. The Date, Time and Repeat rows open their drawers; the dashed ⋯ and +
+ * swatches are inert until their drawers land (ticket 05); subtasks and notes are not editable yet
+ * (ticket 06). Closing with unsaved changes asks first — the discard guard replaces
  * native swipe-to-dismiss.
  */
 export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
@@ -65,9 +68,11 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
   const [draft, setDraft] = useState(initial);
   // Set once saving or discarding is done, so leaving skips the unsaved-changes question.
   const [leaving, setLeaving] = useState(false);
-  // One drawer at a time: the slot holds the open drawer (Date and Repeat now; Time, Color next),
+  // One drawer at a time: the slot holds the open drawer (Date, Time and Repeat now; Color next),
   // so opening one closes any other, and null returns to the sheet.
-  const [drawer, setDrawer] = useState<'date' | 'repeat' | null>(null);
+  const [drawer, setDrawer] = useState<'date' | 'time' | 'repeat' | null>(null);
+  // The last start the sheet held, so a task gone Anytime can pick its time up again.
+  const [lastStart, setLastStart] = useState<MinutesOfDay | null>(initial.start);
   const dirty = draftChanged(saved, draft);
   const change = (changes: Partial<ActivityInput>) => setDraft((current) => ({ ...current, ...changes }));
 
@@ -155,6 +160,10 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
                 Keyboard.dismiss();
                 setDrawer('date');
               }}
+              onPressTime={() => {
+                Keyboard.dismiss();
+                setDrawer('time');
+              }}
               onPressRepeat={() => {
                 Keyboard.dismiss();
                 setDrawer('repeat');
@@ -173,6 +182,19 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
           onClose={() => setDrawer(null)}
           onCommit={(date) => {
             change({ date });
+            setDrawer(null);
+          }}
+        />
+      )}
+      {drawer === 'time' && (
+        <TimeDrawer
+          start={draft.start}
+          durationMinutes={draft.durationMinutes}
+          fallbackStart={lastStart ?? DEFAULT_START}
+          onClose={() => setDrawer(null)}
+          onCommit={(start, durationMinutes) => {
+            if (start !== null) setLastStart(start);
+            change({ start, durationMinutes });
             setDrawer(null);
           }}
         />
