@@ -9,10 +9,9 @@ import {
 import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassPanel, sheetUp, useToast } from '@/components/ui';
+import { GlassPanel, useToast } from '@/components/ui';
 import { activityRepository } from '@/data/activity-store';
 import { markJustCreated } from '@/features/plan/plan-state';
 
@@ -33,14 +32,14 @@ interface CreateTaskSheetProps {
  * The activity sheet's task flavor on the v3 spine (Liquid Glass over Plan): grabber → header (× ·
  * centred "New task" · accent confirm check) → identity row → ICON row → WHEN card → COLOR row →
  * SUBTASKS → NOTES, and no bottom CTA — the header check commits the entry's defaults as a real
- * task. WHEN rows, the dashed ⋯ and + swatches are inert until their drawers land (tickets 02–05);
- * subtasks and notes are not editable yet (ticket 06). Closing with unsaved changes asks first —
- * the discard guard replaces native swipe-to-dismiss.
+ * task. The route's slide-up carries the sheet's motion. WHEN rows, the dashed ⋯ and + swatches are
+ * inert until their drawers land (tickets 02–05); subtasks and notes are not editable yet
+ * (ticket 06). Closing with unsaved changes asks first — the discard guard replaces native
+ * swipe-to-dismiss.
  */
 export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
   const toast = useToast();
   const insets = useSafeAreaInsets();
-  const reduceMotion = useReducedMotion();
   // Creating never writes back to `saved`; edit mode (ticket 07) picks the setter up.
   const [saved] = useState(initial);
   const [draft, setDraft] = useState(initial);
@@ -70,7 +69,7 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
 
   return (
     <View className="flex-1">
-      <Animated.View entering={reduceMotion ? undefined : sheetUp} className="flex-1 justify-end">
+      <View className="flex-1 justify-end">
         <GlassPanel>
           {/* The header sits outside the scroll, so the confirm check is reachable while typing. */}
           <SpineHeader
@@ -100,7 +99,7 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
             <NotesSection notes={draft.notes} />
           </ScrollView>
         </GlassPanel>
-      </Animated.View>
+      </View>
     </View>
   );
 }

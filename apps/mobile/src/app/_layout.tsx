@@ -1,6 +1,7 @@
 import { router, Stack, useRootNavigationState, type NativeStackNavigationOptions } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
@@ -27,19 +28,19 @@ const ACTIVITY_SHEET: NativeStackNavigationOptions = {
   sheetGrabberVisible: false,
 };
 
-// Creating a task opens the v3 sheet as a custom transparent modal: Plan stays visible behind the
-// Liquid Glass body, and the discard guard replaces native swipe-to-dismiss. Motion is the sheet's
-// own rise, so the route appears without a transition of its own.
-const CREATE_SHEET: NativeStackNavigationOptions = {
-  presentation: 'transparentModal',
-  animation: 'none',
-};
-
 // Focus is full-screen, outside the tabs: the tab bar is hidden and × returns to Plan (navigation-and-modules).
 const FOCUS_MODAL: NativeStackNavigationOptions = { presentation: 'fullScreenModal' };
 
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
+  const reduceMotion = useReducedMotion();
+  // Creating a task opens the v3 sheet as a custom transparent modal: Plan stays visible behind the
+  // Liquid Glass body, and the discard guard replaces native swipe-to-dismiss. The slide matches the
+  // habit form sheet's; with Reduce Motion the sheet appears in place.
+  const createSheet: NativeStackNavigationOptions = {
+    presentation: 'transparentModal',
+    animation: reduceMotion ? 'none' : 'slide_from_bottom',
+  };
   const navigationKey = useRootNavigationState()?.key;
   // The first launch opens onboarding under the splash, so it is there when the splash fades.
   // Opened once per launch: the navigation state can report ready more than once.
@@ -93,7 +94,7 @@ function RootStack() {
   return (
     <Stack screenOptions={{ headerShown: false, statusBarStyle }}>
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="activity/new" options={CREATE_SHEET} />
+      <Stack.Screen name="activity/new" options={createSheet} />
       <Stack.Screen name="activity/[id]/index" options={ACTIVITY_SHEET} />
       <Stack.Screen name="habit/new" options={ACTIVITY_SHEET} />
       <Stack.Screen name="goal/new" options={ACTIVITY_SHEET} />
