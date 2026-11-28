@@ -48,7 +48,7 @@ The one sheet that creates, shows and edits a task or event. It opens ready to e
 _Avoid_: detail sheet, editor, edit screen
 
 **Unscheduled**:
-A task with a date but no start time; shown as "Anytime" in the activity sheet.
+A task with a date but no start time; shown as "Anytime" in the create and activity sheets.
 _Avoid_: backlog
 
 ### Kinds of activity
@@ -96,7 +96,7 @@ A grouping name on an activity (Work, Personal, Health, Errand, Learning), shown
 _Avoid_: category
 
 **Repeat**:
-An activity's recurrence preset: never, daily, weekdays or weekly.
+The weekdays an activity comes back on; no weekdays means it never repeats.
 _Avoid_: recurrence rule (in UI)
 
 **Occurrence**:
@@ -110,7 +110,7 @@ The run of consecutive periods in which a habit met its frequency: days for a da
 Completed activities plus checked-in habits, divided by the total for the date. Derived.
 
 **Focus session**:
-A timed run of attention on one activity, or on none, recorded once when it ends. Started from a task's ⋯ menu or the Start focus button in its sheet; a session with no activity starts from Focus itself.
+A timed run of attention on one activity, or on none, recorded once when it ends. Started from Focus itself.
 _Avoid_: pomodoro
 
 ### Longer horizons
