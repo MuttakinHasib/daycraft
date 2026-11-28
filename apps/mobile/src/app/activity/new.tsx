@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { activityRepository } from '@/data/activity-store';
-import { ActivitySheet } from '@/features/activity-sheet/activity-sheet';
+import { CreateTaskSheet } from '@/features/activity-sheet/create-sheet';
 import { selectedDateOr } from '@/features/plan/plan-state';
 
 const ENTRY_POINTS: ReadonlySet<string> = new Set(Object.values(EntryPoint));
@@ -14,7 +14,7 @@ function optionalNumber(value: string | undefined): number | undefined {
   return Number.isFinite(number) ? number : undefined;
 }
 
-/** The activity sheet for a new task, pre-filled for the entry point it was opened from, or a copy (`from`). */
+/** The v3 activity sheet for a new task, pre-filled for the entry point it was opened from, or a copy (`from`). */
 export default function NewActivityRoute() {
   const params = useLocalSearchParams<{ entry?: string; start?: string; duration?: string; from?: string }>();
   const [setup] = useState(() => {
@@ -35,5 +35,5 @@ export default function NewActivityRoute() {
     });
     return { today, initial };
   });
-  return <ActivitySheet initial={setup.initial} activityId={null} today={setup.today} />;
+  return <CreateTaskSheet initial={setup.initial} today={setup.today} />;
 }

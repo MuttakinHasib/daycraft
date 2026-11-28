@@ -20,7 +20,7 @@ import {
 } from '@daycraft/domain';
 import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, {
   SlideInDown,
   SlideOutDown,
@@ -36,6 +36,7 @@ import { markJustCreated } from '@/features/plan/plan-state';
 import { askScope, ScopeAction, scopeToastSuffix } from '@/features/repeat/ask-scope';
 
 import { ColourIconSheet, colourName, CustomColourSheet } from './colour-sheets';
+import { confirmDiscard } from './discard';
 import { DateSheet, LocationSheet, PRIORITY_LABEL, PrioritySheet, RepeatSheet } from './option-sheets';
 import { Card, Pill, Row, SubtasksNotesCard } from './sheet-body';
 import { SheetHeader } from './sheet-header';
@@ -98,21 +99,6 @@ function withTicks(subtasks: ActivityInput['subtasks'], from: Activity['subtasks
     ...subtask,
     done: subtask.id === undefined ? subtask.done : (done.get(subtask.id) ?? subtask.done),
   }));
-}
-
-function confirmDiscard(onDiscard: () => void) {
-  const message = 'You have unsaved changes.';
-  if (Platform.OS === 'ios') {
-    ActionSheetIOS.showActionSheetWithOptions(
-      { message, options: ['Discard changes', 'Keep editing'], destructiveButtonIndex: 0, cancelButtonIndex: 1 },
-      (index) => index === 0 && onDiscard(),
-    );
-    return;
-  }
-  Alert.alert('', message, [
-    { text: 'Keep editing', style: 'cancel' },
-    { text: 'Discard changes', style: 'destructive', onPress: onDiscard },
-  ]);
 }
 
 /**
