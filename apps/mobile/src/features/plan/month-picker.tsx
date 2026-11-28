@@ -40,7 +40,8 @@ interface MonthPickerProps {
   selected: ISODate;
   today: ISODate;
   onPick: (date: ISODate) => void;
-  onClose: () => void;
+  /** Closes the picker; absent when the host provides its own close (the date drawer's header). */
+  onClose?: () => void;
   /** Picks today; in the days view it takes the place of ‹ ›. */
   onToday: () => void;
   /** Clears the picked date; absent when the date is required, so the button stays hidden. */
@@ -185,7 +186,7 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear
           buttons={[
             { label: 'Today', onPress: onToday },
             ...(onClear ? [{ label: 'Clear', onPress: onClear }] : []),
-            { icon: 'x', accessibilityLabel: 'Close', onPress: onClose },
+            ...(onClose ? [{ icon: 'x' as const, accessibilityLabel: 'Close', onPress: onClose }] : []),
           ]}
         />
       </View>
