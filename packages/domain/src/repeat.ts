@@ -112,6 +112,40 @@ export function repeatOf(rule: RepeatRule): Repeat {
   return workdays ? Repeat.WEEKDAYS : Repeat.WEEKLY;
 }
 
+// What the activity sheet's Repeat row says. Weekdays are weekdayOf numbers (0 = Sunday).
+
+const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+const FULL_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+const ALL_DAYS: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
+
+/** Puts weekdays in calendar order, Monday first, the way the summary and day toggles read them. */
+function mondayFirst(days: readonly number[]): number[] {
+  return [...new Set(days)].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+}
+
+/** One line on when an activity comes back: Never, Every day, Weekdays, Weekends, Every Tuesday, or joined day names ("Mon, Tue, Wed, and Fri"). */
+export function weekdaySetSummary(days: readonly number[]): string {
+  const sorted = mondayFirst(days);
+  if (sorted.length === 0) return 'Never';
+  if (sorted.length === 7) return 'Every day';
+  if (sorted.length === 5 && sorted.every((day) => day >= 1 && day <= 5)) return 'Weekdays';
+  if (sorted.length === 2 && sorted[0] === 6 && sorted[1] === 0) return 'Weekends';
+  if (sorted.length === 1) return `Every ${FULL_DAYS[sorted[0] ?? 0]}`;
+  const names = sorted.map((day) => SHORT_DAYS[day] ?? '');
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')}, and ${names.at(-1)}`;
+}
+
+/** The activity sheet's Repeat value for a stored preset: what the WHEN row says it will do. */
+export function repeatSummary(repeat: Repeat, date: ISODate): string {
+  if (repeat === Repeat.NEVER) return 'Never';
+  if (repeat === Repeat.MONTHLY) return 'Monthly';
+  if (repeat === Repeat.DAILY) return weekdaySetSummary(ALL_DAYS);
+  const rule = ruleFor(repeat, date);
+  if (!rule) return 'Never';
+  return weekdaySetSummary(rule.byDay.map((code) => WEEKDAY_CODES.indexOf(code)));
+}
+
 function monthsBetween(from: ISODate, to: ISODate): number {
   const a = datePartsOf(from);
   const b = datePartsOf(to);

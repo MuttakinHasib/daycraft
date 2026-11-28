@@ -23,6 +23,9 @@ const sheetUp: EntryExitAnimationFunction = () => {
   };
 };
 
+/** The sheet's rise (48 up + fade on `ease-snap`); shared by the glass modal bodies. */
+export { sheetUp };
+
 interface SheetProps {
   children: ReactNode;
 }
