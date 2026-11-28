@@ -1,6 +1,5 @@
 import {
-  formatMonthDay,
-  formatRelativeDate,
+  dateSummary,
   formatSchedule,
   repeatSummary,
   type ActivityInput,
@@ -19,17 +18,20 @@ interface WhenRowProps {
   label: string;
   value: string;
   first?: boolean;
+  /** Opens the row's drawer; absent keeps the row inert until its drawer's ticket lands. */
+  onPress?: () => void;
 }
 
-/** One inert WHEN row: the values are real, the drawer behind the chevron arrives with tickets 02–04. */
-function WhenRow({ icon, label, value, first = false }: WhenRowProps) {
+/** One WHEN row: the values are real; Date opens its drawer, Time and Repeat arrive with tickets 03–04. */
+function WhenRow({ icon, label, value, first = false, onPress }: WhenRowProps) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${value}`}
-      accessibilityState={{ disabled: true }}
-      disabled
-      className="h-12 flex-row items-center gap-3 pl-4"
+      accessibilityState={onPress ? undefined : { disabled: true }}
+      disabled={!onPress}
+      onPress={onPress}
+      className={cn('h-12 flex-row items-center gap-3 pl-4', { 'active:bg-sunken': onPress })}
     >
       <Icon name={icon} size={18} colorClassName="text-ink-muted" />
       <View className={cn('h-full flex-1 flex-row items-center gap-2 pr-4', { 'border-t border-line': !first })}>
@@ -43,26 +45,20 @@ function WhenRow({ icon, label, value, first = false }: WhenRowProps) {
   );
 }
 
-/** "Today · Nov 17"; further out, where the toast says it went ("Thu, Nov 19"). */
-function dateRow(date: ISODate, today: ISODate): string {
-  const relative = formatRelativeDate(date, today);
-  return relative === 'Today' || relative === 'Tomorrow' || relative === 'Yesterday'
-    ? `${relative} · ${formatMonthDay(date)}`
-    : relative;
-}
-
 interface WhenCardProps {
   draft: Pick<ActivityInput, 'date' | 'start' | 'durationMinutes' | 'repeat'>;
   today: ISODate;
+  /** Opens the date drawer (ticket 02). */
+  onPressDate?: () => void;
 }
 
 /** The WHEN card on the spine: Date, Time and Repeat with the draft's real values. */
-export function WhenCard({ draft, today }: WhenCardProps) {
+export function WhenCard({ draft, today, onPressDate }: WhenCardProps) {
   return (
     <View className="gap-2.5">
       <SectionLabel>When</SectionLabel>
       <View className="overflow-hidden rounded-card bg-card py-1">
-        <WhenRow first icon="calendar" label="Date" value={dateRow(draft.date, today)} />
+        <WhenRow first icon="calendar" label="Date" value={dateSummary(draft.date, today)} onPress={onPressDate} />
         <WhenRow
           icon="clock"
           label="Time"
