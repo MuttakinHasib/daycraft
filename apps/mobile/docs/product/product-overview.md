@@ -53,7 +53,7 @@ These are the flows every release must keep working. They are the end-to-end tes
 4. **Edit a task.** Tap a block. The activity sheet opens ready to edit; change what you need, then tap the **check in the sheet header**. **Delete task** sits below the fields.
 5. **Complete.** Tap the check ring on a block, in the activity sheet, or in All tasks.
 6. **Reschedule.** Drag a block vertically (5-minute snapping). **Resize:** drag its bottom grip.
-7. **Create an event.** Tap **+** (or an empty slot), then switch the editor's Task/Event toggle to Event.
+7. **Events.** Event creation is paused — no editor offers a new event right now (the Task/Event toggle is gone). Edit an existing event by tapping its block on Plan.
 8. **Habits.** Tap a habit circle on Plan, or the check button in Habits. Add a habit from the "+ Habit" circle on Plan or the + on Habits.
 9. **Routines.** Create one (name, steps with durations, color, icon). **Add to today** places it at the next free slot.
 10. **Focus.** In an activity's sheet, open ⋯ and tap Start focus, choose a length, run the session and end it, then tap "Mark task as done".
