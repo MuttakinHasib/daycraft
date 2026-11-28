@@ -1,6 +1,7 @@
 import { springs } from '@daycraft/design-tokens';
 import {
   draftChanged,
+  repeatForWeekdays,
   savedToast,
   validateActivity,
   VALIDATION_MESSAGES,
@@ -25,6 +26,7 @@ import { markJustCreated } from '@/features/plan/plan-state';
 
 import { confirmDiscard } from './discard';
 import { DateDrawer } from './date-drawer';
+import { RepeatDrawer } from './repeat-drawer';
 import { ColourRow } from './spine-colour-row';
 import { IconRow } from './spine-icon-row';
 import { IdentityRow } from './spine-identity';
@@ -49,10 +51,10 @@ interface CreateTaskSheetProps {
  * centred "New task" · accent confirm check) → identity row → ICON row → WHEN card → COLOR row →
  * SUBTASKS → NOTES, and no bottom CTA — the header check commits the entry's defaults as a real
  * task. The route's slide-up carries the sheet's motion, and dragging the header pulls the sheet
- * down to dismiss it. The Date row opens the date drawer; Time, Repeat, the dashed ⋯ and +
- * swatches are inert until their drawers land (tickets 03–05); subtasks and notes are not editable
- * yet (ticket 06). Closing with unsaved changes asks first — the discard guard replaces native
- * swipe-to-dismiss.
+ * down to dismiss it. The Date and Repeat rows open their drawers; Time, the dashed ⋯ and +
+ * swatches are inert until their drawers land (tickets 03 and 05); subtasks and notes are not
+ * editable yet (ticket 06). Closing with unsaved changes asks first — the discard guard replaces
+ * native swipe-to-dismiss.
  */
 export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
   const toast = useToast();
@@ -63,9 +65,9 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
   const [draft, setDraft] = useState(initial);
   // Set once saving or discarding is done, so leaving skips the unsaved-changes question.
   const [leaving, setLeaving] = useState(false);
-  // One drawer at a time: the slot holds the open drawer (Date now; Time, Repeat, Color next), so
-  // opening one closes any other, and null returns to the sheet.
-  const [drawer, setDrawer] = useState<'date' | null>(null);
+  // One drawer at a time: the slot holds the open drawer (Date and Repeat now; Time, Color next),
+  // so opening one closes any other, and null returns to the sheet.
+  const [drawer, setDrawer] = useState<'date' | 'repeat' | null>(null);
   const dirty = draftChanged(saved, draft);
   const change = (changes: Partial<ActivityInput>) => setDraft((current) => ({ ...current, ...changes }));
 
@@ -153,6 +155,10 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
                 Keyboard.dismiss();
                 setDrawer('date');
               }}
+              onPressRepeat={() => {
+                Keyboard.dismiss();
+                setDrawer('repeat');
+              }}
             />
             <ColourRow hue={draft.hue} onSelect={(hue) => change({ hue })} />
             <SubtasksSection hue={draft.hue} subtasks={draft.subtasks} />
@@ -167,6 +173,17 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
           onClose={() => setDrawer(null)}
           onCommit={(date) => {
             change({ date });
+            setDrawer(null);
+          }}
+        />
+      )}
+      {drawer === 'repeat' && (
+        <RepeatDrawer
+          repeat={draft}
+          onClose={() => setDrawer(null)}
+          onCommit={(weekdays) => {
+            // null keeps a repeat the drawer cannot represent untouched; empty means one-time.
+            if (weekdays) change(repeatForWeekdays(weekdays));
             setDrawer(null);
           }}
         />

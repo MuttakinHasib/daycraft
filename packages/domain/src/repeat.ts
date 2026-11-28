@@ -1,4 +1,4 @@
-import { Repeat, type ActivityInput } from './activity';
+import { Repeat, type ActivityChanges, type ActivityInput } from './activity';
 import { addDays, datePartsOf, daysBetween, weekdayOf, type ISODate } from './calendar';
 import { DAYCRAFT_NAMESPACE, uuidV5 } from './ids';
 
@@ -112,6 +112,59 @@ export function repeatOf(rule: RepeatRule): Repeat {
   return workdays ? Repeat.WEEKDAYS : Repeat.WEEKLY;
 }
 
+// Weekday sets: the repeat drawer speaks in weekdayOf numbers (0 = Sunday) and maps onto weekly rules.
+
+/** The repeat-related slice of an activity input: the preset, its first date, and the weekdays the drawer chose. */
+export type RepeatInput = Pick<ActivityInput, 'date' | 'repeat' | 'weekdays'>;
+
+const WORKDAYS_AS_DAYS = WORKDAYS.map((code) => WEEKDAY_CODES.indexOf(code));
+
+/** Sorts a weekday set into its canonical form: distinct days, 0 = Sunday first. */
+function canonicalDays(days: readonly number[]): number[] {
+  return [...new Set(days)].filter((day) => Number.isInteger(day) && day >= 0 && day <= 6).sort((a, b) => a - b);
+}
+
+/** The weekly rule for a weekday set (0 = Sunday); null when it is empty — no days means the activity never repeats. */
+export function ruleForWeekdays(days: readonly number[]): RepeatRule | null {
+  const picked = canonicalDays(days);
+  if (picked.length === 0) return null;
+  return {
+    freq: RepeatFrequency.WEEKLY,
+    interval: 1,
+    byDay: WEEKDAY_CODES.filter((_, day) => picked.includes(day)),
+    byMonthDay: null,
+  };
+}
+
+/** The weekday set (0 = Sunday) a stored rule shows as; null when the drawer can't represent it: daily, monthly, or anything beyond a simple weekly set. */
+export function weekdaysForRule(rule: RepeatRule): number[] | null {
+  if (rule.freq !== RepeatFrequency.WEEKLY || rule.interval !== 1 || rule.byMonthDay !== null) return null;
+  const days = rule.byDay.map((code) => WEEKDAY_CODES.indexOf(code));
+  if (days.length === 0 || days.some((day) => day < 0)) return null;
+  return days.sort((a, b) => a - b);
+}
+
+/** The weekday set (0 = Sunday) a repeat opens the drawer with; null when the drawer can't represent it and keeps the current summary instead. */
+export function weekdaysOf({ repeat, weekdays }: RepeatInput): number[] | null {
+  if (repeat === Repeat.NEVER) return [];
+  if (weekdays) return canonicalDays(weekdays);
+  if (repeat === Repeat.WEEKDAYS) return [...WORKDAYS_AS_DAYS];
+  return null;
+}
+
+/** The rule an input asks for, anchored on the series' first date; the weekday set wins over the preset; null for a one-off. */
+export function ruleForInput({ repeat, weekdays }: RepeatInput, start: ISODate): RepeatRule | null {
+  if (repeat === Repeat.NEVER) return null;
+  if (weekdays) return ruleForWeekdays(weekdays);
+  return ruleFor(repeat, start);
+}
+
+/** The repeat fields committing a weekday set stores: never without a set, else the weekly preset carrying it. */
+export function repeatForWeekdays(days: readonly number[]): ActivityChanges {
+  if (days.length === 0) return { repeat: Repeat.NEVER, weekdays: undefined };
+  return { repeat: Repeat.WEEKLY, weekdays: [...days] };
+}
+
 // What the activity sheet's Repeat row says. Weekdays are weekdayOf numbers (0 = Sunday).
 
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
@@ -144,6 +197,19 @@ export function repeatSummary(repeat: Repeat, date: ISODate): string {
   const rule = ruleFor(repeat, date);
   if (!rule) return 'Never';
   return weekdaySetSummary(rule.byDay.map((code) => WEEKDAY_CODES.indexOf(code)));
+}
+
+/** The Repeat value for an activity input: the weekday set's summary when one is set, else the preset's. */
+export function repeatInputSummary(input: RepeatInput): string {
+  if (input.repeat === Repeat.NEVER) return 'Never';
+  const days = weekdaysOf(input);
+  if (days) return weekdaySetSummary(days);
+  return repeatSummary(input.repeat, input.date);
+}
+
+/** The day's full name for an accessible label ("Tuesday"); weekdayOf numbers, 0 = Sunday. */
+export function weekdayName(day: number): string {
+  return FULL_DAYS[day] ?? '';
 }
 
 function monthsBetween(from: ISODate, to: ISODate): number {
@@ -189,14 +255,24 @@ export function occurrenceId(seriesId: string, date: ISODate): string {
 // What every occurrence of a series shares; a change to any of these asks where it goes.
 const TEMPLATE_FIELDS = ['title', 'start', 'durationMinutes', 'hue', 'icon', 'kind', 'repeat'] as const;
 
+/** A weekday set's identity, ignoring order and duplicates, or null when the input carries no set. */
+function weekdayKey(days?: readonly number[]): string | null {
+  return days === undefined ? null : JSON.stringify(canonicalDays(days));
+}
+
 /** Whether a change touches what the series' occurrences share (and so needs a scope). */
 export function templateChanged(saved: ActivityInput, draft: ActivityInput): boolean {
-  return TEMPLATE_FIELDS.some((field) => saved[field] !== draft[field]);
+  return (
+    TEMPLATE_FIELDS.some((field) => saved[field] !== draft[field]) ||
+    weekdayKey(saved.weekdays) !== weekdayKey(draft.weekdays)
+  );
 }
 
 /** One line on what changed, for the scope question: "Start time moved", "Title and colour changed". */
 export function changeSummary(saved: ActivityInput, draft: ActivityInput): string {
-  if (saved.repeat !== draft.repeat) return draft.repeat === Repeat.NEVER ? 'Repeat turned off' : 'Repeat changed';
+  if (saved.repeat !== draft.repeat || weekdayKey(saved.weekdays) !== weekdayKey(draft.weekdays)) {
+    return draft.repeat === Repeat.NEVER ? 'Repeat turned off' : 'Repeat changed';
+  }
   const timeMoved = saved.start !== draft.start;
   const lengthChanged = saved.durationMinutes !== draft.durationMinutes;
   if (

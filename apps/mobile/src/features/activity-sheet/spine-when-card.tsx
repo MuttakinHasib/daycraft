@@ -1,7 +1,7 @@
 import {
   dateSummary,
   formatSchedule,
-  repeatSummary,
+  repeatInputSummary,
   type ActivityInput,
   type IconName,
   type ISODate,
@@ -22,7 +22,7 @@ interface WhenRowProps {
   onPress?: () => void;
 }
 
-/** One WHEN row: the values are real; Date opens its drawer, Time and Repeat arrive with tickets 03–04. */
+/** One WHEN row: the values are real; Date and Repeat open their drawers, Time arrives with ticket 03. */
 function WhenRow({ icon, label, value, first = false, onPress }: WhenRowProps) {
   return (
     <Pressable
@@ -46,14 +46,16 @@ function WhenRow({ icon, label, value, first = false, onPress }: WhenRowProps) {
 }
 
 interface WhenCardProps {
-  draft: Pick<ActivityInput, 'date' | 'start' | 'durationMinutes' | 'repeat'>;
+  draft: Pick<ActivityInput, 'date' | 'start' | 'durationMinutes' | 'repeat' | 'weekdays'>;
   today: ISODate;
   /** Opens the date drawer (ticket 02). */
   onPressDate?: () => void;
+  /** Opens the repeat drawer (ticket 04). */
+  onPressRepeat?: () => void;
 }
 
 /** The WHEN card on the spine: Date, Time and Repeat with the draft's real values. */
-export function WhenCard({ draft, today, onPressDate }: WhenCardProps) {
+export function WhenCard({ draft, today, onPressDate, onPressRepeat }: WhenCardProps) {
   return (
     <View className="gap-2.5">
       <SectionLabel>When</SectionLabel>
@@ -64,7 +66,7 @@ export function WhenCard({ draft, today, onPressDate }: WhenCardProps) {
           label="Time"
           value={draft.start === null ? 'Anytime' : formatSchedule(draft.start, draft.durationMinutes)}
         />
-        <WhenRow icon="repeat" label="Repeat" value={repeatSummary(draft.repeat, draft.date)} />
+        <WhenRow icon="repeat" label="Repeat" value={repeatInputSummary(draft)} onPress={onPressRepeat} />
       </View>
     </View>
   );
