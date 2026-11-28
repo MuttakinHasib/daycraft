@@ -55,8 +55,8 @@ interface CreateTaskSheetProps {
  * SUBTASKS → NOTES, and no bottom CTA — the header check commits the entry's defaults as a real
  * task. The route's slide-up carries the sheet's motion, and dragging the header pulls the sheet
  * down to dismiss it. The Date, Time and Repeat rows open their drawers; the dashed ⋯ and +
- * swatches are inert until their drawers land (ticket 05); subtasks and notes are not editable yet
- * (ticket 06). Closing with unsaved changes asks first — the discard guard replaces
+ * swatches are inert until their drawers land (ticket 05); subtask lines and notes stage into the
+ * draft and commit with the task. Closing with unsaved changes asks first — the discard guard replaces
  * native swipe-to-dismiss.
  */
 export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
@@ -170,8 +170,12 @@ export function CreateTaskSheet({ initial, today }: CreateTaskSheetProps) {
               }}
             />
             <ColourRow hue={draft.hue} onSelect={(hue) => change({ hue })} />
-            <SubtasksSection hue={draft.hue} subtasks={draft.subtasks} />
-            <NotesSection notes={draft.notes} />
+            <SubtasksSection
+              hue={draft.hue}
+              subtasks={draft.subtasks}
+              onChangeSubtasks={(subtasks) => change({ subtasks })}
+            />
+            <NotesSection notes={draft.notes} onChangeNotes={(notes) => change({ notes })} />
           </ScrollView>
         </GlassPanel>
       </Animated.View>
