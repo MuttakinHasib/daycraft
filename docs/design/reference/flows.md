@@ -159,9 +159,12 @@ never appear on the timeline themselves — only their tasks do.
 
 ## 6 · Focus
 
+Entry: Focus itself — sessions start from Focus, not from the Activity sheet (the
+sheet's Start focus is gone until the Focus pass revisits entry points).
+
 ```
-Activity sheet (Start focus) → Focus running ── X = minimize (session keeps running)
-                                            └─ End session → back to Plan
+Focus → Focus running ── X = minimize (session keeps running)
+                      └─ End session → back to Plan
 ```
 
 **Focus** ([focus.png](screens/phone/dark/focus.png)) is immersive — no tab bar.
