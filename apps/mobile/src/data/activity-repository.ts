@@ -23,6 +23,7 @@ import {
   repeatOf,
   ruleForInput,
   templateChanged,
+  weekdaysForRule,
   uuidV5,
   type Activity,
   type ActivityChanges,
@@ -181,6 +182,8 @@ interface OccurrenceRewrite {
   fromDate: ISODate;
   /** The series they move to (the same one unless the series was split). */
   targetSeriesId: string;
+  /** The occurrence being edited: it keeps its change even on a date the new rule skips. */
+  keepId: string | null;
 }
 
 const MAX_DOTS = 4;
@@ -258,7 +261,15 @@ export function createActivityRepository(db: AppDatabase, deps: RepositoryDeps):
       .where(and(eq(activity.id, id), isNull(activity.deletedAt)))
       .get();
     if (!row) return null;
-    return toActivity(row, subtasksFor([id]).get(id) ?? []);
+    // A weekly rule reads back as the weekday set the drawer edits; presets it can't show (daily,
+    // monthly) stay on the repeat field alone.
+    const series = row.seriesId ? readSeries(db, row.seriesId) : null;
+    const rule = series && series.deletedAt === null ? parseRule(series.rrule) : null;
+    const weekdays = rule ? weekdaysForRule(rule) : null;
+    return {
+      ...toActivity(row, subtasksFor([id]).get(id) ?? []),
+      ...(weekdays && { weekdays }),
+    };
   }
 
   function mustRead(id: string): Activity {
@@ -521,17 +532,20 @@ export function createActivityRepository(db: AppDatabase, deps: RepositoryDeps):
   }
 
   // Rewrites what the series shares on its rows from a date: rows that are done or detached keep theirs, and rows
-  // on dates the rule no longer falls on are deleted.
-  function rewriteOccurrences(tx: AppDatabase, { series, draft, rule, fromDate, targetSeriesId }: OccurrenceRewrite) {
+  // on dates the rule no longer falls on are deleted — except the edited one, which detaches with its change so
+  // this and later rewrites keep it.
+  function rewriteOccurrences(tx: AppDatabase, { series, draft, rule, fromDate, targetSeriesId, keepId }: OccurrenceRewrite) {
     const now = stamp();
     const start = (targetSeriesId === series.id ? series.startDate : fromDate) as ISODate;
     const dropped: string[] = [];
+    const detached: string[] = [];
     for (const row of seriesRowsFrom(tx, series.id, fromDate)) {
       if (row.doneAt !== null || row.detachedAt !== null) continue;
       const date = row.activityDate as ISODate;
       const stillOn = occurrenceDates({ rule, start, until: null, from: date, to: date }).length > 0;
       if (!stillOn) {
-        dropped.push(row.id);
+        if (row.id === keepId) detached.push(row.id);
+        else dropped.push(row.id);
         continue;
       }
       tx.update(activity)
@@ -550,6 +564,9 @@ export function createActivityRepository(db: AppDatabase, deps: RepositoryDeps):
         .run();
     }
     softDelete(tx, dropped);
+    for (const id of detached) {
+      tx.update(activity).set({ detachedAt: now, updatedAt: now }).where(eq(activity.id, id)).run();
+    }
   }
 
   // A change to an occurrence that reaches past its own date ("all future tasks" or "all tasks").
@@ -583,7 +600,7 @@ export function createActivityRepository(db: AppDatabase, deps: RepositoryDeps):
         .values(seriesValues({ id: newId, rule, startDate: fromDate, draft }))
         .run();
       endSeriesBefore(tx, series, fromDate);
-      rewriteOccurrences(tx, { series, draft, rule, fromDate, targetSeriesId: newId });
+      rewriteOccurrences(tx, { series, draft, rule, fromDate, targetSeriesId: newId, keepId: row.id });
     } else {
       tx.update(activitySeries)
         .set({
@@ -592,7 +609,7 @@ export function createActivityRepository(db: AppDatabase, deps: RepositoryDeps):
         })
         .where(eq(activitySeries.id, series.id))
         .run();
-      rewriteOccurrences(tx, { series, draft, rule, fromDate, targetSeriesId: series.id });
+      rewriteOccurrences(tx, { series, draft, rule, fromDate, targetSeriesId: series.id, keepId: row.id });
     }
     // The edited date always takes the change, even when done.
     tx.update(activity)
