@@ -7,7 +7,7 @@ ids. Visual language (tokens, hues, type, Liquid Glass spec) lives in
 [design-system.md](../design-system.md).
 
 - **Sample data**: Tue, Nov 17, 2026. All v3 exports are dark; light variants pending.
-- **Status**: Onboarding, Habits, Goals, Goal detail, Add menu and the create
+- **Status**: Onboarding, Habits, Goals, Goal detail, Focus, Add menu and the create
   system are designed. Routine and Capture create screens reuse the same spine and
   are pending.
 
@@ -78,12 +78,14 @@ tiles: **Task** (block time), **Event** (already set), **Habit** (one tap),
 **Shared create-sheet spine** — every sheet is: grabber → `New {type}` + close →
 **identity row** (hue tile + name, a live preview) → **ICON** row (type-flavored set
 + dashed More) → type-specific cards → **COLOR** (9 presets + dashed "+") → accent
-CTA `Create {type}`.
+CTA `Create {type}`. Tasks and events carry a **Repeat** row in WHEN (default
+Never); habits carry their schedule as weekday toggles — three flavors of the same
+"when does this come back?" question.
 
 | Sheet | File | Type-specific cards |
 |---|---|---|
-| Create task | [sheet-new-task.png](screens/phone/dark/sheet-new-task.png) | **WHEN**: Date + Time (`11:30 AM → 12:30 PM · 1 hr`, defaults to the next free slot). Duration is *derived from the end time* — there are no duration presets anymore |
-| Create event | [sheet-new-event.png](screens/phone/dark/sheet-new-event.png) | **WHEN**: Date + fixed time range. **WHERE**: location or link (Google Meet) |
+| Create task | [sheet-new-task.png](screens/phone/dark/sheet-new-task.png) | **WHEN**: Date + Time (`11:30 AM → 12:30 PM · 1 hr`, defaults to the next free slot) + **Repeat** (summary + day toggles drawer — completing a repeating task schedules its next occurrence). Duration is *derived from the end time* — there are no duration presets anymore |
+| Create event | [sheet-new-event.png](screens/phone/dark/sheet-new-event.png) | **WHEN**: Date + fixed time range + **Repeat** (e.g. `Weekly · Tue` — the event recurs on schedule). **WHERE**: location or link (Google Meet) |
 | Create habit | [sheet-new-habit.png](screens/phone/dark/sheet-new-habit.png) | **CHECK-IN TYPE**: `Once a day` or `Count` → **times per day** stepper ("each tap adds one · the day completes at 8"). **REPEATS**: weekday toggles + streak rule ("streak counts every scheduled day done in a row"). **REMINDER** |
 | Create goal | [sheet-new-goal.png](screens/phone/dark/sheet-new-goal.png) | **TARGET DATE** ("By Sun, Dec 21"). **MILESTONES**: add rows, first one typed inline |
 
@@ -92,6 +94,13 @@ opened from the Time row. Dual start → end wheels (hour / minute / AM-PM) with
 selected row in a full-width pill and edge fades; the header chip shows the derived
 duration. `Set time` commits; the sheet's Time row then reads
 `start → end · duration`.
+
+**Repeat drawer** ([sheet-repeat-picker.png](screens/phone/dark/sheet-repeat-picker.png)):
+opened from the Repeat row (tasks and events). Same drawer anatomy as time and
+color: header (**Repeat** + summary chip "Mon, Tue, Wed, and Fri" + close), a
+glass hairline over seven **day toggles** (tap to select, deselect all = one-time),
+quick preset chips (Never / Every day / Weekdays / Weekends) that set the circles,
+and a **Set repeat** commit button. The sheet row mirrors the summary.
 
 **Color drawer** ([sheet-color-picker.png](screens/phone/dark/sheet-color-picker.png)):
 opened from the "+" swatch. Hue spectrum slider + darkness slider (black → hue),
@@ -142,6 +151,35 @@ tab bar stays.
 
 Rules: completing all milestones offers "Mark goal complete" (overflow); goals
 never appear on the timeline themselves — only their tasks do.
+
+## 6 · Focus
+
+```
+Activity sheet (Start focus) → Focus running ── X = minimize (session keeps running)
+                                            └─ End session → back to Plan
+```
+
+**Focus** ([focus.png](screens/phone/dark/focus.png)) is immersive — no tab bar.
+
+- **Ambient stage**: dark canvas with a soft ember glow (task hue) behind the ring
+  and a cool glow low-left; the glow is the animation anchor — in code it breathes
+  slowly with the countdown.
+- **Countdown ring**: thin ember → ice gradient arc (Clay → pale → icy blue) over a
+  faint halo track, with a breathing tip dot on the arc end; "Focus Time" caption,
+  time ("42:18"), and "remaining" stacked inside; below: a glass **task
+  capsule** (hue dot, name, "Until 11:30 AM").
+- **AMBIENT SOUND** glass card: five tiles — None / Rain / Waves / Forest / Cafe
+  (None is a first-class choice). Selected tile tints in the task hue with a small
+  equalizer; label row shows the current soundscape ("Rain on leaves").
+- **Controls**: −5 / **Pause** / +5 as glass circles and pill; **End session** in
+  danger red. Session length defaults to the task's remaining time — ±5 adjusts
+  in-session, so there is no setup screen.
+- **Notifications off** chip (moon) — DND while in focus. Minimize (X) keeps the
+  session running and returns to Plan (a running-focus banner on Plan is pending).
+- **Motion spec (code)**: ring arc eases counter-clockwise each second; tip dot and
+  ambient glow pulse on a 4 s breath cycle; equalizer bars animate while a
+  soundscape plays; tiles cross-fade on selection; drawer/sheet springs stay at the
+  app's standard transition.
 
 ## Interaction conventions (all v3 screens)
 

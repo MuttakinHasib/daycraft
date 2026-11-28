@@ -53,11 +53,13 @@ The **Onboarding flow**, the **Habits tab**, and the **create sheets and pickers
 | `sheet-time-picker` | Time drawer over Create task (v3, Liquid Glass): start → end wheels in a selection pill, derived-duration chip, Set time |
 | `sheet-color-picker` | Color drawer over Create task (v3, Liquid Glass): hue + darkness sliders, presets grid with live icon preview, Set color |
 | `goal-detail` | Goal detail (v3): hero with progress ring, target date and linked-task count, checkable milestones (done / NEXT chip / due), planned tasks with timeline slots, add milestone |
+| `sheet-repeat-picker.png` | Repeat drawer over Create task (v3, Liquid Glass): live summary (“Mon, Tue, Wed, and Fri”), seven day toggles, quick preset chips |
+| `focus.png` | v3 Focus: immersive session — ambient ember glow, gradient countdown ring in the task hue, glass task capsule, ambient-sound tiles (None / Rain / Waves / Forest / Cafe, “None” included), −5 / Pause / +5, End session, notifications off |
 | `toast` | Onboarding success toast component: check, “Today is set up”, Replay |
 | `sheet-month-picker` | Month picker sheet (tap the date title) |
-| `focus-setup` | Focus: setup (length chips) |
-| `focus-running` | Focus: running (ring, −5 / pause / +5, End session) |
-| `focus-done` | Focus: session complete |
+| `focus-setup` | Focus: setup (length chips) — previous generation |
+| `focus-running` | Focus: running (ring, −5 / pause / +5, End session) — previous generation |
+| `focus-done` | Focus: session complete — previous generation |
 
 ## Onboarding flow (v3)
 
@@ -99,6 +101,8 @@ Every v3 export above comes from `daycraft-design.pen` at the repo root. Node id
 | `onboarding-place-it.png` | `OgHwc` | — |
 | `onboarding-ready.png` | `D4Jop` | content `coNMh` |
 | `toast.png` | `D4Jop` | toast `Lraao` |
+| `sheet-repeat-picker.png` | `wdEkY` | drawer `F9JJx5` |
+| `focus.png` | `C3N7p` | — |
 | Add menu (not exported yet) | `C9Fx3` | sheet `kskKi` |
 
 ## Prototype files
