@@ -1,0 +1,157 @@
+# Screen flows — v3
+
+How the v3 screens (`daycraft-design.pen`, dark-only) connect: navigation model, every
+flow step by step, and the interaction rules baked into them. File names refer to
+`screens/phone/dark/`; see [README.md](README.md) for the full index and canvas node
+ids. Visual language (tokens, hues, type, Liquid Glass spec) lives in
+[design-system.md](../design-system.md).
+
+- **Sample data**: Tue, Nov 17, 2026. All v3 exports are dark; light variants pending.
+- **Status**: Onboarding, Habits, Goals, Goal detail, Add menu and the create
+  system are designed. Routine and Capture create screens reuse the same spine and
+  are pending.
+
+## Navigation model
+
+```
+Tab bar: Plan · Habits · Goals · More      FAB (center-right) = Add menu
+Tab screens are pushes; detail screens keep the tab bar.
+Creation is always a Liquid Glass sheet/drawer stacked over the current screen:
+sheet → drawer is allowed (drawer dims the sheet behind it).
+```
+
+Glass recipe for every modal: translucent dark fill (~70%) + background blur +
+1 px light rim + glass buttons (CTAs are accent-tinted glass).
+
+## 1 · Onboarding (first launch)
+
+Linear, one decision per screen, `Continue` advances. Skip is top-right on all but
+the first. After `Place it` the user lands in the app with their first plan built.
+
+```
+Intro · Problem → Intro · Cost → Intro · Answer → Day edges → Habits
+                → One thing → Place it → Ready · Plan (+ toast)
+```
+
+| Step | File | What the user does |
+|---|---|---|
+| Intro 1 | [onboarding-intro-problem.png](screens/phone/dark/onboarding-intro-problem.png) | Sees the problem: a plain checklist ("Your list looks short.") has no durations |
+| Intro 2 | [onboarding-intro-cost.png](screens/phone/dark/onboarding-intro-cost.png) | Sees the cost: the list totals **6 hr 30 min** but only **5 hr** of today is left — a "5 hr left today" pill and a line at the cutoff |
+| Intro 3 | [onboarding-intro-answer.png](screens/phone/dark/onboarding-intro-answer.png) | Sees the promise: each item gets a time on a spine; what doesn't fit moves to tomorrow. CTA **Set up today** |
+| Step 1 | [onboarding-day-edges.png](screens/phone/dark/onboarding-day-edges.png) | Drags **Rise and shine** / **Wind down** (or −/+) to set day edges; live "16 hr to plan" hint |
+| Step 2 | [onboarding-habits.png](screens/phone/dark/onboarding-habits.png) | Picks up to **4** daily habits from tiles + list (one-tap check rings) |
+| Step 3 | [onboarding-one-thing.png](screens/phone/dark/onboarding-one-thing.png) | Names **one thing** for today in a capture pill; idea chips carry lengths ("Groceries · 45 min") |
+| Step 4 | [onboarding-place-it.png](screens/phone/dark/onboarding-place-it.png) | Drags the block onto the timeline; drag body to move, bottom grip to resize; now line + free hint |
+| Ready | [onboarding-ready.png](screens/phone/dark/onboarding-ready.png) | Lands on Plan with their day built; toast **"Today is set up" · Replay** ([toast.png](screens/phone/dark/toast.png)) |
+
+Rules: onboarding never asks for account or notifications; every step produces
+real app state (day edges, habits, one task) so skipping later still works.
+
+## 2 · Plan tab — the daily timeline
+
+Entry: first tab. File: `screens/phone/dark/plan.png` (v2 prototype render; v3 canvas equivalent is the base of every create screen).
+
+- **Date header**: date button (opens month picker), progress ring (today's %),
+  subtitle (`Tuesday · Today · 6 of 19 done`), **week strip** (tap a day to switch;
+  dots = activity, selected day = accent pill).
+- **Habit strip**: today's habits as one-tap chips above the timeline — tap = check
+  in (count habits show `5/8` and fill at target).
+- **Timeline**: blocks on hour lines, now line, free-gap chips ("1h 15m free before
+  Journal and reflect" with **Add task**), tap an empty hour to plan.
+- **Tab bar** + FAB.
+
+## 3 · Add menu → creation system (Liquid Glass)
+
+```
+FAB → Add menu sheet ── tile ──→ Create task / Create event / Create habit /
+                                   Create goal sheet → CTA → item on Plan
+        └─ Time row  → Time drawer  → Set time
+        └─ "+" swatch → Color drawer → Set color
+        └─ From Inbox card → plan an inbox thought (Task flow pre-filled)
+```
+
+**Add menu** (`C9Fx3`, sheet `kskKi` — not yet exported): header states context
+("Add to your day · next free 11:30 AM"), a **From Inbox** suggestion card, and six
+tiles: **Task** (block time), **Event** (already set), **Habit** (one tap),
+**Routine** (step by step), **Goal** (aim further), **Capture** (park a thought).
+
+**Shared create-sheet spine** — every sheet is: grabber → `New {type}` + close →
+**identity row** (hue tile + name, a live preview) → **ICON** row (type-flavored set
++ dashed More) → type-specific cards → **COLOR** (9 presets + dashed "+") → accent
+CTA `Create {type}`.
+
+| Sheet | File | Type-specific cards |
+|---|---|---|
+| Create task | [sheet-new-task.png](screens/phone/dark/sheet-new-task.png) | **WHEN**: Date + Time (`11:30 AM → 12:30 PM · 1 hr`, defaults to the next free slot). Duration is *derived from the end time* — there are no duration presets anymore |
+| Create event | [sheet-new-event.png](screens/phone/dark/sheet-new-event.png) | **WHEN**: Date + fixed time range. **WHERE**: location or link (Google Meet) |
+| Create habit | [sheet-new-habit.png](screens/phone/dark/sheet-new-habit.png) | **CHECK-IN TYPE**: `Once a day` or `Count` → **times per day** stepper ("each tap adds one · the day completes at 8"). **REPEATS**: weekday toggles + streak rule ("streak counts every scheduled day done in a row"). **REMINDER** |
+| Create goal | [sheet-new-goal.png](screens/phone/dark/sheet-new-goal.png) | **TARGET DATE** ("By Sun, Dec 21"). **MILESTONES**: add rows, first one typed inline |
+
+**Time drawer** ([sheet-time-picker.png](screens/phone/dark/sheet-time-picker.png)):
+opened from the Time row. Dual start → end wheels (hour / minute / AM-PM) with the
+selected row in a full-width pill and edge fades; the header chip shows the derived
+duration. `Set time` commits; the sheet's Time row then reads
+`start → end · duration`.
+
+**Color drawer** ([sheet-color-picker.png](screens/phone/dark/sheet-color-picker.png)):
+opened from the "+" swatch. Hue spectrum slider + darkness slider (black → hue),
+resolved hex in the header, **Presets** grid (the 9 system hues) with a live icon
+preview, `Set color`.
+
+Routine and Capture reuse the same spine (screens pending). Custom duration lives
+inside the time pick (any end time is allowed); nothing is preset-locked.
+
+## 4 · Habits tab — check-ins and streaks
+
+Entry: Habits tab. File: [habits.png](screens/phone/dark/habits.png)
+
+- **TODAY · 3 OF 5 DONE**: one row per habit — hue tile (solid = checked in, tint =
+  pending), streak flame count, and a tap-anywhere check ring (count habits fill at
+  target). Ghost row **New habit** → Create habit sheet.
+- **THIS WEEK**: rhythm grid — 7 day columns × per-habit hue dots; missed days are
+  dark gray, future days empty, today's letter accented. Footer: "Best streak:
+  Read · 21 days".
+- Header ring shows habit completion (60% = 3 of 5).
+
+## 5 · Goals tab → Goal detail
+
+```
+Goals tab ── tap goal card ──→ Goal detail ── milestone ring tap = toggle done
+     └─ New goal row → Create goal sheet
+     └─ Someday row → promote to active
+```
+
+**Goals tab** ([goals.png](screens/phone/dark/goals.png)): header ring = portfolio
+progress. **ACTIVE** goal cards: hue identity tile, name, **target date + linked
+task count**, milestone **progress bar** with hue percent, **next milestone** in the
+goal's hue. **SOMEDAY**: desaturated rows for ideas not yet scheduled.
+
+**Goal detail** ([goal-detail.png](screens/phone/dark/goal-detail.png)): pushed,
+tab bar stays.
+
+- **Hero**: identity tile, name, "By Sun, Dec 21 · 8 planned tasks", 33% progress
+  ring, full-width bar, stat row ("1 of 3 milestones / 33% complete").
+- **MILESTONES · 1 OF 3** — the core list. Tap a ring to toggle:
+  - done → filled hue check, muted title, meta "Done Nov 12"
+  - next up → empty ring + **NEXT** chip + meta "2 planned tasks"
+  - queued → empty ring + meta "Due by Dec 21"
+  - dashed **Add milestone** row.
+- **PLANNED TASKS · 8**: the goal's tasks that sit on the Plan timeline, each with
+  its slot ("Run · 5K — Fri, 6:55 AM"); **Show all 8 tasks** expands.
+- Top bar: back, edit (opens Create goal sheet pre-filled), overflow.
+
+Rules: completing all milestones offers "Mark goal complete" (overflow); goals
+never appear on the timeline themselves — only their tasks do.
+
+## Interaction conventions (all v3 screens)
+
+- **One tap = the primary action**: habit chips, milestone rings, week-strip days.
+- **Creation is bottom-up**: sheet → drawer; nothing navigates away from context.
+- **Derived, not duplicated**: duration derives from start→end; progress derives
+  from milestones; day % derives from done activities.
+- **Identity is hue + icon + name** — chosen once at creation, reused everywhere
+  (chips, rows, cards, drawers).
+- **Accent is selection/progress only** (active tab, selected day, now line,
+  rings, NEXT chip); activity hues carry identity.
+- **Liquid Glass** is reserved for modals (sheets, drawers, their buttons); tab
+  screens stay opaque for readability.
