@@ -157,6 +157,14 @@ export {
   type DateTitle,
 } from './timeline/format';
 export {
+  clampEnd,
+  clampStart,
+  derivedDuration,
+  durationChip,
+  endClockParts,
+  endMinutesFromParts,
+} from './timeline/schedule';
+export {
   layoutDay,
   mapTimeToY,
   PHONE_SCALE,
