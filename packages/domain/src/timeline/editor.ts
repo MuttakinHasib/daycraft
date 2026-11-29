@@ -146,7 +146,7 @@ export function savedToast({ activity, today, created }: SavedToastInput): strin
   return `${verb} · ${formatRelativeDate(activity.date, today)}, ${when}`;
 }
 
-// Completion and subtask ticks save at once, so they never count as unsaved changes.
+// On a stored activity completion and subtask ticks save at once, so they never count as unsaved changes.
 function editableFields({ done: _done, subtasks, ...fields }: ActivityInput) {
   return { ...fields, subtasks: subtasks.map(({ id, title }) => ({ id, title })) };
 }
@@ -154,6 +154,39 @@ function editableFields({ done: _done, subtasks, ...fields }: ActivityInput) {
 /** Whether the activity sheet holds changes that Save would write. */
 export function draftChanged(saved: ActivityInput, draft: ActivityInput): boolean {
   return JSON.stringify(editableFields(saved)) !== JSON.stringify(editableFields(draft));
+}
+
+/**
+ * Whether an activity that isn't stored yet holds changes. Ticks count: nothing can save them at once, so closing
+ * without asking would lose them.
+ */
+export function newDraftChanged(opened: ActivityInput, draft: ActivityInput): boolean {
+  return JSON.stringify(opened) !== JSON.stringify(draft);
+}
+
+export interface SubtaskTickInput {
+  /** The sheet's subtasks, as they are before the tick. */
+  subtasks: ActivityInput['subtasks'];
+  /** The subtasks the store already holds; empty on a new activity. */
+  savedSubtasks: ActivityInput['subtasks'];
+  /** The ticked row. */
+  index: number;
+}
+
+export interface SubtaskTick {
+  /** The sheet's subtasks with that row flipped. */
+  subtasks: ActivityInput['subtasks'];
+  /** The stored subtask to toggle at once, or null when the tick waits for Save with its new row. */
+  storedId: string | null;
+}
+
+/** Ticks or unticks one subtask in an activity sheet. A tick on a stored subtask belongs to that date alone. */
+export function tickSubtask({ subtasks, savedSubtasks, index }: SubtaskTickInput): SubtaskTick {
+  const id = subtasks[index]?.id;
+  return {
+    subtasks: subtasks.map((subtask, at) => (at === index ? { ...subtask, done: !subtask.done } : subtask)),
+    storedId: id !== undefined && savedSubtasks.some((subtask) => subtask.id === id) ? id : null,
+  };
 }
 
 /** A new activity copied from `activity`, starting when it ends, not done, with unticked subtasks of its own. The

@@ -34,6 +34,8 @@ interface ChecklistSectionProps {
   items: ChecklistItem[];
   /** Stages the whole list into the caller's draft, blank lines included; saving decides what to drop. */
   onChangeItems: (items: ChecklistItem[]) => void;
+  /** Ticks a row. Left out, the tick stages with the rest through `onChangeItems`. */
+  onToggleItem?: (index: number) => void;
   /** A field took focus: the sheet keeps it above the keyboard. */
   onFieldFocus: () => void;
 }
@@ -132,6 +134,9 @@ function ChecklistRow(props: ChecklistRowProps) {
  */
 export function ChecklistSection(props: ChecklistSectionProps) {
   const { title, itemName, addLabel, hue, items, onChangeItems, onFieldFocus } = props;
+  const stageToggle = (index: number) =>
+    onChangeItems(items.map((other, i) => (i === index ? { ...other, done: !other.done } : other)));
+  const { onToggleItem = stageToggle } = props;
   const addRef = useRef<ComponentRef<typeof TextInput>>(null);
   // The add row's key; the repository gives unknown ids a real id when it saves.
   const [addKey, setAddKey] = useState(nextAddKey);
@@ -153,9 +158,7 @@ export function ChecklistSection(props: ChecklistSectionProps) {
               onType={(typed) =>
                 onChangeItems(items.map((other, i) => (i === index ? { ...other, title: typed } : other)))
               }
-              onToggle={() =>
-                onChangeItems(items.map((other, i) => (i === index ? { ...other, done: !other.done } : other)))
-              }
+              onToggle={() => onToggleItem(index)}
               onRemove={() => onChangeItems(items.filter((_, i) => i !== index))}
               onReturn={() => addRef.current?.focus()}
               onFocus={onFieldFocus}

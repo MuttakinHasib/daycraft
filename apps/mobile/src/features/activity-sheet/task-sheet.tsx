@@ -3,9 +3,11 @@ import {
   DEFAULT_START,
   draftChanged,
   EditScope,
+  newDraftChanged,
   repeatForWeekdays,
   savedToast,
   templateChanged,
+  tickSubtask,
   validateActivity,
   VALIDATION_MESSAGES,
   type ActivityInput,
@@ -52,21 +54,22 @@ interface TaskSheetProps {
 }
 
 /**
- * Creates and edits a task over a dimmed Plan. Pickers, subtasks and notes stage into one draft.
- * Editing shows the check only after a change; leaving with changes asks first.
+ * Creates and edits a task over a dimmed Plan. Pickers, subtasks and notes stage into one draft, except that
+ * ticking a stored subtask saves at once. Editing shows the check only after a change; leaving with changes asks
+ * first.
  */
 export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
   const toast = useToast();
   const isNew = activityId === null;
-  // Editing compares the draft against the stored values and never writes back to `saved`: completion
-  // stays on the capsule's check ring and subtask ticks stage into the draft here.
+  // Editing compares the draft against the values the sheet opened with. Completion stays on the capsule's check
+  // ring; a stored tick needs no write back, because the comparison ignores ticks.
   const [saved] = useState(initial);
   const [draft, setDraft] = useState(initial);
   // Set once saving, deleting or discarding is done, so leaving skips the unsaved-changes question.
   const [leaving, setLeaving] = useState(false);
   // The last start the sheet held, so a task gone Anytime can pick its time up again.
   const [lastStart, setLastStart] = useState<MinutesOfDay | null>(initial.start);
-  const dirty = draftChanged(saved, draft);
+  const dirty = isNew ? newDraftChanged(saved, draft) : draftChanged(saved, draft);
   const change = (changes: Partial<ActivityInput>) => setDraft((current) => ({ ...current, ...changes }));
   // Each picker sheet sends its committed value back here.
   useEffect(
@@ -85,6 +88,20 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
     // `change` only uses the stable state setter, so subscribing once is enough.
     [],
   );
+
+  // A stored subtask ticks at once, on this date alone, so neither Discard nor a series question touches it.
+  const toggleSubtask = (index: number) => {
+    const { storedId } = tickSubtask({
+      subtasks: draft.subtasks,
+      savedSubtasks: isNew ? [] : saved.subtasks,
+      index,
+    });
+    if (storedId) activityRepository.toggleSubtask(storedId);
+    setDraft((current) => ({
+      ...current,
+      subtasks: tickSubtask({ subtasks: current.subtasks, savedSubtasks: [], index }).subtasks,
+    }));
+  };
 
   const save = async () => {
     const result = validateActivity(draft);
@@ -207,6 +224,7 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
             hue={draft.hue}
             items={draft.subtasks}
             onChangeItems={(subtasks) => change({ subtasks })}
+            onToggleItem={toggleSubtask}
             onFieldFocus={onFieldFocus}
           />
           <NotesSection notes={draft.notes} onChangeNotes={(notes) => change({ notes })} onFieldFocus={onFieldFocus} />
