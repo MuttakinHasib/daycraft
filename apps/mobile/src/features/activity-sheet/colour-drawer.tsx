@@ -1,15 +1,14 @@
 import { hexFromHsv, hsvFromHex } from '@daycraft/design-tokens';
 import { ActivityHue, recentCustomColors, toHexColor, type ActivityColor, type IconName } from '@daycraft/domain';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, SectionLabel, strokeColor } from '@/components/ui';
 import { useUsedCustomColors } from '@/data/activity-store';
-import { cn } from '@/lib/cn';
 import { useColorScheme } from '@/theme/app-theme';
 
 import { ColourSlider, RAINBOW } from './colour-slider';
-import { colourName } from './colour-sheets';
+import { ColourSwatch } from './colour-swatch';
 import { Drawer, DrawerHeader } from './drawer';
 
 const NAMED_HUES = Object.values(ActivityHue);
@@ -20,8 +19,6 @@ const SLIDER_THUMB = 20;
 // The header's hex reads in a light tint of the hue itself (dark theme, per the export):
 // half saturation at full brightness. A hueless color (black, white, grey) tints grey.
 const CHIP_TINT_SATURATION = 0.5;
-// The 34pt preset swatches reach a 44pt touch target with this slop.
-const TOUCH_SLOP = 5;
 
 interface ColourDrawerProps {
   /** The sheet's color, shown on the sliders and in the presets. */
@@ -42,19 +39,7 @@ interface PresetCellProps {
 function PresetCell({ color, selected, onPick }: PresetCellProps) {
   return (
     <View style={{ width: GRID_CELL_WIDTH }} className="h-12 items-center justify-center">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={colourName(color)}
-        accessibilityState={{ selected }}
-        hitSlop={TOUCH_SLOP}
-        onPress={onPick}
-        className={cn('size-8.5 items-center justify-center rounded-full', { 'border-2 border-ink': selected })}
-      >
-        <View
-          style={{ backgroundColor: colorValue(color) }}
-          className={cn('rounded-full', { 'size-6.5': selected, 'size-8.5': !selected })}
-        />
-      </Pressable>
+      <ColourSwatch elevated color={color} selected={selected} onPress={onPick} />
     </View>
   );
 }
@@ -99,7 +84,7 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
       : strokeColor(picked);
 
   return (
-    <Drawer onClose={onClose}>
+    <Drawer>
       <DrawerHeader
         title="Choose a color"
         chip={hex.toUpperCase()}
@@ -108,7 +93,7 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
         onConfirm={() => onCommit(picked)}
         confirmLabel="Set color"
       />
-      <View className="gap-3.5 px-5 pt-2">
+      <View className="gap-4 px-5 pt-2">
         <ColourSlider
           accessibilityLabel="Hue"
           value={hsv.h / 360}
@@ -130,7 +115,7 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
         <View
           accessibilityLabel="Preview"
           style={{ backgroundColor: colorValue(picked) }}
-          className="size-11 items-center justify-center rounded-tile"
+          className="size-11 items-center justify-center rounded-full"
         >
           <Icon name={icon} size={22} colorClassName={inkClassOn(picked)} />
         </View>

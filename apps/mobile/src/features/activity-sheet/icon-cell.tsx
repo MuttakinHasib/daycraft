@@ -1,4 +1,5 @@
-import type { ActivityColor, IconName } from '@daycraft/domain';
+import { iconLabel, type ActivityColor, type IconName } from '@daycraft/domain';
+import * as Haptics from 'expo-haptics';
 import { Pressable, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn } from '@/components/ui';
@@ -19,11 +20,14 @@ export function IconCell({ icon, color, selected, onPress }: IconCellProps) {
     <View style={{ width: ICON_CELL_WIDTH }} className="items-center">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={icon}
+        accessibilityLabel={iconLabel(icon)}
         accessibilityState={{ selected }}
-        onPress={onPress}
+        onPress={() => {
+          if (!selected) void Haptics.selectionAsync();
+          onPress();
+        }}
         style={selected ? { backgroundColor: colorValue(color) } : undefined}
-        className={cn('size-11 items-center justify-center rounded-full', { 'bg-sunken': !selected })}
+        className={cn('size-11 items-center justify-center rounded-full', { 'bg-ink/8': !selected })}
       >
         <Icon name={icon} size={20} colorClassName={selected ? inkClassOn(color) : 'text-ink-muted'} />
       </Pressable>

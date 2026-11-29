@@ -37,6 +37,8 @@ const PickerView = {
 type PickerView = (typeof PickerView)[keyof typeof PickerView];
 
 interface MonthPickerProps {
+  /** `elevated` instead of `surface`, for the picker nested over another sheet. */
+  elevated?: boolean;
   selected: ISODate;
   today: ISODate;
   onPick: (date: ISODate) => void;
@@ -156,14 +158,14 @@ function MonthYearWheel({ shown, today, onChange }: MonthYearWheelProps) {
  * title switches to a native month and year wheel (⌄), and tapping it again goes back to the days. Tapping a day
  * picks it; Today picks today.
  */
-export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear }: MonthPickerProps) {
+export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear, elevated = false }: MonthPickerProps) {
   const [shown, setShown] = useState(() => monthOf(selected));
   const [view, setView] = useState<PickerView>(PickerView.DAYS);
   const months = view === PickerView.MONTHS;
   const swipe = useHorizontalSwipe((direction) => setShown((month) => addMonths(month, direction)));
 
   return (
-    <View className="bg-surface px-5 pt-6 pb-2">
+    <View className={cn('px-5 pt-6 pb-2', { 'bg-surface': !elevated, 'bg-elevated': elevated })}>
       <View className="mb-4 flex-row items-center gap-2">
         <Pressable
           accessibilityRole="button"

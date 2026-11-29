@@ -37,10 +37,9 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
     ? searchIcons(query)
     : (ICON_CATEGORIES.find((item) => item.key === category)?.icons ?? []);
   return (
-    <Drawer onClose={onClose}>
+    <Drawer>
       <DrawerHeader
         title="Choose an icon"
-        chip={picked}
         onClose={onClose}
         onConfirm={() => onCommit(picked)}
         confirmLabel="Set icon"
@@ -55,7 +54,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
         </View>
       </View>
       <View className="gap-4 px-5 pb-1 pt-4">
-        <View className="h-11 flex-row items-center gap-2.5 rounded-full bg-sunken px-4">
+        <View className="h-11 flex-row items-center gap-2.5 rounded-full bg-ink/8 px-4">
           <Icon name="search" size={16} colorClassName="text-ink-subtle" />
           <TextInput
             accessibilityLabel="Search icons"
@@ -68,7 +67,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
             className="h-full flex-1 type-body text-ink"
           />
         </View>
-        <View className="flex-row gap-0.5 rounded-full bg-sunken p-0.75">
+        <View className="flex-row gap-0.5 rounded-full bg-ink/8 p-0.75">
           {ICON_CATEGORIES.map((item) => {
             const selected = !query.trim() && item.key === category;
             return (
@@ -94,7 +93,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
         </View>
         {suggestions.length > 0 && (
           <View className="gap-3">
-            <View className="h-8 flex-row items-center gap-1.5 self-start rounded-full bg-sunken px-3">
+            <View className="h-8 flex-row items-center gap-1.5 self-start rounded-full bg-ink/8 px-3">
               <Icon name="spark" size={14} colorClassName="text-ink-muted" />
               <Text className="type-control font-sans-semibold text-ink">Suggestions</Text>
             </View>

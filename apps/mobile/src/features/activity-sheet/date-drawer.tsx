@@ -1,8 +1,8 @@
-import { dateSummary, type ISODate } from '@daycraft/domain';
+import type { ISODate } from '@daycraft/domain';
 
 import { MonthPicker } from '@/features/plan/month-picker';
 
-import { Drawer, DrawerHeader } from './drawer';
+import { Drawer } from './drawer';
 
 interface DateDrawerProps {
   /** The sheet's date, shown picked in its month. */
@@ -14,15 +14,21 @@ interface DateDrawerProps {
 }
 
 /**
- * "Pick a date": Plan's month picker — swipeable months, the month/year wheel behind the title tap, its own
- * Today button — hosted in the drawer unchanged. There is no confirm check: a day tap or Today commits to the
- * sheet and closes the drawer, exactly like the picker on Plan.
+ * "Pick a date": Plan's month picker, hosted unchanged as the drawer's only content. Its own title row
+ * (month and year, Today, ×) is the header, so the drawer adds no grabber or second title. There is no
+ * confirm check: a day tap or Today commits to the sheet and closes the drawer, like the picker on Plan.
  */
 export function DateDrawer({ date, today, onClose, onCommit }: DateDrawerProps) {
   return (
-    <Drawer onClose={onClose}>
-      <DrawerHeader title="Pick a date" chip={dateSummary(date, today)} onClose={onClose} />
-      <MonthPicker selected={date} today={today} onPick={onCommit} onToday={() => onCommit(today)} />
+    <Drawer>
+      <MonthPicker
+        elevated
+        selected={date}
+        today={today}
+        onPick={onCommit}
+        onClose={onClose}
+        onToday={() => onCommit(today)}
+      />
     </Drawer>
   );
 }

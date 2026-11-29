@@ -8,7 +8,7 @@ import {
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Chip } from '@/components/ui';
+import { Chip, ChipTone } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 import { Drawer, DrawerHeader } from './drawer';
@@ -37,7 +37,7 @@ export function TimeDrawer({ start, durationMinutes, fallbackStart, onClose, onC
   const [anytime, setAnytime] = useState(start === null);
   const [ticks, setTicks] = useState({ start: initialStart, end: initialEnd });
   return (
-    <Drawer onClose={onClose}>
+    <Drawer>
       <DrawerHeader
         title="Pick a time"
         chip={anytime ? 'Anytime' : durationChip(ticks.start, ticks.end)}
@@ -57,8 +57,9 @@ export function TimeDrawer({ start, durationMinutes, fallbackStart, onClose, onC
           onTick={(tickStart, tickEnd) => setTicks({ start: tickStart, end: tickEnd })}
         />
       </View>
-      <View className="items-center pb-3">
+      <View className="flex-row justify-center pb-3">
         <Chip
+          tone={ChipTone.TRANSLUCENT}
           selected={anytime}
           accessibilityLabel="Anytime: keep the date without a time"
           onPress={() => setAnytime((current) => !current)}

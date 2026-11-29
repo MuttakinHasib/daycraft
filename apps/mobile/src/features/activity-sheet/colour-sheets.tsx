@@ -13,6 +13,7 @@ import {
   type IconName,
 } from '@daycraft/domain';
 import { useState } from 'react';
+import * as Haptics from 'expo-haptics';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { Capsule, colorValue, Icon, IconButton, IconButtonSize, inkClassOn, ONE_LINE_FIELD } from '@/components/ui';
@@ -97,7 +98,10 @@ function Swatch({ color, selected, onPress }: SwatchProps) {
       accessibilityLabel={colourName(color)}
       accessibilityState={{ selected }}
       hitSlop={4}
-      onPress={onPress}
+      onPress={() => {
+        if (!selected) void Haptics.selectionAsync();
+        onPress();
+      }}
       className={cn('size-10 items-center justify-center rounded-full border-2', {
         'border-ink': selected,
         'border-transparent': !selected,

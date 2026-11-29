@@ -8,7 +8,7 @@ import {
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Chip, ChipSize } from '@/components/ui';
+import { Chip, ChipSize, ChipTone } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 import { Drawer, DrawerHeader } from './drawer';
@@ -51,7 +51,7 @@ export function RepeatDrawer({ repeat, onClose, onCommit }: RepeatDrawerProps) {
       return [...picked].sort((a, b) => a - b);
     });
   return (
-    <Drawer onClose={onClose}>
+    <Drawer>
       <DrawerHeader
         title="Repeat"
         chip={chip}
@@ -59,7 +59,7 @@ export function RepeatDrawer({ repeat, onClose, onCommit }: RepeatDrawerProps) {
         onConfirm={() => onCommit(days === null ? null : [...days])}
         confirmLabel="Set repeat"
       />
-      <View className="h-px bg-line" />
+      <View className="h-px bg-ink/8" />
       <View className="flex-row gap-1 px-4 pb-5 pt-3">
         {TOGGLE_DAYS.map((day) => {
           const selected = (days ?? []).includes(day);
@@ -89,7 +89,7 @@ export function RepeatDrawer({ repeat, onClose, onCommit }: RepeatDrawerProps) {
       </View>
       <View className="flex-row items-center justify-between px-4 pb-2">
         {PRESETS.map((preset) => (
-          <Chip key={preset.label} size={ChipSize.SM} onPress={() => setDays(preset.days)}>
+          <Chip key={preset.label} size={ChipSize.SM} tone={ChipTone.TRANSLUCENT} onPress={() => setDays(preset.days)}>
             {preset.label}
           </Chip>
         ))}

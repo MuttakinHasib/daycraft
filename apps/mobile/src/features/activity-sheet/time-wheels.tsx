@@ -8,7 +8,7 @@ import {
   type ClockParts,
   type MinutesOfDay,
 } from '@daycraft/domain';
-import { glass, withOpacity } from '@daycraft/design-tokens';
+import { glass } from '@daycraft/design-tokens';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -21,6 +21,7 @@ import Animated, {
   useSharedValue,
   type AnimatedRef,
 } from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 import { cn } from '@/lib/cn';
@@ -29,6 +30,9 @@ import { cn } from '@/lib/cn';
 const ROW_HEIGHT = 44;
 const WHEEL_HEIGHT = ROW_HEIGHT * 5;
 const PILL_HEIGHT = 52;
+// The fades cover the two rows above and below the picked one.
+const FADE_HEIGHT = ROW_HEIGHT * 2;
+const FADE_OPACITY = 0.85;
 
 const range = (count: number, from = 0): number[] => Array.from({ length: count }, (_, index) => from + index);
 const pad = (value: number): string => String(value).padStart(2, '0');
@@ -282,29 +286,28 @@ interface WheelFadeProps {
   edge: 'top' | 'bottom';
 }
 
-/** The glass fade that lets the wheel rows dissolve toward the drawer's edges. */
+/** Lets the outer wheel rows dissolve into the picker's `elevated`; the picked row stays clear. */
 function WheelFade({ edge }: WheelFadeProps) {
-  const scheme = useColorScheme();
   const colors = useThemeColors();
-  const { color, opacity } = glass.veil[scheme];
-  const veiled = withOpacity(colors[color], opacity);
-  const clear = withOpacity(colors[color], 0);
-  const solid = `${glass.fadeSolidStop * 100}%`;
+  const toward = edge === 'top' ? { y1: '0%', y2: '100%' } : { y1: '100%', y2: '0%' };
+  const id = `wheel-fade-${edge}`;
   return (
     <View
       pointerEvents="none"
       className="absolute inset-x-0"
-      style={[
-        {
-          height: glass.fadeHeight,
-          backgroundImage:
-            edge === 'top'
-              ? `linear-gradient(to bottom, ${veiled} ${solid}, ${clear})`
-              : `linear-gradient(to top, ${veiled} ${solid}, ${clear})`,
-        },
-        edge === 'top' ? { top: 0 } : { bottom: 0 },
-      ]}
-    />
+      style={[{ height: FADE_HEIGHT }, edge === 'top' ? { top: 0 } : { bottom: 0 }]}
+    >
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={id} x1="0%" x2="0%" y1={toward.y1} y2={toward.y2}>
+            {/* react-native-svg drops the alpha in `stopColor`, so it goes in `stopOpacity`. */}
+            <Stop offset={0} stopColor={colors.elevated} stopOpacity={FADE_OPACITY} />
+            <Stop offset={1} stopColor={colors.elevated} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
   );
 }
 
