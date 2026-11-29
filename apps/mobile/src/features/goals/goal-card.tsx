@@ -7,20 +7,16 @@ import {
   type Milestone,
 } from '@daycraft/domain';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import { Pressable, Text, View } from 'react-native';
 
-import { Chip, ChipSize, colorValue, Icon, inkClassOn, strokeColor, useToast } from '@/components/ui';
+import { colorValue, Icon, inkClassOn, strokeColor, useToast } from '@/components/ui';
 import { goalRepository } from '@/data/goal-store';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
-const RING_SIZE = 56;
-const RING_STROKE = 4;
-const RING_CENTER = RING_SIZE / 2;
-const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+import { GoalRing } from './goal-progress';
+
+const CARD_RING_SIZE = 56;
 const TABULAR = { fontVariant: ['tabular-nums' as const] };
 
 interface GoalCardProps {
@@ -31,51 +27,23 @@ interface GoalCardProps {
 /**
  * The Goals card (navigation-and-modules): a 56pt ring in the goal's hue with the percent inside, then the
  * title and, when the goal has one, the target line with its flag, and the milestone checklist
- * below. Tapping the ring or title expands the card to its Edit goal and Delete goal rows; tapping
- * a milestone toggles it and never expands the card.
+ * below. Tapping the ring or title opens Goal detail; tapping a milestone toggles it and stays here.
  */
 export function GoalCard({ goal, today }: GoalCardProps) {
-  const [open, setOpen] = useState(false);
-  const toast = useToast();
   const percent = goalProgress(goal.milestones);
   const line = targetLine(goal.targetDate, today);
-  const toggleOpen = () => setOpen((current) => !current);
-  const deleteGoal = () => {
-    Alert.alert(`Delete “${goal.title}”?`, 'This can’t be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          goalRepository.softDeleteGoal(goal.id);
-          toast(`Deleted · ${goal.title}`);
-        },
-      },
-    ]);
-  };
   return (
     <View className="rounded-card bg-card p-4">
-      <View className="flex-row items-center gap-4">
-        {/* A Pressable is the accessible element (React Native makes it one), so the ring's announcement
-            lives here, not on the ring: the goal's title with the "N percent complete" the ring shows. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${open ? 'Hide actions' : 'Show actions'}: ${goal.title}, ${percent} percent complete`}
-          accessibilityState={{ expanded: open }}
-          onPress={toggleOpen}
-          className="active:opacity-70"
-        >
-          <GoalRing hue={goal.hue} percent={percent} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={open ? `Hide actions: ${goal.title}` : `Show actions: ${goal.title}`}
-          accessibilityState={{ expanded: open }}
-          // A title-only goal makes the header ~22 tall; the slop reaches the 44pt target.
-          hitSlop={{ top: 12, bottom: 12 }}
-          onPress={toggleOpen}
-          className="flex-1 gap-0.5 active:opacity-70"
-        >
+      {/* A Pressable is one accessible element (React Native makes it one), so its label carries the goal's
+          title with the "N percent complete" the ring shows. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${goal.title}, ${percent} percent complete`}
+        onPress={() => router.push({ pathname: '/goals/[id]', params: { id: goal.id } })}
+        className="flex-row items-center gap-4 active:opacity-70"
+      >
+        <GoalRing hue={goal.hue} percent={percent} size={CARD_RING_SIZE} />
+        <View className="flex-1 gap-0.5">
           <Text numberOfLines={2} className="type-activity font-sans-semibold text-ink">
             {goal.title}
           </Text>
@@ -87,27 +55,13 @@ export function GoalCard({ goal, today }: GoalCardProps) {
               </Text>
             </View>
           )}
-        </Pressable>
-      </View>
+        </View>
+      </Pressable>
       {goal.milestones.length > 0 && (
         <View className="mt-3.5 gap-0.5">
           {goal.milestones.map((milestone) => (
             <MilestoneRow key={milestone.id} hue={goal.hue} milestone={milestone} />
           ))}
-        </View>
-      )}
-      {open && (
-        <View className="mt-3.5 flex-row gap-2 border-t border-line pt-3">
-          <Chip
-            size={ChipSize.SM}
-            onPress={() => router.push({ pathname: '/goal/new', params: { id: goal.id } })}
-            accessibilityLabel={`Edit goal: ${goal.title}`}
-          >
-            Edit goal
-          </Chip>
-          <Chip size={ChipSize.SM} onPress={deleteGoal} accessibilityLabel={`Delete goal: ${goal.title}`}>
-            Delete goal
-          </Chip>
         </View>
       )}
     </View>
@@ -156,49 +110,5 @@ function MilestoneRow({ hue, milestone }: MilestoneRowProps) {
         {milestone.title}
       </Text>
     </Pressable>
-  );
-}
-
-interface GoalRingProps {
-  hue: Goal['hue'];
-  percent: number;
-}
-
-function GoalRing({ hue, percent }: GoalRingProps) {
-  const colors = useThemeColors();
-  return (
-    <View className="size-14 items-center justify-center">
-      <Svg
-        width={RING_SIZE}
-        height={RING_SIZE}
-        viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-        style={{ position: 'absolute' }}
-      >
-        <Circle
-          cx={RING_CENTER}
-          cy={RING_CENTER}
-          r={RING_RADIUS}
-          fill="none"
-          stroke={colors.sunken}
-          strokeWidth={RING_STROKE}
-        />
-        {percent > 0 && (
-          <Circle
-            cx={RING_CENTER}
-            cy={RING_CENTER}
-            r={RING_RADIUS}
-            fill="none"
-            stroke={strokeColor(hue)}
-            strokeWidth={RING_STROKE}
-            strokeLinecap="round"
-            strokeDasharray={`${(Math.min(percent, 100) / 100) * RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
-            transform={`rotate(-90 ${RING_CENTER} ${RING_CENTER})`}
-          />
-        )}
-      </Svg>
-      <Text style={TABULAR} className="type-control font-sans-semibold text-ink">
-        {`${percent}%`}
-      </Text>
-    </View>
   );
 }

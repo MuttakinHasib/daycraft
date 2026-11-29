@@ -12,7 +12,7 @@ import {
   type MilestoneChange,
 } from '@daycraft/domain';
 import { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { SectionLabel, useToast } from '@/components/ui';
 import type { IconButtonMenu } from '@/components/ui/icon-button-types';
@@ -25,6 +25,8 @@ import { IdentityRow } from '@/features/activity-sheet/spine-identity';
 import { SpineSheet } from '@/features/activity-sheet/spine-sheet';
 import { ValueRow } from '@/features/activity-sheet/spine-value-row';
 import { useNow } from '@/lib/use-now';
+
+import { useDeleteGoal } from './use-delete-goal';
 
 // Seven icons plus ⋯. An icon picked from the full picker takes the last slot.
 const GOAL_ICON_ROW: readonly IconName[] = ['target', 'trophy', 'flag', 'mountain', 'activity', 'cap', 'rocket'];
@@ -62,6 +64,7 @@ interface GoalSheetProps {
  */
 export function GoalSheet({ goal }: GoalSheetProps) {
   const toast = useToast();
+  const deleteGoal = useDeleteGoal();
   const today = todayISO(useNow());
   const isNew = goal === undefined;
   const [saved] = useState(() => draftOf(goal));
@@ -92,19 +95,7 @@ export function GoalSheet({ goal }: GoalSheetProps) {
   };
 
   const remove = () => {
-    if (!goal) return;
-    Alert.alert(`Delete “${goal.title}”?`, 'This can’t be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          goalRepository.softDeleteGoal(goal.id);
-          toast(`Deleted · ${goal.title}`);
-          setLeaving(true);
-        },
-      },
-    ]);
+    if (goal) deleteGoal(goal, () => setLeaving(true));
   };
 
   const moreMenu: IconButtonMenu | undefined = isNew

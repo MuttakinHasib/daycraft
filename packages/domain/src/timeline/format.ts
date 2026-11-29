@@ -97,6 +97,13 @@ export function formatTargetDate(date: ISODate, today: ISODate): string {
   return thisYear ? formatShortDate(date) : formatShortDateWithYear(date);
 }
 
+/** `Nov 12`, with the year (`Dec 30, 2025`) only when it is not the current one: a milestone's second line. */
+export function formatMilestoneDate(date: ISODate, today: ISODate): string {
+  const { year } = datePartsOf(date);
+  const monthDay = formatMonthDay(date);
+  return year === datePartsOf(today).year ? monthDay : `${monthDay}, ${year}`;
+}
+
 /** `Today`, `Tomorrow`, `Yesterday`, or `Thu, Nov 19`: where a toast says something went. */
 export function formatRelativeDate(date: ISODate, today: ISODate): string {
   const offset = daysBetween(today, date);

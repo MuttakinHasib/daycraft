@@ -16,3 +16,8 @@ export const goalRepository = createGoalRepository(database, {
 export function useGoals(): Goal[] {
   return useLive({ read: () => goalRepository.listLiveGoals(), key: 'goals', repository: goalRepository });
 }
+
+/** One goal read live, or null when it is gone or deleted. */
+export function useGoal(id: string): Goal | null {
+  return useLive({ read: () => goalRepository.readGoal(id), key: id, repository: goalRepository });
+}

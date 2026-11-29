@@ -11,7 +11,7 @@ import {
   type Milestone,
   type MilestoneChange,
 } from '@daycraft/domain';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 
 import { type AppDatabase } from './activity-repository';
 import { goal, goalMilestone, type GoalMilestoneRow, type GoalRow } from './schema';
@@ -104,6 +104,8 @@ export interface GoalRepository {
    * toggle, for the caller's toast.
    */
   toggleMilestone(id: string): boolean;
+  /** Adds an open milestone to the end of the goal's list, trimmed. A blank title is dropped and writes nothing. */
+  appendMilestone(goalId: string, title: string): void;
   /** Calls `listener` after every write. Returns the function that stops it. */
   subscribe(listener: Listener): () => void;
 }
@@ -188,6 +190,35 @@ export function createGoalRepository(db: AppDatabase, deps: GoalRepositoryDeps):
       db.update(goalMilestone).set(mark).where(eq(goalMilestone.id, id)).run();
       notify();
       return mark.done;
+    },
+
+    appendMilestone(goalId, title) {
+      const trimmed = title.trim();
+      if (trimmed === '') return;
+      const updatedAt = deps.now().toISOString();
+      db.transaction((tx) => {
+        const live = tx.select().from(goal).where(and(eq(goal.id, goalId), isNull(goal.deletedDate))).get();
+        if (!live) throw new Error(`No goal ${goalId}`);
+        const last = tx
+          .select()
+          .from(goalMilestone)
+          .where(eq(goalMilestone.goalId, goalId))
+          .orderBy(desc(goalMilestone.position))
+          .limit(1)
+          .get();
+        tx.insert(goalMilestone)
+          .values({
+            id: deps.newId(),
+            goalId,
+            position: last ? last.position + 1 : 0,
+            title: trimmed,
+            done: false,
+            completedDate: null,
+          })
+          .run();
+        tx.update(goal).set({ updatedAt }).where(eq(goal.id, goalId)).run();
+      });
+      notify();
     },
 
     update(id, changes) {

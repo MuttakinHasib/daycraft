@@ -1,7 +1,7 @@
 import type { ActivityColor } from './activity-hue';
 import { daysBetween, type ISODate } from './calendar';
 import type { IconName } from './icon-name';
-import { formatShortDateWithYear } from './timeline/format';
+import { formatMilestoneDate, formatShortDateWithYear } from './timeline/format';
 
 /** A completion marker on a goal (glossary). */
 export interface Milestone {
@@ -112,6 +112,51 @@ export function goalProgress(milestones: readonly Milestone[]): number {
   if (milestones.length === 0) return 0;
   const done = milestones.filter((milestone) => milestone.done).length;
   return Math.round((done / milestones.length) * 100);
+}
+
+/** The first milestone not done yet, in the goal's order, or null when none is open. */
+export function nextMilestone(milestones: readonly Milestone[]): Milestone | null {
+  return milestones.find((milestone) => !milestone.done) ?? null;
+}
+
+/** `1 of 3 milestones`: the done ones out of all of them. */
+export function milestoneCountLine(milestones: readonly Milestone[]): string {
+  const done = milestones.filter((milestone) => milestone.done).length;
+  return `${done} of ${milestones.length} ${milestones.length === 1 ? 'milestone' : 'milestones'}`;
+}
+
+/** What Goal detail shows a milestone as. Next is the first open one; the open ones after it are queued. */
+export const MilestoneState = {
+  DONE: 'done',
+  NEXT: 'next',
+  QUEUED: 'queued',
+} as const;
+
+export type MilestoneState = (typeof MilestoneState)[keyof typeof MilestoneState];
+
+export interface GoalMilestoneListRow {
+  milestone: Milestone;
+  state: MilestoneState;
+  /** The row's second line, or null when it has none. */
+  detail: string | null;
+}
+
+/** Goal detail's milestone rows, in the goal's order. */
+export function goalMilestoneRows(
+  goal: Pick<Goal, 'milestones' | 'targetDate'>,
+  today: ISODate,
+): GoalMilestoneListRow[] {
+  const nextId = nextMilestone(goal.milestones)?.id;
+  const dueBy = goal.targetDate === null ? null : `Due by ${formatMilestoneDate(goal.targetDate, today)}`;
+  return goal.milestones.map((milestone) => {
+    if (milestone.done) {
+      const { completedDate } = milestone;
+      const detail = completedDate === null ? null : `Done ${formatMilestoneDate(completedDate, today)}`;
+      return { milestone, state: MilestoneState.DONE, detail };
+    }
+    if (milestone.id === nextId) return { milestone, state: MilestoneState.NEXT, detail: null };
+    return { milestone, state: MilestoneState.QUEUED, detail: dueBy };
+  });
 }
 
 /**
