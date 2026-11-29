@@ -29,7 +29,9 @@ export function SpineHeader({ title, onClose, onConfirm, confirmDisabled = false
         />
       </View>
       <View className="flex-row items-center gap-3">
-        <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} />
+        <View className="size-9 items-center justify-center">
+          <IconButton icon="x" size={IconButtonSize.SM} accessibilityLabel="Close" onPress={onClose} />
+        </View>
         <Text
           accessibilityRole="header"
           numberOfLines={1}
@@ -43,10 +45,11 @@ export function SpineHeader({ title, onClose, onConfirm, confirmDisabled = false
             accessibilityLabel="Save"
             accessibilityState={{ disabled: confirmDisabled }}
             disabled={confirmDisabled}
+            hitSlop={4}
             onPress={onConfirm}
-            className="size-11 items-center justify-center rounded-full bg-accent active:opacity-85 disabled:opacity-50"
+            className="size-9 items-center justify-center rounded-full bg-accent active:opacity-85 disabled:opacity-50"
           >
-            <Icon name="check" size={20} strokeWidth={2.4} colorClassName="text-on-accent" />
+            <Icon name="check" size={18} strokeWidth={2.4} colorClassName="text-on-accent" />
           </Pressable>
         )}
       </View>

@@ -120,8 +120,10 @@ export function DrawerHeader({
         />
       </View>
       <View className="flex-row items-center gap-2 px-4 pb-4">
-        {/* Equal 44pt side slots keep the title + chip group centred between × and the check. */}
-        <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} />
+        {/* Equal 36pt side slots keep the title + chip group centred between × and the check. */}
+        <View className="size-9 items-center justify-center">
+          <IconButton icon="x" size={IconButtonSize.SM} accessibilityLabel="Close" onPress={onClose} />
+        </View>
         <View className="min-w-0 flex-1 flex-row items-center justify-center gap-2">
           <Text accessibilityRole="header" numberOfLines={1} className="type-heading text-ink">
             {title}
@@ -145,15 +147,16 @@ export function DrawerHeader({
             accessibilityLabel={confirmLabel}
             accessibilityState={{ disabled: confirmDisabled }}
             disabled={confirmDisabled}
+            hitSlop={4}
             onPress={onConfirm}
-            className={cn('size-11 items-center justify-center rounded-full bg-accent active:opacity-85', {
+            className={cn('size-9 items-center justify-center rounded-full bg-accent active:opacity-85', {
               'opacity-50': confirmDisabled,
             })}
           >
-            <Icon name="check" size={20} strokeWidth={2.4} colorClassName="text-on-accent" />
+            <Icon name="check" size={18} strokeWidth={2.4} colorClassName="text-on-accent" />
           </Pressable>
         ) : (
-          <View className="size-11" />
+          <View className="size-9" />
         )}
       </View>
     </View>

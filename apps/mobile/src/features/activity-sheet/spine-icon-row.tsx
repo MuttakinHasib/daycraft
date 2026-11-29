@@ -6,8 +6,10 @@ import { cn } from '@/lib/cn';
 
 // Seven icons fit the row beside the dashed ⋯ that opens the full picker.
 const ICON_ROW_SLOTS = 7;
-// The 36pt circles reach a 44pt touch target with this slop.
+// The dashed ⋯ is smaller than the icon circles; this slop brings it to a 44pt target.
 const TOUCH_SLOP = 4;
+// The 44pt circles already meet the touch target, with a little spare.
+const CELL_SLOP = 2;
 
 interface IconRowProps {
   icon: IconName;
@@ -31,12 +33,12 @@ function IconCell({ icon, hue, selected, onPress }: IconCellProps) {
       accessibilityRole="button"
       accessibilityLabel={icon}
       accessibilityState={{ selected }}
-      hitSlop={TOUCH_SLOP}
+      hitSlop={CELL_SLOP}
       onPress={onPress}
       style={selected ? { backgroundColor: colorValue(hue) } : undefined}
-      className={cn('size-9 items-center justify-center rounded-full', { 'bg-sunken': !selected })}
+      className={cn('size-11 items-center justify-center rounded-full', { 'bg-sunken': !selected })}
     >
-      <Icon name={icon} size={18} colorClassName={selected ? inkClassOn(hue) : 'text-ink-muted'} />
+      <Icon name={icon} size={20} colorClassName={selected ? inkClassOn(hue) : 'text-ink-muted'} />
     </Pressable>
   );
 }

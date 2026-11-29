@@ -15,9 +15,9 @@ interface IdentityRowProps {
 export function IdentityRow({ hue, icon, title, onChangeTitle }: IdentityRowProps) {
   const colors = useThemeColors();
   return (
-    <View className="h-13 flex-row items-center gap-2.5 rounded-field bg-sunken p-1 pr-4">
-      <View style={{ backgroundColor: colorValue(hue) }} className="size-11 items-center justify-center rounded-tile">
-        <Icon name={icon} size={22} colorClassName={inkClassOn(hue)} />
+    <View className="h-16 flex-row items-center gap-3 rounded-field bg-sunken p-2 pr-4">
+      <View style={{ backgroundColor: colorValue(hue) }} className="size-12 items-center justify-center rounded-full">
+        <Icon name={icon} size={24} colorClassName={inkClassOn(hue)} />
       </View>
       <TextInput
         accessibilityLabel="Title"
