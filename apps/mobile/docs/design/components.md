@@ -7,6 +7,7 @@ Conventions for primitives:
 - Named exports and a typed props interface (`interface ButtonProps`); variants and sizes are const objects plus union types (`ButtonVariant`, `ChipSize`).
 - Each primitive owns all of its classes (there is no CSS component layer); conditional classes go through `cn` in object notation.
 - Accessibility role, state and label on every pressable.
+- iOS 26 draws a form sheet (the picker drawers) at about 96% of its size, so a 44pt control lands as about 42 on screen. In a drawer, give a React Native control 46pt of reach, with `hitSlop` where the visual must not change. `Chip` takes a `hitSlop` that replaces its size's own.
 
 ## Existing primitives
 
@@ -81,15 +82,17 @@ Small controls are the platform's own buttons, so they look and press like the s
 
 ### Shared sheet and header parts
 
-Each part lives in the folder of the feature that built it first. Import it from there.
+These are composed parts that one module built and another reuses, so each stays in the folder of the feature that built it first. Import it from there. [Project structure](../development/project-structure.md#target-structure-grow-into-it-do-not-scaffold-empty-folders) says why, and which shared code moves instead.
 
 | Part | File (under `src/features/`) | Used by |
 |---|---|---|
 | `SpineSheet`: scrim, slide-up, pull-to-dismiss, glass panel, floating header, keyboard handling, unsaved-changes guard | `activity-sheet/spine-sheet.tsx` | Task and goal sheets |
-| `IdentityRow` (the caller sets the placeholder), `IconRow` (the caller sets the icons; `large` is 38pt), `ColourRow`, `ValueRow` | `activity-sheet/spine-*.tsx` | Task and goal sheets |
+| `IdentityRow` (the caller sets the placeholder), `IconRow` (the caller sets the icons; `IconRowSize.LARGE` is 38pt), `ColourRow`, `ValueRow` | `activity-sheet/spine-*.tsx` | Task and goal sheets |
 | `ChecklistSection` (subtasks or milestones: round marks, inline titles, add row) and `NotesSection` | `activity-sheet/spine-checklist-notes.tsx` | Task and goal sheets |
 | Date, color and icon drawers, which answer through `pick-channel.ts` (the newest subscriber gets the result). `clearable` adds **Clear** to the date drawer | `activity-sheet/` | Task and goal sheets |
 | `DateHeader` and `WeekStrip` (`onBrowse` for paging, `onSelectDate` for a day tap) | `plan/` | Plan and Goals headers |
+| `RingArcs`: the track and arc that `ProgressRing` and `GoalRing` both draw | `plan/progress-ring.tsx` | Plan and Goals headers, Goal detail |
+| `useKeyboardInset` | `activity-sheet/use-keyboard-inset.ts` | `SpineSheet`, Goal detail |
 | `DashedAddRow` | `goals/dashed-add-row.tsx` | New goal on the tab, Add milestone on detail |
 
 ### EmptyState

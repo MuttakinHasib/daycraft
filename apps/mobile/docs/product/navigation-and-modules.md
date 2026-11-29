@@ -74,7 +74,7 @@ Prefer Expo Router modal / form-sheet presentation for sheets so they get native
   - On the right: **Today** chip (only when another date is selected) and a 44pt daily progress ring (4pt stroke on a `line-strong` track). It shows the number without a % sign in 13pt extrabold, a check in `accent-text` at 100%, and only the track at 0.
 - **Subline:** `body-sm` muted: "Tuesday · Today · 6 of 19 done".
 - **Week strip:**
-  - Seven columns Sun–Sat with 22pt ‹ › week arrows at both ends; a horizontal swipe also moves a week.
+  - Seven columns Sun–Sat with ‹ › week arrows at both ends; a horizontal swipe also moves a week. Each arrow takes 22pt of the row and has a 44pt-wide target that reaches into the screen margin and 2pt over the empty edge of the nearest day.
   - Each column has a weekday label (`label` size, subtle), a 36pt date circle and up to four 7pt hue dots, one per distinct non-routine activity color that day.
   - The selected date's circle is filled with `accent` (text `on-accent`); today's number is shown in `accent-text`.
 - **Timeline panel:**
