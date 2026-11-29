@@ -4,7 +4,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { publishPick, readPickParams } from '@/features/activity-sheet/pick-channel';
 import { RepeatDrawer } from '@/features/activity-sheet/repeat-drawer';
 
-/** The repeat picker as a native form sheet over the task sheet. */
 export default function PickRepeatRoute() {
   const params = useLocalSearchParams<{ value?: string }>();
   const repeat = readPickParams<RepeatInput>(params.value);

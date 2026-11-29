@@ -5,8 +5,8 @@ import { Pressable, View } from 'react-native';
 import { colorValue, Icon, inkClassOn, SectionLabel } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
-// The task's fixed icon row: it never reorders, so a tap always lands on the same icon. Nine icons and
-// the ⋯ make ten cells, as many as the COLOR row, so the two rows share their columns and gaps.
+// Fixed order, so a tap always lands on the same icon.
+// Nine icons plus ⋯ match the COLOR row's ten columns.
 const TASK_ICON_ROW: readonly IconName[] = [
   'list-plus',
   'pen',
@@ -18,7 +18,7 @@ const TASK_ICON_ROW: readonly IconName[] = [
   'video',
   'home',
 ];
-// The 32pt circles, the same size as the COLOR row's, reach a 44pt target with this slop.
+// The slop brings the 32pt circle to a 44pt target.
 const TOUCH_SLOP = 6;
 
 interface IconRowProps {
@@ -55,11 +55,7 @@ function IconCell({ icon, hue, selected, onPress }: IconCellProps) {
   );
 }
 
-/**
- * The ICON row on the spine: the task's fixed set, ending in the dashed ⋯ that opens the full icon
- * picker drawer. An icon picked in the drawer that is not in the set takes the last slot, so the
- * chosen icon always shows.
- */
+/** An icon picked outside the fixed set takes the last slot, so it stays visible. */
 export function IconRow({ icon, hue, onPick, onOpenPicker }: IconRowProps) {
   const choices = TASK_ICON_ROW.includes(icon)
     ? TASK_ICON_ROW

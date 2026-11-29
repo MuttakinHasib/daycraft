@@ -14,9 +14,8 @@ interface DateDrawerProps {
 }
 
 /**
- * "Pick a date": Plan's month picker, hosted unchanged as the drawer's only content. Its own title row
- * (month and year, Today, ×) is the header, so the drawer adds no grabber or second title. There is no
- * confirm check: a day tap or Today commits to the sheet and closes the drawer, like the picker on Plan.
+ * Plan's month picker is the whole sheet; its title row is the header.
+ * A day tap or Today commits and closes, so there is no confirm check.
  */
 export function DateDrawer({ date, today, onClose, onCommit }: DateDrawerProps) {
   return (

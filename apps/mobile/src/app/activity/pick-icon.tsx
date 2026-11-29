@@ -10,7 +10,6 @@ interface IconPickParams {
   title: string;
 }
 
-/** The icon picker as a native form sheet over the task sheet. */
 export default function PickIconRoute() {
   const params = useLocalSearchParams<{ value?: string }>();
   const { color, icon, title } = readPickParams<IconPickParams>(params.value);

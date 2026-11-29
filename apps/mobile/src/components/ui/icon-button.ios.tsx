@@ -25,14 +25,12 @@ import { MENU_SYMBOLS, SF_SYMBOLS } from './sf-symbols';
 
 const SIZE_PX = { sm: 32, lg: 44 } as const;
 const SYMBOL_PX = { sm: 15, lg: 18 } as const;
-// The smallest touch target; a smaller button's touch area reaches past its glass to this.
+// A smaller button's touch area reaches past its glass to this size.
 const TARGET_PX = 44;
 
 /**
- * A round icon-only button: an interactive Liquid Glass circle of a fixed size. The system glass button sizes
- * itself to its symbol, so a flat one (minus) came out smaller than its neighbour; the glass is drawn at a
- * fixed frame instead, as the label of a plain SwiftUI button. SwiftUI takes the touch, so the glass answers
- * a press the way the system's own buttons do.
+ * The system glass button sizes itself to its symbol, so the glass is a fixed frame on a plain button.
+ * SwiftUI takes the touch, so the glass shows the native press effect.
  */
 export function IconButton(props: IconButtonProps) {
   const { icon, accessibilityLabel, onPress, size = IconButtonSize.SM, prominent = false, disabled = false } = props;
@@ -52,7 +50,7 @@ export function IconButton(props: IconButtonProps) {
       <View style={{ width: px, height: px }} className="items-center justify-center">
         <Host matchContents colorScheme={scheme}>
           <Menu
-            // The same drawn glass circle as the plain button: a menu's own glass label comes out smaller.
+            // Drawn glass again: a menu's own glass label comes out smaller.
             label={
               <Image
                 systemName={symbol}
@@ -142,7 +140,7 @@ export function IconButton(props: IconButtonProps) {
         style={{ width: px, height: px }}
         className="rounded-full active:opacity-70"
       >
-        {/* The glass only draws; the tap target carries the accessibility, so the drawn symbol hides. */}
+        {/* The Pressable carries the accessibility, so the drawn symbol hides from it. */}
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Host matchContents colorScheme={scheme}>
             {symbolImage(glassCircle)}
@@ -151,8 +149,7 @@ export function IconButton(props: IconButtonProps) {
       </Pressable>
     );
   }
-  // The native touch area is the label, so a small button's label grows around its glass; the negative
-  // offset keeps the button's own size in the layout.
+  // The label is the touch area: it grows past the glass, and the offset keeps the layout size.
   const reach = Math.max(px, TARGET_PX);
   const outset = (reach - px) / 2;
   return (

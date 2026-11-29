@@ -23,7 +23,6 @@ export interface IconButtonMenuItem {
 
 export type MenuIconName = Extract<IconName, 'copy' | 'trash'>;
 
-/** A native menu the button turns into. */
 export interface IconButtonMenu {
   /** The menu's heading, such as "Discard this task?" or why an item is disabled. */
   title?: string;
@@ -42,11 +41,11 @@ export interface IconButtonProps {
   disabled?: boolean;
   /** `surface` instead of `sunken`, for a button that sits on a sunken track. */
   onSunken?: boolean;
-  /** Tapping opens this menu instead of calling `onPress` (iOS and Android; web calls `onPress`). On iOS 26 the button itself morphs into it. */
+  /** A tap opens this menu instead of calling `onPress`, except on web. iOS 26 morphs the button into it. */
   menu?: IconButtonMenu;
   /**
-   * iOS only: a React Native tap target takes the touch over the drawn glass, so there is no native
-   * press effect. For the older form sheets, where a native tap can fall through to what is below.
+   * iOS only: a React Native tap target over drawn glass, with no native press effect.
+   * For older form sheets, where a native tap can fall through.
    */
   touchOnTop?: boolean;
 }

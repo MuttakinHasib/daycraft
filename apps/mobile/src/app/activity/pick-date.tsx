@@ -9,7 +9,6 @@ interface DatePickParams {
   today: ISODate;
 }
 
-/** The date picker as a native form sheet over the task sheet. */
 export default function PickDateRoute() {
   const params = useLocalSearchParams<{ value?: string }>();
   const { date, today } = readPickParams<DatePickParams>(params.value);

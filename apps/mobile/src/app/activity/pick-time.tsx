@@ -10,7 +10,6 @@ interface TimePickParams {
   fallbackStart: MinutesOfDay;
 }
 
-/** The time picker as a native form sheet over the task sheet. */
 export default function PickTimeRoute() {
   const params = useLocalSearchParams<{ value?: string }>();
   const { start, durationMinutes, fallbackStart } = readPickParams<TimePickParams>(params.value);

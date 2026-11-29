@@ -17,18 +17,14 @@ const FIELD_GAP = 16;
 const coveredBy = (keyboardTop: number): number => Math.max(Dimensions.get('screen').height - keyboardTop, 0);
 
 /**
- * Keyboard handling for the scroll of a sheet anchored to the screen's bottom, on iOS. It replaces
- * `automaticallyAdjustKeyboardInsets`, which measures where the scroll view is when the keyboard
- * arrives: with the sheet still sliding in, that is below the screen, so it scrolled all the content out
- * of sight. Here the inset is the keyboard's height alone, and a covered field is found by its place
- * inside the content, so neither depends on where the sheet is. Android resizes the window itself.
+ * Replaces `automaticallyAdjustKeyboardInsets`, which mid slide-in scrolled the sheet's content out of view.
+ * This uses the keyboard's height and the field's place in the content, so sheet position is irrelevant. iOS only.
  */
 export function useKeyboardInset() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
   const viewHeight = useRef(0);
-  // The latest frame the keyboard announced. `Keyboard.metrics()` is only filled in once it has
-  // finished opening, too late for the scroll that goes with it.
+  // `Keyboard.metrics()` fills in only after the keyboard opens, too late for the scroll.
   const covering = useRef(0);
   // A keyboard already up when the sheet opens sends no new frame, so start from it.
   const [keyboardHeight, setKeyboardHeight] = useState(() => {
@@ -63,7 +59,6 @@ export function useKeyboardInset() {
 
   useEffect(() => {
     if (keyboardHeight > 0) revealFocusedField();
-    // Runs when the keyboard's height changes; the function only reads refs.
   }, [keyboardHeight]);
 
   return {

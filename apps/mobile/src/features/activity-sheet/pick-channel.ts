@@ -12,12 +12,10 @@ type PickListener = (result: PickResult) => void;
 
 const listeners = new Set<PickListener>();
 
-/** The picker route calls this on commit; the task sheet applies the value to its draft. */
 export function publishPick(result: PickResult): void {
   listeners.forEach((listener) => listener(result));
 }
 
-/** The task sheet listens for picks while it is open. Returns the unsubscribe. */
 export function subscribePick(listener: PickListener): () => void {
   listeners.add(listener);
   return () => {

@@ -11,7 +11,7 @@ import { IconButtonSize, type IconButtonProps } from './icon-button-types';
 
 const SIZE_DP = { sm: 32, lg: 44 } as const;
 
-/** A round icon-only button: the drawn Liquid Glass circle (ADR-0010), with the app's own icon inside. With a `menu`, a tap opens a Material 3 dropdown. */
+/** The drawn Liquid Glass circle (ADR-0010). With a `menu`, a tap opens a Material 3 dropdown. */
 export function IconButton(props: IconButtonProps) {
   const { icon, accessibilityLabel, onPress, size = IconButtonSize.SM, prominent = false, disabled = false } = props;
   const { menu } = props;

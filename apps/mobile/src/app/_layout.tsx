@@ -35,17 +35,15 @@ const FOCUS_MODAL: NativeStackNavigationOptions = { presentation: 'fullScreenMod
 
 interface ActivityRouteParams {
   id?: string;
-  /** Sent by the opener, so the presentation stays put even once the activity is deleted. */
+  /** Sent by the opener, so the presentation holds after the activity is deleted. */
   kind?: ActivityKind;
 }
 
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
   const reduceMotion = useReducedMotion();
-  // The v3 task sheet, creating or editing, opens as a custom transparent modal: Plan stays visible, dimmed,
-  // behind the Liquid Glass body, and the discard guard replaces native swipe-to-dismiss. The route
-  // fades so the scrim doesn't travel with the sheet, which slides up on its own; with Reduce Motion
-  // both appear in place.
+  // The task sheet is a transparent modal over a dimmed Plan, with its own discard guard.
+  // The route fades so the scrim stays put while the sheet slides up.
   const createSheet: NativeStackNavigationOptions = {
     presentation: 'transparentModal',
     animation: reduceMotion ? 'none' : 'fade',
@@ -100,8 +98,7 @@ function RootStack() {
     sheetAllowedDetents: 'fitToContents',
     contentStyle: { backgroundColor: colors.surface },
   };
-  // The task sheet's pickers (date, time, repeat, colour, icon) open as native form sheets sized to
-  // their content, on `elevated` so they read as a layer above the sheet. No grabber: × and a swipe close them.
+  // The task pickers are form sheets on `elevated`, with no grabber.
   const pickerSheet: NativeStackNavigationOptions = {
     presentation: 'formSheet',
     sheetAllowedDetents: 'fitToContents',
@@ -112,13 +109,12 @@ function RootStack() {
     <Stack screenOptions={{ headerShown: false, statusBarStyle }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="activity/new" options={createSheet} />
-      {/* A task draws its own sheet, so a form sheet under it would show as a second one. The other
-          kinds are still on the previous sheet, which needs the form sheet. */}
+      {/* A task draws its own sheet; other kinds still need the form sheet. */}
       <Stack.Screen
         name="activity/[id]/index"
         options={({ route }) => {
           const { id, kind } = (route.params ?? {}) as ActivityRouteParams;
-          // A link without the kind is the one case that still reads it.
+          // Only a link without the kind reads it from the store.
           const opened = kind ?? (id ? activityRepository.readActivity(id)?.kind : undefined);
           return opened === ActivityKind.TASK ? createSheet : ACTIVITY_SHEET;
         }}

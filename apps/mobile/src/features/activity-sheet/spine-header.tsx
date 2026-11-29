@@ -23,11 +23,7 @@ interface SpineHeaderProps {
   confirmLabel: string;
 }
 
-/**
- * The sheet header on the v3 spine: × in a glass circle, the centred title, then the ⋯ menu of a saved
- * task and a filled accent glass circle with a white check that saves and closes — there is no bottom
- * CTA. It has no bar of its own: it floats on the content, which fades out beneath it.
- */
+/** Floats over the scroll with no bar. The check saves and closes; there is no bottom CTA. */
 export function SpineHeader(props: SpineHeaderProps) {
   const { title, onClose, closeMenu, moreMenu, onConfirm, confirmDisabled = false, confirmLabel } = props;
   // Both sides take the same width, room for two buttons when there is a ⋯, so the title stays centred.

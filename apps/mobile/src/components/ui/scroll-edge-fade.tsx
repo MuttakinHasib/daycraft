@@ -8,11 +8,9 @@ import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 // Soft enough that the edge never reads as a band; content turns to shapes only near the top.
 const BLUR_INTENSITY = 24;
-// The share of the height that stays at full strength before the ramp to nothing starts: it covers
-// most of the header's buttons, so nothing scrolled under them competes with them.
+// Full strength down to this share of the height, covering most of the header buttons.
 const SOLID_STOP = 0.7;
-// How much `surface` sits over the blur at the top: nearly all of it, or scrolled icons and swatches
-// show through the header.
+// Nearly opaque, or scrolled icons and swatches show through the header.
 const VEIL_OPACITY = 0.94;
 
 const BLUR_TINT = { light: 'systemUltraThinMaterialLight', dark: 'systemUltraThinMaterialDark' } as const;
@@ -31,7 +29,6 @@ interface FadeRampProps {
   opacity: number;
 }
 
-/** A vertical ramp from `opacity` at the top to nothing at the bottom, filling its parent. */
 function FadeRamp({ id, color, opacity }: FadeRampProps) {
   return (
     <Svg width="100%" height="100%">
@@ -52,9 +49,8 @@ interface ScrollEdgeFadeProps {
 }
 
 /**
- * The soft top edge under a floating header: content scrolls beneath it and dissolves, with no bar,
- * line or hard edge. On iOS a blur masked by the ramp, so the blur itself fades out; elsewhere the
- * `surface` ramp alone. Lies along the top of its parent and never takes touches.
+ * Fades content under a floating header, with no bar or edge. Takes no touches.
+ * iOS masks a blur with the ramp; other platforms draw the `surface` ramp alone.
  */
 export function ScrollEdgeFade({ height }: ScrollEdgeFadeProps) {
   const scheme = useColorScheme();

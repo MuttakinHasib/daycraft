@@ -9,7 +9,6 @@ interface ColourPickParams {
   icon: IconName;
 }
 
-/** The colour picker as a native form sheet over the task sheet. */
 export default function PickColourRoute() {
   const params = useLocalSearchParams<{ value?: string }>();
   const { color, icon } = readPickParams<ColourPickParams>(params.value);

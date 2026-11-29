@@ -65,15 +65,8 @@ interface TaskSheetProps {
 }
 
 /**
- * The activity sheet's task flavor on the v3 spine (Liquid Glass over Plan): a floating header (× ·
- * centred "New task" or "Edit task" · accent confirm check) over a scroll of identity row → ICON row → WHEN card →
- * COLOR row → SUBTASKS → NOTES, and no bottom CTA — the header check commits the
- * draft. The route's slide-up carries the sheet's motion, and dragging the header pulls the sheet
- * down to dismiss it. The Date, Time, Repeat, Color and Icon rows open their drawers; subtask lines
- * and notes stage into the draft and commit with the task. The check stays disabled until the draft
- * is valid; while editing it appears only once something has changed, and a saved task has a ⋯ menu
- * (Duplicate, Delete task). Closing with unsaved changes asks first — the discard guard replaces
- * native swipe-to-dismiss; it covers edit sessions the same way.
+ * Creates and edits a task over a dimmed Plan. Pickers, subtasks and notes stage into one draft.
+ * Editing shows the check only after a change; leaving with changes asks first.
  */
 export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
   const toast = useToast();
@@ -91,7 +84,7 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
   const [lastStart, setLastStart] = useState<MinutesOfDay | null>(initial.start);
   const dirty = draftChanged(saved, draft);
   const change = (changes: Partial<ActivityInput>) => setDraft((current) => ({ ...current, ...changes }));
-  // The pickers are native form sheets over this one; each commit comes back here as a pick.
+  // Each picker sheet sends its committed value back here.
   useEffect(
     () =>
       subscribePick((result: PickResult) => {
@@ -193,11 +186,11 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
     },
   });
 
-  // The copy opens as a new task in this sheet's place; nothing is saved until its check.
+  // Replaces this sheet with an unsaved copy.
   const duplicate = () => {
     if (activityId) router.replace({ pathname: '/activity/new', params: { from: activityId } });
   };
-  // The ⋯ of a saved task. Duplicating copies the stored task, so it waits for unsaved changes.
+  // Duplicate copies the stored task, so it waits for unsaved changes.
   const moreMenu: IconButtonMenu | undefined = isNew
     ? undefined
     : {
@@ -208,7 +201,7 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
         ],
       };
 
-  // Opens a picker as a native form sheet; its commit returns through the pick channel above.
+  // Its commit returns through the pick channel.
   const openPicker = (pathname: PickerPath, value: object) => {
     Keyboard.dismiss();
     router.push({ pathname, params: { value: JSON.stringify(value) } });
@@ -216,16 +209,14 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
 
   return (
     <View className="flex-1">
-      {/* Dims Plan so the sheet reads as a layer above it; a tap closes through the same guard as ×,
-          which carries the Close label. */}
+      {/* A tap on the dimmed Plan closes through the discard guard. VoiceOver uses × instead. */}
       <Pressable
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         onPress={() => router.back()}
         className="absolute inset-0 bg-scrim"
       />
-      {/* The entrance is on its own view: the drag below owns that view's transform. It only moves,
-          because Liquid Glass stops drawing under an animated opacity. */}
+      {/* Separate from the drag's transform. It only slides: Liquid Glass disappears under animated opacity. */}
       <Animated.View
         entering={reduceMotion ? undefined : SlideInDown.duration(durations.sheetUp)}
         pointerEvents="box-none"
@@ -242,7 +233,6 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
               // A growing note or a new subtask pushes the focused field down.
               onContentSizeChange={revealFocusedField}
               contentInset={{ bottom: keyboardHeight }}
-              // Dragging the content down closes the keyboard.
               keyboardDismissMode="interactive"
               contentContainerClassName="gap-4 px-5"
               contentContainerStyle={{
@@ -295,7 +285,7 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
                 onFieldFocus={revealFocusedField}
               />
             </ScrollView>
-            {/* After the scroll so it draws above it; outside it, so the check is reachable while typing. */}
+            {/* Outside the scroll, so the check stays reachable while typing. */}
             <View className="absolute inset-x-0 top-0">
               {/* No taller than the header, so nothing is veiled before it scrolls. */}
               <ScrollEdgeFade height={SPINE_HEADER_HEIGHT} />
@@ -320,8 +310,7 @@ export function TaskSheet({ initial, today, activityId }: TaskSheetProps) {
                         : undefined
                     }
                     moreMenu={moreMenu}
-                    // While editing, the check appears once there is something to save. A new task
-                    // keeps it: an untouched duplicate is saved with it.
+                    // A new task always has the check, so an untouched duplicate can be saved.
                     onConfirm={isNew || dirty ? save : undefined}
                     confirmDisabled={!validateActivity(draft).ok}
                     confirmLabel={isNew ? 'Add task' : 'Save changes'}

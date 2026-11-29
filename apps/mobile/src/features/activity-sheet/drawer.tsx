@@ -8,10 +8,8 @@ interface DrawerProps {
 }
 
 /**
- * The body of a picker sheet: a native form sheet supplies the `elevated` background and the swipe
- * to dismiss. Controls inside fill with translucent ink (`bg-ink/8`): `sunken` all but matches `elevated` in dark.
- * The sheet also keeps the home-indicator zone clear below the body, and the body adds its own 8pt, so
- * the last control never sits on the indicator or in the rounded corners. Scrolls when taller than the sheet.
+ * Fill controls with `bg-ink/8`: `sunken` nearly matches `elevated` in dark.
+ * The 8pt bottom padding keeps the last control clear of the rounded corners.
  */
 export function Drawer({ children }: DrawerProps) {
   return (
@@ -27,7 +25,6 @@ export function Drawer({ children }: DrawerProps) {
 }
 
 interface DrawerHeaderProps {
-  /** "Pick a time", "Repeat", "Choose a color". */
   title: string;
   /** The live value beside the centred title: the derived duration, the summary. */
   chip?: string;
@@ -41,11 +38,7 @@ interface DrawerHeaderProps {
   confirmDisabled?: boolean;
 }
 
-/**
- * The picker's header: × and the centred title with its value chip, and the accent check that commits
- * (the same prominent glass button as the sheet header). Both buttons are 44pt, like the date picker's and the
- * sheet header's; a long chip truncates before the title does. Equal side slots keep the title centred.
- */
+/** The two 44pt side slots keep the title centred. A long chip truncates before the title. */
 export function DrawerHeader({
   title,
   chip,
