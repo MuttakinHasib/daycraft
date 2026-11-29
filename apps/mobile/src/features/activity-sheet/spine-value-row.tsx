@@ -32,7 +32,14 @@ export function ValueRow(props: ValueRowProps) {
       <Icon name={icon} size={18} colorClassName="text-ink-muted" />
       <View className={cn('h-full flex-1 flex-row items-center gap-2 pr-4', { 'border-t border-line': !first })}>
         <Text className="type-body font-sans-semibold text-ink">{label}</Text>
-        <Text style={TABULAR} numberOfLines={1} className="min-w-0 flex-1 text-right type-body text-ink-muted">
+        <Text
+          style={TABULAR}
+          numberOfLines={1}
+          // A long time range shrinks to fit a narrow phone instead of being cut off.
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          className="min-w-0 flex-1 text-right type-body text-ink-muted"
+        >
           {value}
         </Text>
         <Icon name="chev-r" size={16} colorClassName="text-ink-subtle" />
