@@ -22,6 +22,8 @@ interface SubtasksSectionProps {
   subtasks: SubtaskInput[];
   /** Stages the whole list into the draft; blank lines are dropped when the task validates. */
   onChangeSubtasks: (subtasks: SubtaskInput[]) => void;
+  /** A field took focus: the sheet keeps it above the keyboard. */
+  onFieldFocus: () => void;
 }
 
 interface SubtaskRowProps {
@@ -36,13 +38,15 @@ interface SubtaskRowProps {
   onRemove: () => void;
   onReturn: () => void;
   inputRef?: Ref<ComponentRef<typeof TextInput>>;
+  onFocus: () => void;
 }
 
 /**
  * One subtask row, or the "Add subtask" row when `subtask` is null. Both render the same element tree, so when the
  * add row turns into a subtask (same key) React keeps its text field: the cursor and the typed text stay put.
  */
-function SubtaskRow({ subtask, index, hue, bordered, onType, onToggle, onRemove, onReturn, inputRef }: SubtaskRowProps) {
+function SubtaskRow(props: SubtaskRowProps) {
+  const { subtask, index, hue, bordered, onType, onToggle, onRemove, onReturn, inputRef, onFocus } = props;
   const colors = useThemeColors();
   const isAdd = subtask === null;
   const done = subtask?.done ?? false;
@@ -70,6 +74,7 @@ function SubtaskRow({ subtask, index, hue, bordered, onType, onToggle, onRemove,
       </View>
       <TextInput
         ref={inputRef}
+        onFocus={onFocus}
         accessibilityLabel={isAdd ? 'Add subtask' : `Subtask ${index + 1}`}
         defaultValue={subtask?.title}
         onChangeText={onType}
@@ -106,12 +111,12 @@ function SubtaskRow({ subtask, index, hue, bordered, onType, onToggle, onRemove,
  * and a fresh "Add subtask" row appears below it; Return moves to that row; an empty Return closes the keyboard.
  * Everything stages into the draft and commits with the task; blank lines are dropped when it validates.
  */
-export function SubtasksSection({ hue, subtasks, onChangeSubtasks }: SubtasksSectionProps) {
+export function SubtasksSection({ hue, subtasks, onChangeSubtasks, onFieldFocus }: SubtasksSectionProps) {
   const addRef = useRef<ComponentRef<typeof TextInput>>(null);
   // The add row's key; the repository gives unknown ids a real id when it saves.
   const [addKey, setAddKey] = useState(nextAddKey);
   return (
-    <View className="gap-2.5">
+    <View className="gap-2">
       <SectionLabel>Subtasks</SectionLabel>
       <View className="overflow-hidden rounded-card bg-card">
         {/* One list, so the add row keeps its key (and its text field) when it becomes a subtask. */}
@@ -131,6 +136,7 @@ export function SubtasksSection({ hue, subtasks, onChangeSubtasks }: SubtasksSec
               }
               onRemove={() => onChangeSubtasks(subtasks.filter((_, i) => i !== index))}
               onReturn={() => addRef.current?.focus()}
+              onFocus={onFieldFocus}
             />
           )),
           <SubtaskRow
@@ -148,6 +154,7 @@ export function SubtasksSection({ hue, subtasks, onChangeSubtasks }: SubtasksSec
             onToggle={() => undefined}
             onRemove={() => undefined}
             onReturn={() => undefined}
+            onFocus={onFieldFocus}
           />,
         ]}
       </View>
@@ -158,16 +165,19 @@ export function SubtasksSection({ hue, subtasks, onChangeSubtasks }: SubtasksSec
 interface NotesSectionProps {
   notes: string;
   onChangeNotes: (notes: string) => void;
+  /** The field took focus: the sheet keeps it above the keyboard. */
+  onFieldFocus: () => void;
 }
 
 /** The NOTES field on the spine: a multiline field whose text stages into the draft. */
-export function NotesSection({ notes, onChangeNotes }: NotesSectionProps) {
+export function NotesSection({ notes, onChangeNotes, onFieldFocus }: NotesSectionProps) {
   const colors = useThemeColors();
   return (
-    <View className="gap-2.5">
+    <View className="gap-2">
       <SectionLabel>Notes</SectionLabel>
       <TextInput
         accessibilityLabel="Notes"
+        onFocus={onFieldFocus}
         defaultValue={notes}
         onChangeText={onChangeNotes}
         multiline

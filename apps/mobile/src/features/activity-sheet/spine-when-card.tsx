@@ -59,7 +59,7 @@ interface WhenCardProps {
 /** The WHEN card on the spine: Date, Time and Repeat with the draft's real values. */
 export function WhenCard({ draft, today, onPressDate, onPressRepeat, onPressTime }: WhenCardProps) {
   return (
-    <View className="gap-2.5">
+    <View className="gap-2">
       <SectionLabel>When</SectionLabel>
       <View className="overflow-hidden rounded-card bg-card py-1">
         <WhenRow first icon="calendar" label="Date" value={dateSummary(draft.date, today)} onPress={onPressDate} />

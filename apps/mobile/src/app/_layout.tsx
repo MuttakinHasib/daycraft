@@ -1,3 +1,4 @@
+import { ActivityKind } from '@daycraft/domain';
 import { router, Stack, useRootNavigationState, type NativeStackNavigationOptions } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -6,6 +7,7 @@ import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-conte
 import { Uniwind } from 'uniwind';
 
 import { ToastProvider } from '@/components/ui';
+import { activityRepository } from '@/data/activity-store';
 import { MigrationsGate } from '@/data/migrations-gate';
 import {
   addFocusEndResponseListener,
@@ -31,15 +33,20 @@ const ACTIVITY_SHEET: NativeStackNavigationOptions = {
 // Focus is full-screen, outside the tabs: the tab bar is hidden and × returns to Plan (navigation-and-modules).
 const FOCUS_MODAL: NativeStackNavigationOptions = { presentation: 'fullScreenModal' };
 
+interface ActivityRouteParams {
+  id?: string;
+}
+
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
   const reduceMotion = useReducedMotion();
-  // Creating a task opens the v3 sheet as a custom transparent modal: Plan stays visible behind the
-  // Liquid Glass body, and the discard guard replaces native swipe-to-dismiss. The slide matches the
-  // habit form sheet's; with Reduce Motion the sheet appears in place.
+  // The v3 task sheet, creating or editing, opens as a custom transparent modal: Plan stays visible, dimmed,
+  // behind the Liquid Glass body, and the discard guard replaces native swipe-to-dismiss. The route
+  // fades so the scrim doesn't travel with the sheet, which slides up on its own; with Reduce Motion
+  // both appear in place.
   const createSheet: NativeStackNavigationOptions = {
     presentation: 'transparentModal',
-    animation: reduceMotion ? 'none' : 'slide_from_bottom',
+    animation: reduceMotion ? 'none' : 'fade',
   };
   const navigationKey = useRootNavigationState()?.key;
   // The first launch opens onboarding under the splash, so it is there when the splash fades.
@@ -91,14 +98,36 @@ function RootStack() {
     sheetAllowedDetents: 'fitToContents',
     contentStyle: { backgroundColor: colors.surface },
   };
+  // The task sheet's pickers (date, time, repeat, colour, icon) open as native form sheets sized to
+  // their content, on `elevated` so they read as a layer above the sheet. No grabber: × and a swipe close them.
+  const pickerSheet: NativeStackNavigationOptions = {
+    presentation: 'formSheet',
+    sheetAllowedDetents: 'fitToContents',
+    sheetGrabberVisible: false,
+    contentStyle: { backgroundColor: colors.elevated },
+  };
   return (
     <Stack screenOptions={{ headerShown: false, statusBarStyle }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="activity/new" options={createSheet} />
-      <Stack.Screen name="activity/[id]/index" options={ACTIVITY_SHEET} />
+      {/* A task draws its own sheet, so a form sheet under it would show as a second one. The other
+          kinds are still on the previous sheet, which needs the form sheet. */}
+      <Stack.Screen
+        name="activity/[id]/index"
+        options={({ route }) => {
+          const { id } = (route.params ?? {}) as ActivityRouteParams;
+          const kind = id ? activityRepository.readActivity(id)?.kind : undefined;
+          return kind === ActivityKind.TASK ? createSheet : ACTIVITY_SHEET;
+        }}
+      />
       <Stack.Screen name="habit/new" options={ACTIVITY_SHEET} />
       <Stack.Screen name="goal/new" options={ACTIVITY_SHEET} />
       <Stack.Screen name="month-picker" options={monthPickerSheet} />
+      <Stack.Screen name="activity/pick-date" options={pickerSheet} />
+      <Stack.Screen name="activity/pick-time" options={pickerSheet} />
+      <Stack.Screen name="activity/pick-repeat" options={pickerSheet} />
+      <Stack.Screen name="activity/pick-colour" options={pickerSheet} />
+      <Stack.Screen name="activity/pick-icon" options={pickerSheet} />
       <Stack.Screen name="focus/index" options={FOCUS_MODAL} />
       <Stack.Screen name="focus/[activityId]" options={FOCUS_MODAL} />
       <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />

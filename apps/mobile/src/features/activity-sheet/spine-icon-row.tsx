@@ -1,20 +1,29 @@
-import { ACTIVITY_ICONS, suggestIcons, type ActivityColor, type IconName } from '@daycraft/domain';
+import { iconLabel, type ActivityColor, type IconName } from '@daycraft/domain';
+import * as Haptics from 'expo-haptics';
 import { Pressable, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, SectionLabel } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
-// Seven icons fit the row beside the dashed ⋯ that opens the full picker.
-const ICON_ROW_SLOTS = 7;
-// The dashed ⋯ is smaller than the icon circles; this slop brings it to a 44pt target.
-const TOUCH_SLOP = 4;
-// The 44pt circles already meet the touch target, with a little spare.
-const CELL_SLOP = 2;
+// The task's fixed icon row: it never reorders, so a tap always lands on the same icon. Nine icons and
+// the ⋯ make ten cells, as many as the COLOR row, so the two rows share their columns and gaps.
+const TASK_ICON_ROW: readonly IconName[] = [
+  'list-plus',
+  'pen',
+  'book',
+  'briefcase',
+  'laptop',
+  'cart',
+  'phone',
+  'video',
+  'home',
+];
+// The 32pt circles, the same size as the COLOR row's, reach a 44pt target with this slop.
+const TOUCH_SLOP = 6;
 
 interface IconRowProps {
   icon: IconName;
   hue: ActivityColor;
-  title: string;
   onPick: (icon: IconName) => void;
   /** Opens the full icon picker drawer. */
   onOpenPicker: () => void;
@@ -31,38 +40,35 @@ function IconCell({ icon, hue, selected, onPress }: IconCellProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={icon}
+      accessibilityLabel={iconLabel(icon)}
       accessibilityState={{ selected }}
-      hitSlop={CELL_SLOP}
-      onPress={onPress}
+      hitSlop={TOUCH_SLOP}
+      onPress={() => {
+        if (!selected) void Haptics.selectionAsync();
+        onPress();
+      }}
       style={selected ? { backgroundColor: colorValue(hue) } : undefined}
-      className={cn('size-11 items-center justify-center rounded-full', { 'bg-sunken': !selected })}
+      className={cn('size-8 items-center justify-center rounded-full', { 'bg-sunken': !selected })}
     >
-      <Icon name={icon} size={20} colorClassName={selected ? inkClassOn(hue) : 'text-ink-muted'} />
+      <Icon name={icon} size={16} colorClassName={selected ? inkClassOn(hue) : 'text-ink-muted'} />
     </Pressable>
   );
 }
 
-/** The current icon, then the title's suggestions, then the picker's order, up to the row's slots. */
-function rowChoices(current: IconName, title: string): IconName[] {
-  const choices = new Set<IconName>([current]);
-  for (const candidate of [...suggestIcons(title), ...ACTIVITY_ICONS]) {
-    if (choices.size === ICON_ROW_SLOTS) break;
-    choices.add(candidate);
-  }
-  return [...choices];
-}
-
 /**
- * The ICON row on the spine: title-derived suggestions selectable inline, ending in the dashed ⋯
- * that opens the full icon picker drawer.
+ * The ICON row on the spine: the task's fixed set, ending in the dashed ⋯ that opens the full icon
+ * picker drawer. An icon picked in the drawer that is not in the set takes the last slot, so the
+ * chosen icon always shows.
  */
-export function IconRow({ icon, hue, title, onPick, onOpenPicker }: IconRowProps) {
+export function IconRow({ icon, hue, onPick, onOpenPicker }: IconRowProps) {
+  const choices = TASK_ICON_ROW.includes(icon)
+    ? TASK_ICON_ROW
+    : [...TASK_ICON_ROW.slice(0, -1), icon];
   return (
-    <View className="gap-2.5">
+    <View className="gap-2">
       <SectionLabel>Icon</SectionLabel>
       <View className="flex-row items-center justify-between">
-        {rowChoices(icon, title).map((choice) => (
+        {choices.map((choice) => (
           <IconCell
             key={choice}
             icon={choice}
@@ -76,9 +82,9 @@ export function IconRow({ icon, hue, title, onPick, onOpenPicker }: IconRowProps
           accessibilityLabel="More icons"
           hitSlop={TOUCH_SLOP}
           onPress={onOpenPicker}
-          className="size-9 items-center justify-center rounded-full border-2 border-dashed border-line-strong"
+          className="size-8 items-center justify-center rounded-full border border-dashed border-line-strong"
         >
-          <Icon name="more" size={18} colorClassName="text-ink-subtle" />
+          <Icon name="more" size={16} colorClassName="text-ink-subtle" />
         </Pressable>
       </View>
     </View>

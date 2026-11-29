@@ -1,36 +1,11 @@
 import { ActivityHue, isHexColor, type ActivityColor, type ActivityHue as Hue } from '@daycraft/domain';
 import { Pressable, View } from 'react-native';
 
-import { colorValue, Icon, SectionLabel } from '@/components/ui';
+import { Icon, SectionLabel } from '@/components/ui';
 
-import { colourName } from './colour-sheets';
+import { ColourSwatch, SWATCH_SLOP } from './colour-swatch';
 
 const NAMED_HUES = Object.values(ActivityHue);
-// The 32pt swatches reach a 42pt touch target with this slop.
-const TOUCH_SLOP = 5;
-
-interface HueCellProps {
-  hue: Hue;
-  selected: boolean;
-  onSelect: () => void;
-}
-
-function HueCell({ hue, selected, onSelect }: HueCellProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={colourName(hue)}
-      accessibilityState={{ selected }}
-      hitSlop={TOUCH_SLOP}
-      onPress={onSelect}
-      className="size-8 items-center justify-center rounded-full"
-    >
-      <View style={{ backgroundColor: colorValue(hue) }} className="size-8 rounded-full" />
-      {selected && <View className="absolute -inset-1.5 rounded-full border-2 border-ink" />}
-    </Pressable>
-  );
-}
-
 interface ColourRowProps {
   /** The draft's hue; a custom color takes the row's trailing swatch. */
   hue: ActivityColor;
@@ -46,31 +21,21 @@ interface ColourRowProps {
  */
 export function ColourRow({ hue, onSelect, onOpenCustom }: ColourRowProps) {
   return (
-    <View className="gap-2.5">
+    <View className="gap-2">
       <SectionLabel>Color</SectionLabel>
       <View className="flex-row items-center justify-between">
         {NAMED_HUES.map((named) => (
-          <HueCell key={named} hue={named} selected={named === hue} onSelect={() => onSelect(named)} />
+          <ColourSwatch key={named} color={named} selected={named === hue} onPress={() => onSelect(named)} />
         ))}
         {isHexColor(hue) ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={colourName(hue)}
-            accessibilityState={{ selected: true }}
-            hitSlop={TOUCH_SLOP}
-            onPress={onOpenCustom}
-            className="size-8 items-center justify-center rounded-full"
-          >
-            <View style={{ backgroundColor: colorValue(hue) }} className="size-8 rounded-full" />
-            <View className="absolute -inset-1.5 rounded-full border-2 border-ink" />
-          </Pressable>
+          <ColourSwatch color={hue} selected onPress={onOpenCustom} />
         ) : (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Custom color"
-            hitSlop={TOUCH_SLOP}
+            hitSlop={SWATCH_SLOP}
             onPress={onOpenCustom}
-            className="size-8 items-center justify-center rounded-full border-2 border-dashed border-line-strong"
+            className="size-8 items-center justify-center rounded-full border border-dashed border-line-strong"
           >
             <Icon name="plus" size={16} colorClassName="text-ink-subtle" />
           </Pressable>
