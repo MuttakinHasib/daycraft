@@ -8,6 +8,28 @@ import { cn } from '@/lib/cn';
 // The slop brings the 32pt circle to a 44pt target, and the 38pt one past it.
 const TOUCH_SLOP = 6;
 
+export const IconRowSize = {
+  /** 32pt circles. */
+  REGULAR: 'regular',
+  /** 38pt circles, for a row of eight, which has the room. */
+  LARGE: 'large',
+} as const;
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
+export type IconRowSize = (typeof IconRowSize)[keyof typeof IconRowSize];
+
+interface IconSizing {
+  /** The cell's size class. */
+  circle: string;
+  /** The icon's size in points. */
+  glyph: number;
+}
+
+const ICON_SIZES: Record<IconRowSize, IconSizing> = {
+  regular: { circle: 'size-8', glyph: 16 },
+  large: { circle: 'size-9.5', glyph: 18 },
+};
+
 interface IconRowProps {
   /** The icons offered inline before ⋯, in a fixed order, so a tap always lands on the same one. */
   choices: readonly IconName[];
@@ -16,19 +38,19 @@ interface IconRowProps {
   onPick: (icon: IconName) => void;
   /** Opens the full icon picker drawer. */
   onOpenPicker: () => void;
-  /** 38pt circles instead of 32pt, for a row of eight, which has the room. */
-  large?: boolean;
+  size?: IconRowSize;
 }
 
 interface IconCellProps {
   icon: IconName;
   hue: ActivityColor;
   selected: boolean;
-  large: boolean;
+  size: IconRowSize;
   onPress: () => void;
 }
 
-function IconCell({ icon, hue, selected, large, onPress }: IconCellProps) {
+function IconCell({ icon, hue, selected, size, onPress }: IconCellProps) {
+  const { circle, glyph } = ICON_SIZES[size];
   return (
     <Pressable
       accessibilityRole="button"
@@ -40,19 +62,21 @@ function IconCell({ icon, hue, selected, large, onPress }: IconCellProps) {
         onPress();
       }}
       style={selected ? { backgroundColor: colorValue(hue) } : undefined}
-      className={cn('items-center justify-center rounded-full', {
-        'size-8': !large,
-        'size-9.5': large,
-        'bg-sunken': !selected,
-      })}
+      className={cn('items-center justify-center rounded-full', circle, { 'bg-sunken': !selected })}
     >
-      <Icon name={icon} size={large ? 18 : 16} colorClassName={selected ? inkClassOn(hue) : 'text-ink-muted'} />
+      <Icon
+        name={icon}
+        size={glyph}
+        colorClassName={cn({ [inkClassOn(hue)]: selected, 'text-ink-muted': !selected })}
+      />
     </Pressable>
   );
 }
 
 /** An icon picked outside the caller's choices takes the last slot, so it stays visible. */
-export function IconRow({ choices, icon, hue, onPick, onOpenPicker, large = false }: IconRowProps) {
+export function IconRow(props: IconRowProps) {
+  const { choices, icon, hue, onPick, onOpenPicker, size = IconRowSize.REGULAR } = props;
+  const { circle, glyph } = ICON_SIZES[size];
   const shown = choices.includes(icon) ? choices : [...choices.slice(0, -1), icon];
   return (
     <View className="gap-2">
@@ -64,7 +88,7 @@ export function IconRow({ choices, icon, hue, onPick, onOpenPicker, large = fals
             icon={choice}
             hue={hue}
             selected={choice === icon}
-            large={large}
+            size={size}
             onPress={() => onPick(choice)}
           />
         ))}
@@ -73,12 +97,9 @@ export function IconRow({ choices, icon, hue, onPick, onOpenPicker, large = fals
           accessibilityLabel="More icons"
           hitSlop={TOUCH_SLOP}
           onPress={onOpenPicker}
-          className={cn('items-center justify-center rounded-full border border-dashed border-line-strong', {
-            'size-8': !large,
-            'size-9.5': large,
-          })}
+          className={cn('items-center justify-center rounded-full border border-dashed border-line-strong', circle)}
         >
-          <Icon name="more" size={large ? 18 : 16} colorClassName="text-ink-subtle" />
+          <Icon name="more" size={glyph} colorClassName="text-ink-subtle" />
         </Pressable>
       </View>
     </View>

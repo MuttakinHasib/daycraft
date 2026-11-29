@@ -1,4 +1,4 @@
-import { formatTargetDate, goalProgress, nextMilestone, type Goal, type ISODate } from '@daycraft/domain';
+import { goalProgress, nextMilestone, targetDateLine, type Goal, type ISODate } from '@daycraft/domain';
 import { Pressable, Text, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn } from '@/components/ui';
@@ -18,7 +18,7 @@ export function ActiveGoalCard({ goal, today }: ActiveGoalCardProps) {
   const inks = useGoalInks(goal.hue);
   const percent = goalProgress(goal.milestones);
   const next = nextMilestone(goal.milestones);
-  const by = goal.targetDate === null ? null : `By ${formatTargetDate(goal.targetDate, today)}`;
+  const by = goal.targetDate === null ? null : targetDateLine(goal.targetDate, today);
   const nextLine = next && `Next · ${next.title}`;
   // A Pressable is one accessible element (React Native makes it one), so its label says all the card shows.
   const label = [goal.title, `${percent} percent complete`, by, nextLine].filter(Boolean).join(', ');

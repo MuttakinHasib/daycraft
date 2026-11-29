@@ -1,7 +1,7 @@
 import type { ActivityColor } from './activity-hue';
 import type { ISODate } from './calendar';
 import type { IconName } from './icon-name';
-import { dateTitle, formatMilestoneDate } from './timeline/format';
+import { dateTitle, formatMilestoneDate, formatTargetDate } from './timeline/format';
 
 /** A completion marker on a goal (glossary). */
 export interface Milestone {
@@ -107,6 +107,11 @@ export function validateGoalName(title: string): string | null {
   return title.trim() === '' ? GOAL_NAME_MESSAGE : null;
 }
 
+/** `By Mon, Dec 21`: a goal's target date as its card and detail show it. */
+export function targetDateLine(targetDate: ISODate, today: ISODate): string {
+  return `By ${formatTargetDate(targetDate, today)}`;
+}
+
 export interface GoalSections<Item> {
   /** The goals with a target date (glossary: Active goal). */
   active: Item[];
@@ -122,11 +127,14 @@ export function splitGoals<Item extends Pick<Goal, 'targetDate'>>(goals: readonl
   };
 }
 
+function doneCount(milestones: readonly Milestone[]): number {
+  return milestones.filter((milestone) => milestone.done).length;
+}
+
 /** Done milestones ÷ all milestones, rounded to a whole percent; 0 when there are no milestones. */
 export function goalProgress(milestones: readonly Milestone[]): number {
   if (milestones.length === 0) return 0;
-  const done = milestones.filter((milestone) => milestone.done).length;
-  return Math.round((done / milestones.length) * 100);
+  return Math.round((doneCount(milestones) / milestones.length) * 100);
 }
 
 /** The first milestone not done yet, in the goal's order, or null when none is open. */
@@ -134,10 +142,14 @@ export function nextMilestone(milestones: readonly Milestone[]): Milestone | nul
   return milestones.find((milestone) => !milestone.done) ?? null;
 }
 
-/** `1 of 3 milestones`: the done ones out of all of them. */
+/** `1 of 3`: the done milestones out of all of them, for a heading that already says what it counts. */
+export function milestoneTally(milestones: readonly Milestone[]): string {
+  return `${doneCount(milestones)} of ${milestones.length}`;
+}
+
+/** `1 of 3 milestones`: the same count with its noun. */
 export function milestoneCountLine(milestones: readonly Milestone[]): string {
-  const done = milestones.filter((milestone) => milestone.done).length;
-  return `${done} of ${milestones.length} ${milestones.length === 1 ? 'milestone' : 'milestones'}`;
+  return `${milestoneTally(milestones)} ${milestones.length === 1 ? 'milestone' : 'milestones'}`;
 }
 
 export interface GoalsSummary {

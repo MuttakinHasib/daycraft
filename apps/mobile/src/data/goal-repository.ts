@@ -25,6 +25,21 @@ export interface GoalRepositoryDeps {
 
 type Listener = () => void;
 
+interface Marking {
+  done: boolean;
+  /** The row as stored; absent for a new milestone. */
+  stored?: GoalMilestoneRow;
+  today: ISODate;
+}
+
+interface MilestoneEdit {
+  goalId: string;
+  changes: readonly MilestoneChange[];
+  today: ISODate;
+  newId: () => string;
+  tx: AppDatabase;
+}
+
 function toMilestone(row: GoalMilestoneRow): Milestone {
   return { id: row.id, title: row.title, done: row.done, completedDate: row.completedDate as ISODate | null };
 }
@@ -42,27 +57,12 @@ function toGoal(row: GoalRow, milestones: Milestone[]): Goal {
   };
 }
 
-interface Marking {
-  done: boolean;
-  /** The row as stored; absent for a new milestone. */
-  stored?: GoalMilestoneRow;
-  today: ISODate;
-}
-
 type Mark = Pick<GoalMilestoneRow, 'done' | 'completedDate'>;
 
 /** What a milestone's row stores once it is marked: staying done keeps the stored date, even a missing one. */
 function markOf({ done, stored, today }: Marking): Mark {
   if (!done) return { done, completedDate: null };
   return { done, completedDate: stored?.done ? stored.completedDate : today };
-}
-
-interface MilestoneEdit {
-  goalId: string;
-  changes: readonly MilestoneChange[];
-  today: ISODate;
-  newId: () => string;
-  tx: AppDatabase;
 }
 
 /** Rewrites the goal's milestones to the edit's list, in its order: a kept id is the same milestone, an absent id

@@ -15,18 +15,17 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { SectionLabel, useToast } from '@/components/ui';
-import type { IconButtonMenu } from '@/components/ui/icon-button-types';
 import { goalRepository } from '@/data/goal-store';
 import { openPicker, type PickResult, subscribePick } from '@/features/activity-sheet/pick-channel';
 import { ChecklistSection, NotesSection } from '@/features/activity-sheet/spine-checklist-notes';
 import { ColourRow } from '@/features/activity-sheet/spine-colour-row';
-import { IconRow } from '@/features/activity-sheet/spine-icon-row';
+import { IconRow, IconRowSize } from '@/features/activity-sheet/spine-icon-row';
 import { IdentityRow } from '@/features/activity-sheet/spine-identity';
 import { SpineSheet } from '@/features/activity-sheet/spine-sheet';
 import { ValueRow } from '@/features/activity-sheet/spine-value-row';
 import { useNow } from '@/lib/use-now';
 
-import { useDeleteGoal } from './use-delete-goal';
+import { deleteGoalMenu, useDeleteGoal } from './use-delete-goal';
 
 // Seven icons plus ⋯. An icon picked from the full picker takes the last slot.
 const GOAL_ICON_ROW: readonly IconName[] = ['target', 'trophy', 'flag', 'mountain', 'activity', 'cap', 'rocket'];
@@ -71,7 +70,7 @@ export function GoalSheet({ goal }: GoalSheetProps) {
   const [draft, setDraft] = useState(saved);
   // Set once saving, deleting or discarding is done, so leaving skips the unsaved-changes question.
   const [leaving, setLeaving] = useState(false);
-  const targetDate = draft.targetDate === null ? 'None' : formatTargetDate(draft.targetDate, today);
+  const targetDateLabel = draft.targetDate === null ? 'None' : formatTargetDate(draft.targetDate, today);
   const change = (changes: Partial<SheetDraft>) => setDraft((current) => ({ ...current, ...changes }));
   // Each picker sheet sends its committed value back here.
   useEffect(
@@ -98,9 +97,7 @@ export function GoalSheet({ goal }: GoalSheetProps) {
     if (goal) deleteGoal(goal, () => setLeaving(true));
   };
 
-  const moreMenu: IconButtonMenu | undefined = isNew
-    ? undefined
-    : { items: [{ label: 'Delete goal', icon: 'trash', destructive: true, onPress: remove }] };
+  const moreMenu = isNew ? undefined : deleteGoalMenu(remove);
   const dirty = goalDraftChanged(saved, draft);
 
   return (
@@ -130,7 +127,7 @@ export function GoalSheet({ goal }: GoalSheetProps) {
             onChangeTitle={(title) => change({ title })}
           />
           <IconRow
-            large
+            size={IconRowSize.LARGE}
             choices={GOAL_ICON_ROW}
             icon={draft.icon}
             hue={draft.hue}
@@ -146,8 +143,8 @@ export function GoalSheet({ goal }: GoalSheetProps) {
                 first
                 icon="flag"
                 label="By"
-                value={targetDate}
-                accessibilityLabel={`Target date: ${targetDate}`}
+                value={targetDateLabel}
+                accessibilityLabel={`Target date: ${targetDateLabel}`}
                 onPress={() => openPicker('/activity/pick-date', { date: draft.targetDate, today, clearable: true })}
               />
             </View>

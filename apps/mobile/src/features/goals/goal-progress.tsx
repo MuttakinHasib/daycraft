@@ -1,11 +1,10 @@
 import type { ActivityColor } from '@daycraft/domain';
 import { Text, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 
 import { legibleColor } from '@/components/ui';
+import { RING_STROKE, RingArcs } from '@/features/plan/progress-ring';
 import { useThemeColors } from '@/theme/app-theme';
 
-const RING_STROKE = 4;
 // WCAG contrast: lines and icons need 3, small text 4.5.
 const LINE_CONTRAST = 3;
 const TEXT_CONTRAST = 4.5;
@@ -32,27 +31,16 @@ interface GoalRingProps {
 export function GoalRing({ hue, percent, size }: GoalRingProps) {
   const colors = useThemeColors();
   const { line } = useGoalInks(hue);
-  const center = size / 2;
-  const radius = (size - RING_STROKE) / 2;
-  const circumference = 2 * Math.PI * radius;
   return (
     <View style={{ width: size, height: size }} className="items-center justify-center">
-      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ position: 'absolute' }}>
-        <Circle cx={center} cy={center} r={radius} fill="none" stroke={colors.sunken} strokeWidth={RING_STROKE} />
-        {percent > 0 && (
-          <Circle
-            cx={center}
-            cy={center}
-            r={radius}
-            fill="none"
-            stroke={line}
-            strokeWidth={RING_STROKE}
-            strokeLinecap="round"
-            strokeDasharray={`${(percent / 100) * circumference} ${circumference}`}
-            transform={`rotate(-90 ${center} ${center})`}
-          />
-        )}
-      </Svg>
+      {/* The stroke's outer edge meets the ring's own edge. */}
+      <RingArcs
+        size={size}
+        radius={(size - RING_STROKE) / 2}
+        percent={percent}
+        trackColor={colors.sunken}
+        arcColor={line}
+      />
       <Text style={TABULAR} className="type-control font-sans-semibold text-ink">
         {`${percent}%`}
       </Text>

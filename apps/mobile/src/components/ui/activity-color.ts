@@ -9,6 +9,22 @@ import {
 } from '@daycraft/design-tokens';
 import { isActivityHue, type ActivityColor } from '@daycraft/domain';
 
+interface Legibility {
+  /** The background the color is drawn on. */
+  surface: string;
+  /** The theme's ink, which reads on that background: the color is mixed toward it. */
+  ink: string;
+  /** The contrast to reach: 3 for lines and icons, 4.5 for small text. */
+  minimum: number;
+}
+
+interface Mix {
+  from: string;
+  to: string;
+  /** How much of `to` the result takes, 0 to 1. */
+  share: number;
+}
+
 /** The color to paint: a named hue's token value, or the custom hex code as picked. */
 export function colorValue(color: ActivityColor): string {
   return isActivityHue(color) ? hueColors[color] : color;
@@ -39,22 +55,6 @@ export function strokeColor(color: ActivityColor): string {
     shade = hexFromHsv({ h: hsv.h, s: Math.max(hsv.s, 0.6), v });
   }
   return shade;
-}
-
-interface Legibility {
-  /** The background the color is drawn on. */
-  surface: string;
-  /** The theme's ink, which reads on that background: the color is mixed toward it. */
-  ink: string;
-  /** The contrast to reach: 3 for lines and icons, 4.5 for small text. */
-  minimum: number;
-}
-
-interface Mix {
-  from: string;
-  to: string;
-  /** How much of `to` the result takes, 0 to 1. */
-  share: number;
 }
 
 // How far each try moves from the color toward the ink.

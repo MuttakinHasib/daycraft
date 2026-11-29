@@ -5,10 +5,46 @@ import { Icon } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
 
 const TABULAR = { fontVariant: ['tabular-nums' as const] };
-const RING_SIZE = 44;
-const RING_RADIUS = 19;
-const RING_STROKE = 4;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const HEADER_RING_SIZE = 44;
+const HEADER_RING_RADIUS = 19;
+export const RING_STROKE = 4;
+
+interface RingArcsProps {
+  /** The square the ring is centered in, in points. */
+  size: number;
+  /** To the middle of the stroke. */
+  radius: number;
+  percent: number;
+  trackColor: string;
+  arcColor: string;
+}
+
+/**
+ * The drawing every progress ring shares: a full track and a round-capped arc from 12 o'clock, with no arc at 0.
+ * It fills its parent's center, under whatever the ring shows inside.
+ */
+export function RingArcs({ size, radius, percent, trackColor, arcColor }: RingArcsProps) {
+  const center = size / 2;
+  const circumference = 2 * Math.PI * radius;
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ position: 'absolute' }}>
+      <Circle cx={center} cy={center} r={radius} fill="none" stroke={trackColor} strokeWidth={RING_STROKE} />
+      {percent > 0 && (
+        <Circle
+          cx={center}
+          cy={center}
+          r={radius}
+          fill="none"
+          stroke={arcColor}
+          strokeWidth={RING_STROKE}
+          strokeLinecap="round"
+          strokeDasharray={`${(Math.min(percent, 100) / 100) * circumference} ${circumference}`}
+          transform={`rotate(-90 ${center} ${center})`}
+        />
+      )}
+    </Svg>
+  );
+}
 
 interface ProgressRingProps {
   percent: number;
@@ -26,27 +62,13 @@ export function ProgressRing({ percent, accessibilityLabel }: ProgressRingProps)
       accessibilityLabel={accessibilityLabel}
       className="size-11 items-center justify-center"
     >
-      <Svg
-        width={RING_SIZE}
-        height={RING_SIZE}
-        viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-        style={{ position: 'absolute' }}
-      >
-        <Circle cx={22} cy={22} r={RING_RADIUS} fill="none" stroke={colors['line-strong']} strokeWidth={RING_STROKE} />
-        {percent > 0 && (
-          <Circle
-            cx={22}
-            cy={22}
-            r={RING_RADIUS}
-            fill="none"
-            stroke={colors.accent}
-            strokeWidth={RING_STROKE}
-            strokeLinecap="round"
-            strokeDasharray={`${(Math.min(percent, 100) / 100) * RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
-            transform="rotate(-90 22 22)"
-          />
-        )}
-      </Svg>
+      <RingArcs
+        size={HEADER_RING_SIZE}
+        radius={HEADER_RING_RADIUS}
+        percent={percent}
+        trackColor={colors['line-strong']}
+        arcColor={colors.accent}
+      />
       {percent >= 100 ? (
         <Icon name="check" size={18} strokeWidth={3} colorClassName="text-accent-text" />
       ) : (

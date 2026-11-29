@@ -1,8 +1,9 @@
 import {
-  formatTargetDate,
   goalMilestoneRows,
   goalProgress,
   milestoneCountLine,
+  milestoneTally,
+  targetDateLine,
   todayISO,
   type Goal,
   type ISODate,
@@ -19,7 +20,7 @@ import { useTopInset } from '@/lib/use-top-inset';
 
 import { GoalProgressBar, GoalRing } from './goal-progress';
 import { AddMilestoneRow, MilestoneCard } from './milestone-list';
-import { useDeleteGoal } from './use-delete-goal';
+import { deleteGoalMenu, useDeleteGoal } from './use-delete-goal';
 
 const HERO_RING_SIZE = 52;
 const TABULAR = { fontVariant: ['tabular-nums' as const] };
@@ -57,7 +58,6 @@ function GoalDetail({ goal }: GoalDetailProps) {
   const today = todayISO(useNow());
   const deleteGoal = useDeleteGoal();
   const { scrollRef, keyboardHeight, revealFocusedField, handleScroll, handleLayout } = useKeyboardInset();
-  const done = goal.milestones.filter((milestone) => milestone.done).length;
   return (
     <View style={{ paddingTop: topInset }} className="flex-1 bg-canvas">
       <View className="flex-row items-center justify-between px-5 py-2">
@@ -75,9 +75,7 @@ function GoalDetail({ goal }: GoalDetailProps) {
             size={IconButtonSize.LG}
             accessibilityLabel="More"
             onPress={() => {}}
-            menu={{
-              items: [{ label: 'Delete goal', icon: 'trash', destructive: true, onPress: () => deleteGoal(goal) }],
-            }}
+            menu={deleteGoalMenu(() => deleteGoal(goal))}
           />
         </View>
       </View>
@@ -96,7 +94,7 @@ function GoalDetail({ goal }: GoalDetailProps) {
       >
         <GoalHero goal={goal} today={today} />
         <View className="mt-5 grow gap-3 rounded-t-sheet border-t border-line bg-surface px-5 pt-6 pb-30">
-          <SectionLabel>{`Milestones · ${done} of ${goal.milestones.length}`}</SectionLabel>
+          <SectionLabel>{`Milestones · ${milestoneTally(goal.milestones)}`}</SectionLabel>
           <View className="gap-1.5">
             {goalMilestoneRows(goal, today).map((row) => (
               <MilestoneCard key={row.milestone.id} row={row} hue={goal.hue} />
@@ -132,7 +130,7 @@ function GoalHero({ goal, today }: GoalHeroProps) {
           </Text>
           {goal.targetDate && (
             <Text style={TABULAR} className="type-meta text-ink-muted">
-              {`By ${formatTargetDate(goal.targetDate, today)}`}
+              {targetDateLine(goal.targetDate, today)}
             </Text>
           )}
         </View>
