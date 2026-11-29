@@ -79,7 +79,7 @@ export function editorDefaults(input: EditorDefaultsInput): ActivityInput {
     durationMinutes: timing.durationMinutes,
     title: '',
     hue: 'clay',
-    icon: 'check',
+    icon: 'list-plus',
     kind: ActivityKind.TASK,
     done: false,
     notes: '',
@@ -167,8 +167,10 @@ export function duplicateDraft(activity: Activity): ActivityInput {
   return {
     ...fields,
     ...timing,
-    // A copy is a one-off: it doesn't join the original's series.
+    // A copy is a one-off: it doesn't join the original's series, and keeping the repeat would start one.
     seriesId: null,
+    repeat: Repeat.NEVER,
+    weekdays: undefined,
     done: false,
     subtasks: subtasks.map(({ id, title }) => ({ id, title, done: false })),
   };
