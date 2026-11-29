@@ -1,5 +1,5 @@
 import type { IconName } from '@daycraft/domain';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, type Insets } from 'react-native';
 
 import { cn } from '@/lib/cn';
 
@@ -37,6 +37,8 @@ interface ChipProps {
   icon?: IconName;
   onPress?: () => void;
   accessibilityLabel?: string;
+  /** Replaces the size's own touch slop, where the chip needs a different reach. */
+  hitSlop?: Insets;
   children: string;
 }
 
@@ -50,6 +52,7 @@ export function Chip({
   icon,
   onPress,
   accessibilityLabel,
+  hitSlop,
   children,
 }: ChipProps) {
   const neutral = !selected && tone === ChipTone.NEUTRAL;
@@ -67,7 +70,7 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={accessibilityLabel}
-      hitSlop={CHIP_HIT_SLOP[size]}
+      hitSlop={hitSlop ?? CHIP_HIT_SLOP[size]}
       onPress={onPress}
       className={cn('shrink-0 flex-row items-center self-start rounded-full active:opacity-85', {
         'h-9 gap-1.5 px-4': size === ChipSize.MD,

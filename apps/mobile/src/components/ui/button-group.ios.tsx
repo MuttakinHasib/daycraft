@@ -15,6 +15,9 @@ const TEXT_WIDTH = 84;
 // Separate pieces of glass at rest; while one is pressed they flow into one, as the system's toolbar buttons do.
 const GAP = 8;
 const MERGE_DISTANCE = 16;
+// iOS 26 draws a form sheet at about 96% of its size, so a 44pt button lands as 42. 2pt of slop on each side makes
+// the target 46, which is 44 on screen, and the 8pt gap keeps the two targets apart.
+const TOUCH_SLOP = 2;
 // Interactive glass: the rim and pressed look of the system's glass buttons (a plain glass button cannot
 // participate in the container's merge, so the pieces are drawn glass that behaves like buttons).
 const GLASS = { glass: { variant: 'regular' as const, interactive: true } };
@@ -75,6 +78,7 @@ export function ButtonGroup(props: ButtonGroupProps) {
             onPress={button.onPress}
             onPressIn={() => setPressed(true)}
             onPressOut={() => setPressed(false)}
+            hitSlop={TOUCH_SLOP}
             style={{ width: widthOf(button), height: SIZE }}
             className="rounded-full active:bg-ink/8"
           />

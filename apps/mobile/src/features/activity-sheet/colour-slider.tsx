@@ -16,6 +16,9 @@ interface ColourSliderProps {
 }
 
 const THUMB = 30;
+// The height that takes a touch: 46, which is 44 on screen in a form sheet drawn at 96% (iOS 26). Negative margins
+// give the extra back, so the row takes no more room than its track and thumb.
+const TOUCH_HEIGHT = 46;
 const STEP = 0.05;
 
 /** The hue track's full spectrum, red → yellow → green → cyan → blue → magenta → red. */
@@ -50,7 +53,7 @@ export function ColourSlider({
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(event) => step(event.nativeEvent.actionName === 'increment' ? 1 : -1)}
         onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
-        style={{ height: rowHeight }}
+        style={{ height: TOUCH_HEIGHT, marginVertical: (rowHeight - TOUCH_HEIGHT) / 2 }}
         className="justify-center"
       >
         <View style={{ backgroundImage: gradient }} className="h-6 rounded-full" />
@@ -58,7 +61,7 @@ export function ColourSlider({
           pointerEvents="none"
           style={{
             left: value * width - thumbSize / 2,
-            top: (rowHeight - thumbSize) / 2,
+            top: (TOUCH_HEIGHT - thumbSize) / 2,
             width: thumbSize,
             height: thumbSize,
             backgroundColor: thumbColor,

@@ -11,9 +11,6 @@ const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // The strip pages through ten years of weeks either side of today's.
 const PAGE_SPAN = 520;
 const PAGES = Array.from({ length: PAGE_SPAN * 2 + 1 }, (_, index) => index);
-// ‹ › are 22pt wide. Their touch area grows into the screen margin only, so it takes nothing from the days.
-const PREVIOUS_SLOP = { left: 20 };
-const NEXT_SLOP = { right: 20 };
 
 interface WeekStripProps {
   /** The date whose week shows. */
@@ -107,13 +104,15 @@ export function WeekStrip({ date, today, markedDate, onBrowse, onSelectDate }: W
   };
 
   return (
-    <View className="mt-4 flex-row items-center">
+    // ‹ › are 44pt wide: the header's 20pt margin, the 22pt the arrow takes in the row, and 2pt over the empty
+    // edge of the nearest day. The row reaches the screen's edges, so the whole target is inside its parent.
+    <View className="-mx-5 mt-4 flex-row items-center">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Previous week"
         onPress={() => onBrowse(addDays(date, -7))}
-        hitSlop={PREVIOUS_SLOP}
-        className="h-15 w-5.5 items-center justify-center"
+        // Above the days, which come after it, so the 2pt they share goes to the arrow.
+        className="z-10 -mr-0.5 h-15 w-11 items-center justify-center pl-4.5"
       >
         <Icon name="chev-l" size={16} colorClassName="text-ink-subtle" />
       </Pressable>
@@ -153,8 +152,7 @@ export function WeekStrip({ date, today, markedDate, onBrowse, onSelectDate }: W
         accessibilityRole="button"
         accessibilityLabel="Next week"
         onPress={() => onBrowse(addDays(date, 7))}
-        hitSlop={NEXT_SLOP}
-        className="h-15 w-5.5 items-center justify-center"
+        className="z-10 -ml-0.5 h-15 w-11 items-center justify-center pr-4.5"
       >
         <Icon name="chev-r" size={16} colorClassName="text-ink-subtle" />
       </Pressable>

@@ -10,6 +10,11 @@ import { colourName } from './colour-sheets';
 import { Drawer, DrawerHeader } from './drawer';
 import { IconCell } from './icon-cell';
 
+// 36pt tabs in a form sheet drawn at about 96% (iOS 26): 46 is 44 on screen. Neighbors are only to the sides.
+const TAB_SLOP = { top: 5, bottom: 5 };
+// The same for the 44pt search field, whose touch the text input takes.
+const SEARCH_SLOP = { top: 1, bottom: 1 };
+
 interface IconDrawerProps {
   /** The sheet's color: the preview tile's fill and the picked cells' tint. */
   color: ActivityColor;
@@ -58,6 +63,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
           <Icon name="search" size={16} colorClassName="text-ink-muted" />
           <TextInput
             accessibilityLabel="Search icons"
+            hitSlop={SEARCH_SLOP}
             value={query}
             onChangeText={setQuery}
             placeholder="Search"
@@ -74,6 +80,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
               <Pressable
                 key={item.key}
                 accessibilityRole="tab"
+                hitSlop={TAB_SLOP}
                 accessibilityLabel={item.label}
                 accessibilityState={{ selected }}
                 onPress={() => {
