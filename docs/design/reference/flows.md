@@ -92,7 +92,7 @@ with a **⋯** menu in the header (**Duplicate**, **Delete task**) in place of t
 | Create task | [sheet-new-task.png](screens/phone/dark/sheet-new-task.png) | **WHEN**: Date + Time (`11:30 AM → 12:30 PM · 1 hr`, defaults to the next free slot) + **Repeat** (summary + day toggles drawer — completing a repeating task schedules its next occurrence). Duration is *derived from the end time* — there are no duration presets anymore |
 | Create event | [sheet-new-event.png](screens/phone/dark/sheet-new-event.png) | **WHEN**: Date + fixed time range + **Repeat** (e.g. `Weekly · Tue` — the event recurs on schedule). **WHERE**: location or link (Google Meet) |
 | Create habit | [sheet-new-habit.png](screens/phone/dark/sheet-new-habit.png) | **CHECK-IN TYPE**: `Once a day` or `Count` → **times per day** stepper ("each tap adds one · the day completes at 8"). **REPEATS**: weekday toggles + streak rule ("streak counts every scheduled day done in a row"). **REMINDER** |
-| Create goal | [sheet-new-goal.png](screens/phone/dark/sheet-new-goal.png) | **TARGET DATE** ("By Sun, Dec 21"). **MILESTONES**: add rows, first one typed inline |
+| Create goal | [sheet-new-goal.png](screens/phone/dark/sheet-new-goal.png) | **TARGET DATE** ("By" and "None" until a day is picked; the date drawer can clear it). **MILESTONES**: typed inline, round marks, then an add row. **NOTES** after COLOR, which the export leaves out. Unlike the export, the app draws a × on each milestone, rings the chosen color in its own hue and has no grabber. Editing reuses the sheet, with a **⋯** menu (**Delete goal**) |
 
 **Time drawer** ([sheet-time-picker.png](screens/phone/dark/sheet-time-picker.png)):
 opened from the Time row. Dual start → end wheels (hour / minute / AM-PM) with the
@@ -129,33 +129,43 @@ Entry: Habits tab. File: [habits.png](screens/phone/dark/habits.png)
 
 ## 5 · Goals tab → Goal detail
 
+This section describes what the phone app ships (2026-11-29). The full screen specs are in [mobile navigation](../../../apps/mobile/docs/product/navigation-and-modules.md#goals).
+
 ```
-Goals tab ── tap goal card ──→ Goal detail ── milestone ring tap = toggle done
-     └─ New goal row → Create goal sheet
-     └─ Someday row → promote to active
+Goals tab ── tap card or Someday row ──→ Goal detail ── milestone circle = toggle done
+     ├─ New goal row (or +) → goal sheet            └─ edit → goal sheet · ⋯ → Delete goal
+     └─ day in the week strip or month picker → Plan on that date
 ```
 
-**Goals tab** ([goals.png](screens/phone/dark/goals.png)): header ring = portfolio
-progress. **ACTIVE** goal cards: hue identity tile, name, **target date + linked
-task count**, milestone **progress bar** with hue percent, **next milestone** in the
-goal's hue. **SOMEDAY**: desaturated rows for ideas not yet scheduled.
+**Goals tab** ([goals.png](screens/phone/dark/goals.png)): Plan's date header with
+today's date. The subline and ring count done milestones across active goals.
+**ACTIVE** goals (those with a target date): hue identity circle, name, target date,
+milestone **progress bar** with hue percent, and the **next milestone** with a flag in
+the goal's hue. A dashed **New goal** row follows. **SOMEDAY** (no target date):
+desaturated rows. Adding or clearing a date moves a goal between the two; there is no
+separate promote action.
 
 **Goal detail** ([goal-detail.png](screens/phone/dark/goal-detail.png)): pushed,
 tab bar stays.
 
-- **Hero**: identity tile, name, "By Sun, Dec 21 · 8 planned tasks", 33% progress
-  ring, full-width bar, stat row ("1 of 3 milestones / 33% complete").
-- **MILESTONES · 1 OF 3** — the core list. Tap a ring to toggle:
-  - done → filled hue check, muted title, meta "Done Nov 12"
-  - next up → empty ring + **NEXT** chip + meta "2 planned tasks"
-  - queued → empty ring + meta "Due by Dec 21"
-  - dashed **Add milestone** row.
-- **PLANNED TASKS · 8**: the goal's tasks that sit on the Plan timeline, each with
-  its slot ("Run · 5K — Fri, 6:55 AM"); **Show all 8 tasks** expands.
-- Top bar: back, edit (opens Create goal sheet pre-filled), overflow.
+- **Hero**: identity circle, name, "By Sun, Dec 21" (no line without a date), progress
+  ring, full-width bar, stat row ("1 of 3 milestones / 33% complete"), then the
+  goal's notes when it has any.
+- **MILESTONES · 1 OF 3**, the core list. Tap a circle to toggle:
+  - done → filled hue check, muted title, "Done Nov 12"
+  - next up → empty circle + **NEXT** chip
+  - later → empty circle + "Due by Dec 21" (the goal's date; nothing without one)
+  - dashed **Add milestone** row, which turns into a field.
+- Top bar: back, edit (opens the goal sheet filled in), ⋯ (**Delete goal**).
 
-Rules: completing all milestones offers "Mark goal complete" (overflow); goals
-never appear on the timeline themselves — only their tasks do.
+**Where the app differs from the exports.** Tasks can't be linked to goals yet, so
+there are no task counts, no linked-task line under the next milestone and no
+**PLANNED TASKS** list. There is no "Mark goal complete", and a goal at 100% stays in
+its section. The panels have no grabber, like Plan's, and More has no badge. The
+exports are dark only. Light mode uses the theme tokens, and where a goal's color
+draws lines or text it is mixed toward the text color until it is readable.
+
+Goals never appear on the timeline themselves.
 
 ## 6 · Focus
 

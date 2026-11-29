@@ -16,9 +16,10 @@ The animated splash, then [onboarding](onboarding.md) on the first run (Plan on 
   - on Plan, Projects, Inbox, Upcoming, Journal and More, **New task** (editor with the next free 15-minute slot after now on today, or 9:00 AM on other days);
   - on All tasks, **New task** with no time (Anytime);
   - on Habits, the **New habit** sheet;
-  - on Goals, the **New goal** sheet;
+  - on Goals and Goal detail, the **New goal** sheet;
   - on Routines, the **New routine** sheet.
 - **Sub-screens** of More show a **‹ More** back control (Project detail shows **‹ Projects**).
+- **Goal detail** is pushed inside the Goals tab, so the tab bar stays. Switching tabs keeps it open; tapping the Goals tab again goes back to the list.
 - **Focus** is full-screen: the tab bar is hidden. Close (×) returns to Plan.
 - **Sheets** (detail, editor, new habit, new goal, new routine, month picker) slide up over the current screen with a scrim. Tapping the scrim closes them.
 - No screen has top tabs. Segmented controls appear only inside content (All tasks filters, Project List/Board, editor Task/Event).
@@ -36,7 +37,10 @@ src/app/
     _layout.tsx               # Plan · Habits · + · Goals · More
     index.tsx                 # Plan (timeline)
     habits.tsx
-    goals.tsx
+    goals/
+      _layout.tsx             # stack, anchored on the list
+      index.tsx               # Goals tab
+      [id].tsx                # Goal detail
     more/
       _layout.tsx             # stack
       index.tsx               # More list
@@ -52,7 +56,7 @@ src/app/
   activity/new.tsx            # activity sheet, creating (formSheet presentation)
   activity/[activityId].tsx   # activity sheet, opened editable; no separate edit route
   habit/new.tsx
-  goal/new.tsx
+  goal/new.tsx                # goal sheet, creating and editing (?id=), transparent modal
   routine/new.tsx
   month-picker.tsx
 ```
@@ -142,16 +146,53 @@ Prefer Expo Router modal / form-sheet presentation for sheets so they get native
 
 ### Goals
 
-- Tab root, no top switch. The + opens the **New goal** sheet; the empty state ("No goals yet.") carries a New goal chip.
-- Subline: "Long-term direction, broken into milestones."
-- **Card:** one per live goal, in the order created.
-  - 56pt progress ring (4pt stroke) in the goal's hue with the percentage inside; a goal with no milestones shows 0%. There are no related chips in v1.
-  - Title, then the description when there is one.
-  - **Target date** line with a flag: "Target Sun, Dec 20, 2026 · 33 days left", or "· N days past" once the date has passed; a goal with no Target date shows no line.
-  - Milestone checklist (20pt squares, `radius-check`); a checked milestone is filled and outlined in the goal's hue, its title struck through and dimmed.
-- Tapping a milestone toggles it in place and never expands the card. Checking one toasts "Milestone reached · {title}"; unchecking toasts nothing, and the last milestone adds no extra toast.
-- Tapping the ring, title or description expands **Edit goal** and **Delete goal**. Edit goal opens the shared New/Edit sheet pre-filled; Delete goal asks "Delete “{title}”? This can't be undone.", then soft-deletes the goal — it and its milestones stop listing, the rows are kept — and toasts "Deleted · {title}".
-- **New goal / Edit goal sheet** (one sheet for both): title, optional description, a **Target date** row that opens the date sheet (Clear removes the date), a Colour row that opens the hue sub-sheet, and a milestone composer (a field and an Add button, a remove × on each row, no cap). Save is always enabled; a blank title toasts "Name your goal first" and does not save. New reads **Add goal** and toasts "Goal added"; Edit reads **Save** and toasts "Goal saved".
+Built from [goals.png](../../../../docs/design/reference/screens/phone/dark/goals.png). The export is dark only; light mode uses the theme tokens. The [screen guide](../../../../docs/design/reference/flows.md#5--goals-tab--goal-detail) lists where the app differs from the export.
+
+- Tab root, no top switch. The + opens the **New goal** sheet.
+- **Header:** the same parts as Plan's header (`DateHeader`, `ProgressRing`, `WeekStrip`).
+  - The title shows today, whatever date Plan has selected.
+  - Subline: "Sunday · 2 goals · 3 of 7 milestones done". It counts active goals, their milestones and their done milestones, with singular forms for one.
+  - Ring: done ÷ total milestones across active goals, 0 when they have none. It reads "N percent complete" and shows a check at 100.
+  - Tapping a day in the strip selects that date in Plan and switches to Plan. Swiping or ‹ › only browses. Leaving the tab puts the strip back on today's week.
+  - The title opens the month picker, which marks today. A day or **Today** closes it and opens Plan on that date; × stays on Goals.
+- **Panel:** `surface`, `radius-sheet` top corners and a top hairline, no grabber. It scrolls under the tab bar.
+- **Active** goals are the ones with a target date. The section label counts their milestones: "Active · 3 of 7 milestones".
+  - **Card:** a 40pt icon circle in the goal's color, the title (up to two lines), "By Sun, Dec 20" (the year shows only when it isn't the current one), the percentage, a 4pt progress bar, and a flag with "Next · {first unfinished milestone}" on one line. A goal with every milestone done has no Next line. A goal with no milestones has none either, and shows 0%.
+  - The percentage, bar and flag use the goal's color, mixed toward `ink` where it would be too faint on `card`.
+  - The whole card is one button that opens Goal detail. Its label reads the title, "N percent complete", the date line and the Next line.
+- A dashed **New goal** row follows the Active cards. It shows even when there are none.
+- **Someday** goals have no target date. Each is a quiet row: a 28pt `sunken` circle with the goal's icon in grey, the title muted (up to two lines) and a chevron. It opens Goal detail, and its label is the title.
+- Both lists keep creation order, and an empty section is hidden. Adding or clearing a target date moves a goal between them.
+- **Empty state:** the header stays, and the panel shows "No goals yet." with a **New goal** chip.
+
+### Goal detail
+
+Built from [goal-detail.png](../../../../docs/design/reference/screens/phone/dark/goal-detail.png). It reads the goal live, so a saved edit shows as soon as the sheet closes.
+
+- **Top bar:** 44pt back, edit (opens the **Edit goal** sheet) and ⋯ (a native menu with **Delete goal**).
+- **Hero:** a 44pt icon circle, the title (`heading`, wraps), "By Sun, Dec 20" when there is a target date, and a 52pt ring with the percentage. Below it are a full-width bar, then "1 of 3 milestones" and "33% complete". Notes follow when the goal has them. The ring and bar read "N percent complete".
+- **Milestones panel:** the same panel shape as the tab, labelled "Milestones · 1 of 3", with one card per milestone in the order added. The 24pt circle sits in a 44pt target. It is a checkbox labelled with the milestone's title.
+  - **Done:** filled with the goal's color, muted title, "Done Nov 12". A milestone finished before dates were recorded has no second line.
+  - **Next** (the first unfinished one): empty circle and a **Next** chip, no second line.
+  - **Later:** empty circle and "Due by Dec 20", the goal's target date. No line when the goal has no date.
+- Checking toasts "Milestone reached · {title}" and records today's date. Unchecking clears the date and toasts nothing.
+- **Add milestone** is a dashed row that turns into a field. Return adds a non-blank title to the end and drops a blank one. Leaving a blank field turns it back into the row; a field with text in it stays. The screen scrolls to keep it above the keyboard.
+- **Delete goal**, here or in the sheet, asks "Delete “{title}”? This can’t be undone.", soft-deletes the goal (its rows are kept), returns to the Goals list and toasts "Deleted · {title}".
+
+### Goal sheet
+
+One sheet creates and edits, built from the task sheet's parts. It is a transparent modal over the dimmed screen with a floating header (see [interaction patterns](interaction-patterns.md#sheet-headers-confirm-check-decided-2026-11-29)).
+
+- **Header:** ×, **New goal** or **Edit goal**, and the check. Editing adds ⋯ with **Delete goal**.
+- **Sections, in order:**
+  - Identity row: the icon on the goal's color and the title field, placeholder "e.g. Run a half marathon".
+  - **Icon:** Target, Trophy, Flag, Mountain, Activity, Graduation cap, Rocket and ⋯ (the full icon picker). An icon picked there takes the last slot. New goals start on Target.
+  - **Target date:** a **By** row that starts at "None" and opens the date drawer. The drawer has a **Clear** chip under the grid.
+  - **Milestones:** one card of rows (round mark, inline title, ×), then **Add milestone**. Typing in the add row makes it a milestone, and Return goes on to the next row. The mark sets done or not done, also on a new goal. Blank rows are dropped on save. There is no limit.
+  - **Color:** the nine named colors and a dashed + that opens the color drawer. A new goal starts on Sage.
+  - **Notes:** a multiline field.
+- **Saving:** a new goal always shows the check, disabled until the title isn't blank; saving toasts "Goal added". Editing shows the check only after a change; saving toasts "Goal saved". A milestone that stays done keeps its date, one newly marked done gets today's, and unmarking clears it.
+- **Discarding:** with unsaved changes, every way of closing asks first, in the task sheet's wording with "goal" for "task".
 
 ### Projects
 

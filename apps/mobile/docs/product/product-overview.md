@@ -29,7 +29,7 @@ It should feel like a **personal life-management workspace**, not a task manager
 |---|---|---|
 | **Plan** | Date header (title opens the month picker), week strip, daily progress ring, habit check-in row, the timeline. Scheduled tasks and events both live here | Plan (tab) |
 | **Habits** | Daily or N×/week habits, streaks, 7-day row, 5-week history heatmap | Habits (tab) |
-| **Goals** | Target date, progress from milestones. Related links are not in v1 | Goals (tab) |
+| **Goals** | Active goals (with a target date) and Someday goals (without one), progress from milestones, a detail screen for each. Linking tasks to goals is not in v1 | Goals (tab) |
 | **Inbox** | Quick capture; each item can be planned onto the timeline or cleared | More → Inbox |
 | **Upcoming** | Chronological next 14 days of scheduled items, plus due-but-unscheduled tasks | More → Upcoming |
 | **All tasks** | Every task with filters Open / Today / Unscheduled / Done; place unscheduled tasks on the timeline | More → All tasks |
@@ -116,12 +116,15 @@ interface FocusSession {      // written once when a session ends; append-only i
   focusedSeconds: number;     // actually focused, excluding paused time; less than planned when ended early
 }
 interface Goal {
-  id: string; title: string; hue: ActivityHue;   // goals have no icon; the ring in the hue is the visual
-  description: string | null;         // null when it has none
-  targetDate: ISODate | null;         // null when it has none; the card then shows no target line
-  createdDate: ISODate;
+  id: string; title: string;
+  icon: IconName;                     // 'target' unless picked
+  hue: ActivityColor;                 // a named hue or a custom hex color, as on an activity
+  notes: string;                      // '' when there are none
+  targetDate: ISODate | null;         // null makes it a Someday goal
+  createdDate: ISODate;               // both lists keep creation order
   deletedDate: ISODate | null;        // soft delete; it and its milestones stop listing, the rows are kept
-  milestones: { id: string; title: string; done: boolean }[];  // ordered as added, no dates in v1
+  milestones: { id: string; title: string; done: boolean;  // ordered as added, no due dates of their own
+    completedDate: ISODate | null }[];  // null when open, or when finished before dates were recorded
 }
 interface Project { id: string; name: string; icon: IconName; hue: ActivityHue; deadline: ISODate; description: string;
   milestones: { title: string; date: ISODate; done: boolean }[];
@@ -134,7 +137,8 @@ Derived values are computed and never stored:
 
 - Habit streaks.
 - Weekly habit counts.
-- Goal progress (completed milestones ÷ total).
+- Goal progress (completed milestones ÷ total, a whole percent, 0 with none).
+- Whether a goal is active or Someday (whether it has a target date), its next milestone (the first unfinished one), and the Goals tab's summary and ring (active goals only).
 - Project progress (done tasks ÷ total).
 - Daily progress (completed activities + checked-in habits ÷ total for the date).
 

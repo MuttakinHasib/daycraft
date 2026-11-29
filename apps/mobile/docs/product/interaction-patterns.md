@@ -25,6 +25,7 @@ Short, past tense or state, with a middle dot `·` separating the object. No exc
 | Move / resize         | `Moved to 11:15 AM–12:15 PM` · `Now 1 hr 15 min · ends 12:45 PM`           |
 | Delete                | `Deleted · {title}` (Proposed: with **Undo**, see D5)                      |
 | Habit                 | `{name} · checked in` / `{name} · unchecked`                               |
+| Goal                  | `Goal added` · `Goal saved` · `Milestone reached · {title}`                |
 | Routine added         | `{routine} added · 7:30–8:15 PM`                                           |
 | Capture               | `Captured to Inbox`                                                        |
 | Validation            | `Give it a name first` · `Name your habit first` · `Add at least one step` |
@@ -66,7 +67,7 @@ Toast behavior:
   - **Date sheet:** Plan's month picker: month title (tap for the year's months), **Today** and × joined in one glass group; a Sunday-to-Saturday grid with activity dots; the selected day is an `accent` circle, today is `accent` text. It is the same picker as Plan's month picker. Picking a day sets it and closes the sheet.
   - **Time sheet:** a **Starts** wheel (hour, minute in 5-minute steps, AM/PM) and a **Duration** wheel (hours 0–12, minutes in 5-minute steps), both on `card` with the selection band in `raised`; fixed preset chips 15m 30m 45m 1h 1h 30m 2h; **Done**. Tasks also get the Timeline / Anytime switch here when Anytime is available.
   - **Alert sheet:** None / At start / 5 min before / 15 min before / 1 hr before (one alert for now); picking one closes the sheet.
-  - **New habit / New goal / New routine / Month picker:** plain header (title in `heading` + close).
+  - **New habit / New routine / Month picker:** plain header (title in `heading` + close). The goal sheet uses the confirm-check header below.
 
 ### Activity sheet, Structured-style controls (decided 2026-11-19)
 
@@ -84,7 +85,7 @@ These follow the person's reference app and replace the matching parts above whe
 
 ### Sheet headers: confirm check (decided 2026-11-29)
 
-The current canvas replaces the bottom primary button of every form sheet and drawer — the activity sheet, New habit, New goal, Time, Choose a colour and Repeat — with a confirm in the header. Where this differs from the parts above, this section wins.
+The current canvas replaces the bottom primary button of every form sheet and drawer — the activity sheet, New habit, New goal, Edit goal, Time, Choose a colour and Repeat — with a confirm in the header. Where this differs from the parts above, this section wins.
 
 - **Header:** × in a glass circle on the left, the title centred (`heading`, 20 semibold), and a filled `accent` circle with a white check on the right. The check saves and closes the sheet; there is no full-width pill at the bottom any more.
 - **Drawers keep their value chip** beside the centred title: Time shows the derived duration ("1 hr 30 min"), Choose a colour shows the resolved hex, Repeat shows the live summary ("Mon, Tue, Wed, and Fri").
@@ -93,9 +94,11 @@ The current canvas replaces the bottom primary button of every form sheet and dr
 - **⋯ menu (decided 2026-11-29, replaces the Delete task row):** an existing task's header has a ⋯ glass button before the check: **Duplicate**, then **Delete task** (`danger`) in its own group. A new task has no ⋯, and the sheet has no Delete row. Events and routines keep their full-width Delete row on the previous sheet. Start focus is not in the menu.
 - **Duplicate** swaps the sheet for a **New task** holding a copy: same title, color, icon, length, notes and subtasks (unticked), starting when the original ends, never repeating. Nothing is saved until the check. While there are unsaved changes it is disabled, under "Save changes to duplicate".
 - **While editing, the check shows only once something has changed.** A new task always shows it, so an untouched copy can be saved. The reference screen [sheet-edit-task.png](../../../../docs/design/reference/screens/phone/dark/sheet-edit-task.png) predates the ⋯ menu: it still shows the Delete task row and an always-visible check.
-- **How the task sheet opens.** Creating and editing use the same transparent modal over a dimmed Plan. A form sheet would show as a second sheet behind it. Events and routines still use the previous form sheet.
-- **Keyboard on the task sheet (iOS).** The sheet doesn't use `automaticallyAdjustKeyboardInsets`. We think it measured the scroll view during the slide-in, while it was still below the screen. On a phone, the content scrolled out of view, and replacing it fixed that. `useKeyboardInset` adds an inset equal to the keyboard's height and scrolls only as far as the focused field needs.
-- **Unsaved-changes guard.** On the task sheet, once something has changed, × turns into a native menu. A new task shows "Discard this task?" and **Discard task**. Editing shows "Discard your changes?" and **Discard changes**. A tap outside the menu keeps editing. A tap on the dimmed Plan or a pull down on the header asks "You have unsaved changes." with **Discard changes** and **Keep editing**. Other sheets ask the same.
+- **How the task and goal sheets open.** Creating and editing use the same transparent modal over the dimmed screen. A form sheet would show as a second sheet behind it. Events and routines still use the previous form sheet. The goal sheet is built from the task sheet's parts, so the keyboard and unsaved-changes rules below apply to both.
+- **A custom sheet (decided 2026-11-29).** We tried native sheets on iOS 26.3. Opening a picker over a native form sheet hid the task sheet, and the `@expo/ui` BottomSheet failed with the date picker and the discard prompt. Both sheets stay on `SpineSheet`. It has to work on every supported device, so anything in it that depends on iOS 26 needs a fallback.
+- **Header blur.** Content blurs progressively as it scrolls under the sheet header ([ScrollEdgeFade](../design/components.md#iconbutton-and-textbutton-native)). Android draws a near-opaque fade with no blur. Android and iOS before 26 have not been tested.
+- **Keyboard on these sheets (iOS).** They don't use `automaticallyAdjustKeyboardInsets`. We think it measured the scroll view during the slide-in, while it was still below the screen. On a phone, the content scrolled out of view, and replacing it fixed that. `useKeyboardInset` adds an inset equal to the keyboard's height and scrolls only as far as the focused field needs.
+- **Unsaved-changes guard.** On these sheets, once something has changed, × turns into a native menu. A new task shows "Discard this task?" and **Discard task**, and a new goal says "goal" in both. Editing shows "Discard your changes?" and **Discard changes**. A tap outside the menu keeps editing. A tap on the dimmed screen or a pull down on the header asks "You have unsaved changes." with **Discard changes** and **Keep editing**. Other sheets ask the same.
 
 - Switching a task from Anytime to Timeline restores the last start time. An event can never be unscheduled.
 
@@ -103,6 +106,7 @@ The current canvas replaces the bottom primary button of every form sheet and dr
 
 - Check rings toggle (`checkbox` role). Completing an activity **also completes all its subtasks**. Uncompleting leaves subtasks as they are.
 - Subtasks toggle individually in the activity sheet, saved at once.
+- Milestones toggle on Goal detail, saved at once, and in the goal sheet, saved with the sheet. Only checking one on Goal detail toasts "Milestone reached".
 - Habits toggle per date. Future dates are blocked (see the habit toast in [timeline-guide](timeline-guide.md#12-date-navigation)).
 - Done items: struck through, muted, and kept in place (not hidden) on the timeline. Tasks' Done filter lists them.
 
@@ -138,7 +142,7 @@ The current canvas replaces the bottom primary button of every form sheet and dr
 ## Destructive actions
 
 - Delete is an icon button in `danger` color, never the primary button.
-- The activity sheet asks before deleting a single activity: "Delete “{title}”? This can't be undone." · **Delete task** · **Cancel** (decided, D5). A repeating activity asks the scope question instead. Deletes outside the sheet are immediate with a toast; Undo in the toast stays a proposal for surfaces without a dialog.
+- The activity sheet asks before deleting a single activity: "Delete “{title}”? This can't be undone." · **Delete task** · **Cancel** (decided, D5). A repeating activity asks the scope question instead. Habits and goals ask first too. A goal asks "Delete “{title}”? This can't be undone." from Goal detail and from its sheet. Other deletes outside the sheet are immediate with a toast; Undo in the toast stays a proposal for surfaces without a dialog.
 
 ## Copy style
 
