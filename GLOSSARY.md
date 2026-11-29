@@ -117,14 +117,28 @@ _Avoid_: pomodoro
 ### Longer horizons
 
 **Goal**:
-Long-term direction made of milestones.
+Long-term direction made of milestones, known by its hue, icon and name. It never sits on the timeline.
 
 **Target date**:
 A goal's date by which it should be reached. Not the habit's **Target**.
 _Avoid_: deadline (that is a project's), due date
 
+**Active goal**:
+A goal with a target date.
+
+**Someday goal**:
+A goal with no target date. Giving it one makes it active; no one marks a goal as someday.
+_Avoid_: backlog, draft, idea
+
+**Notes** (goal):
+Free text on a goal.
+_Avoid_: description
+
 **Milestone**:
-A completion marker on a goal or a project.
+A completion marker on a goal or a project. A goal's milestone has no due date of its own; it remembers the day it was completed.
+
+**Next milestone**:
+A goal's first milestone, in order, that is not yet completed.
 
 **Project**:
 Related work with a deadline, tracked as a list or a board.
