@@ -1,4 +1,12 @@
-import { contrastRatio, hexFromHsv, hsvFromHex, hueColors, inkOn, semanticColors } from '@daycraft/design-tokens';
+import {
+  contrastRatio,
+  hexFromHsv,
+  hsvFromHex,
+  hueColors,
+  inkOn,
+  parseHexColor,
+  semanticColors,
+} from '@daycraft/design-tokens';
 import { isActivityHue, type ActivityColor } from '@daycraft/domain';
 
 /** The color to paint: a named hue's token value, or the custom hex code as picked. */
@@ -31,4 +39,46 @@ export function strokeColor(color: ActivityColor): string {
     shade = hexFromHsv({ h: hsv.h, s: Math.max(hsv.s, 0.6), v });
   }
   return shade;
+}
+
+interface Legibility {
+  /** The background the color is drawn on. */
+  surface: string;
+  /** The theme's ink, which reads on that background: the color is mixed toward it. */
+  ink: string;
+  /** The contrast to reach: 3 for lines and icons, 4.5 for small text. */
+  minimum: number;
+}
+
+interface Mix {
+  from: string;
+  to: string;
+  /** How much of `to` the result takes, 0 to 1. */
+  share: number;
+}
+
+// How far each try moves from the color toward the ink.
+const INK_STEP = 0.05;
+
+function mixHex({ from, to, share }: Mix): string {
+  const end = parseHexColor(to);
+  const parts = parseHexColor(from).map((channel, index) =>
+    Math.round(channel + ((end[index] ?? channel) - channel) * share)
+      .toString(16)
+      .padStart(2, '0'),
+  );
+  return `#${parts.join('')}`;
+}
+
+/**
+ * The color as it reads on a background in either theme: itself when it has the contrast, otherwise mixed toward
+ * the theme's ink until it does. A pale color is darkened in light and left alone in dark; a deep one the reverse.
+ */
+export function legibleColor(color: ActivityColor, { surface, ink, minimum }: Legibility): string {
+  const value = colorValue(color);
+  for (let share = 0; share < 1; share += INK_STEP) {
+    const shade = mixHex({ from: value, to: ink, share });
+    if (contrastRatio(shade, surface) >= minimum) return shade;
+  }
+  return ink;
 }

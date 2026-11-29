@@ -1,17 +1,21 @@
-import { todayISO } from '@daycraft/domain';
+import { milestoneCountLine, splitGoals, todayISO } from '@daycraft/domain';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { Chip, ChipTone } from '@/components/ui';
+import { Chip, ChipTone, SectionLabel } from '@/components/ui';
 import { useGoals } from '@/data/goal-store';
 import { TabScreen } from '@/features/navigation/tab-screen';
 import { useNow } from '@/lib/use-now';
 
-import { GoalCard } from './goal-card';
+import { ActiveGoalCard } from './active-goal-card';
+import { DashedAddRow } from './dashed-add-row';
+import { SomedayGoalRow } from './someday-goal-row';
 
 const DESCRIPTION = 'Long-term direction, broken into milestones.';
 
-/** The Goals tab: one card per live goal in creation order, or the empty state with a New goal chip. */
+const openNewGoal = () => router.push('/goal/new');
+
+/** The Goals tab: active goals as cards, a New goal row, then Someday goals; or the empty state. */
 export function GoalsScreen() {
   const goals = useGoals();
   const today = todayISO(useNow());
@@ -21,12 +25,7 @@ export function GoalsScreen() {
       <TabScreen title="Goals" description={DESCRIPTION}>
         <View className="gap-4">
           <Text className="type-activity font-sans-semibold text-ink">No goals yet.</Text>
-          <Chip
-            tone={ChipTone.ACCENT}
-            icon="plus"
-            onPress={() => router.push('/goal/new')}
-            accessibilityLabel="New goal"
-          >
+          <Chip tone={ChipTone.ACCENT} icon="plus" onPress={openNewGoal} accessibilityLabel="New goal">
             New goal
           </Chip>
         </View>
@@ -34,13 +33,33 @@ export function GoalsScreen() {
     );
   }
 
+  const { active, someday } = splitGoals(goals);
+  const activeMilestones = active.flatMap((goal) => goal.milestones);
   return (
     <TabScreen title="Goals" description={DESCRIPTION}>
-      <View className="gap-3">
-        {goals.map((goal) => (
-          <GoalCard key={goal.id} goal={goal} today={today} />
-        ))}
+      <View className="gap-2">
+        {active.length > 0 && (
+          <View className="gap-3">
+            <SectionLabel>{`Active · ${milestoneCountLine(activeMilestones)}`}</SectionLabel>
+            <View className="gap-2">
+              {active.map((goal) => (
+                <ActiveGoalCard key={goal.id} goal={goal} today={today} />
+              ))}
+            </View>
+          </View>
+        )}
+        <DashedAddRow label="New goal" onPress={openNewGoal} />
       </View>
+      {someday.length > 0 && (
+        <View className="gap-3">
+          <SectionLabel>Someday</SectionLabel>
+          <View className="gap-1.5">
+            {someday.map((goal) => (
+              <SomedayGoalRow key={goal.id} goal={goal} />
+            ))}
+          </View>
+        </View>
+      )}
     </TabScreen>
   );
 }

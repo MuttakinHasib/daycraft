@@ -4,6 +4,7 @@ export {
   hsvFromHex,
   hueColors,
   hueTints,
+  parseHexColor,
   semanticColors,
   SemanticColor,
   sheetHeaderTint,

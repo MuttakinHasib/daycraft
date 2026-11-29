@@ -1,7 +1,7 @@
 import type { ActivityColor } from './activity-hue';
-import { daysBetween, type ISODate } from './calendar';
+import type { ISODate } from './calendar';
 import type { IconName } from './icon-name';
-import { formatMilestoneDate, formatShortDateWithYear } from './timeline/format';
+import { formatMilestoneDate } from './timeline/format';
 
 /** A completion marker on a goal (glossary). */
 export interface Milestone {
@@ -107,6 +107,21 @@ export function validateGoalName(title: string): string | null {
   return title.trim() === '' ? GOAL_NAME_MESSAGE : null;
 }
 
+export interface GoalSections<Item> {
+  /** The goals with a target date (glossary: Active goal). */
+  active: Item[];
+  /** The goals without one (glossary: Someday goal). */
+  someday: Item[];
+}
+
+/** The goals split by whether they have a target date, each section in the order given. */
+export function splitGoals<Item extends Pick<Goal, 'targetDate'>>(goals: readonly Item[]): GoalSections<Item> {
+  return {
+    active: goals.filter((goal) => goal.targetDate !== null),
+    someday: goals.filter((goal) => goal.targetDate === null),
+  };
+}
+
 /** Done milestones ÷ all milestones, rounded to a whole percent; 0 when there are no milestones. */
 export function goalProgress(milestones: readonly Milestone[]): number {
   if (milestones.length === 0) return 0;
@@ -157,15 +172,4 @@ export function goalMilestoneRows(
     if (milestone.id === nextId) return { milestone, state: MilestoneState.NEXT, detail: null };
     return { milestone, state: MilestoneState.QUEUED, detail: dueBy };
   });
-}
-
-/**
- * The goal card's target line: `Target Sun, Dec 20, 2026 · 33 days left` before the date, `· N days past`
- * after it (today counts as zero days left), and nothing without a target date.
- */
-export function targetLine(targetDate: ISODate | null, today: ISODate): string | null {
-  if (targetDate === null) return null;
-  const days = daysBetween(today, targetDate);
-  const distance = days >= 0 ? `${days} days left` : `${-days} days past`;
-  return `Target ${formatShortDateWithYear(targetDate)} · ${distance}`;
 }

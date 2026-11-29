@@ -7,6 +7,8 @@ import { goalRepository } from '@/data/goal-store';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
+import { DashedAddMark, DashedAddRow } from './dashed-add-row';
+
 const ADD_LABEL = 'Add milestone';
 
 interface MilestoneCardProps {
@@ -72,30 +74,20 @@ export function AddMilestoneRow({ goalId, onFieldFocus }: AddMilestoneRowProps) 
   const colors = useThemeColors();
   const [adding, setAdding] = useState(false);
   const title = useRef('');
-  const mark = (
-    <View className="size-7 items-center justify-center rounded-full border-2 border-dashed border-line-strong">
-      <Icon name="plus" size={14} colorClassName="text-ink-subtle" />
-    </View>
-  );
   if (!adding) {
     return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={ADD_LABEL}
+      <DashedAddRow
+        label={ADD_LABEL}
         onPress={() => {
           title.current = '';
           setAdding(true);
         }}
-        className="min-h-11 flex-row items-center gap-2.5 px-3 active:opacity-70"
-      >
-        {mark}
-        <Text className="type-body font-sans-medium text-ink-subtle">{ADD_LABEL}</Text>
-      </Pressable>
+      />
     );
   }
   return (
     <View className="min-h-11 flex-row items-center gap-2.5 px-3">
-      {mark}
+      <DashedAddMark />
       <TextInput
         autoFocus
         accessibilityLabel={ADD_LABEL}

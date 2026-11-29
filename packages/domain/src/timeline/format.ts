@@ -86,8 +86,8 @@ export function formatMonthDay(date: ISODate): string {
   return `${MONTHS[local.getMonth()]?.slice(0, 3)} ${local.getDate()}`;
 }
 
-/** `Thu, Nov 19, 2026`: a date that stands alone, like the goal card's target date. */
-export function formatShortDateWithYear(date: ISODate): string {
+/** `Thu, Nov 19, 2026`. */
+function formatShortDateWithYear(date: ISODate): string {
   return `${formatShortDate(date)}, ${fromISODate(date).getFullYear()}`;
 }
 

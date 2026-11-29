@@ -43,7 +43,7 @@ They change with the theme. Use them as `bg-*`, `text-*` and `border-*`.
 - `ink-subtle` on `canvas`, `surface` and `card` ≥ 4.5:1 in both themes.
 - `on-accent` on `accent` ≥ 4.5:1 in both themes.
 - `on-hue` (white) icons on every hue ≥ 3:1 in both themes (the hues are tuned to about 3.2:1 or better).
-- Hues are not text colors (about 3.2:1 on white is below the 4.5:1 text bar). Never use a hue as a text color; use it as a fill, a ring, a tag or a marker behind text.
+- Hues are not text colors (about 3.2:1 on white is below the 4.5:1 text bar). Never use a hue as a text color; use it as a fill, a ring, a tag or a marker behind text. The exception is a goal card's percentage, which the design draws in the goal's color: mobile mixes the color toward the theme's `ink` until it reaches 4.5:1 on `card` (`legibleColor`). The goal's progress bar, ring and Next flag use the same mix at 3:1.
 
 ## Activity hues
 

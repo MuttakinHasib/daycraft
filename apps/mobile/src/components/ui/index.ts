@@ -3,7 +3,7 @@ export { ButtonSize, ButtonVariant } from './button-types';
 export { Capsule, CapsuleState, type CapsuleAccessibilityProps } from './capsule';
 export { CheckRing } from './check-ring';
 export { Chip, ChipSize, ChipTone } from './chip';
-export { bandTextOn, colorValue, inkClassOn, strokeColor } from './activity-color';
+export { bandTextOn, colorValue, inkClassOn, legibleColor, strokeColor } from './activity-color';
 export { ActivityHueBackground, ActivityHueBorder, ActivityHueText } from './hues';
 export { GlassPanel } from './glass-panel';
 export { Icon } from './icon';
