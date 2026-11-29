@@ -2,18 +2,26 @@ import MaskedViewExport from '@react-native-masked-view/masked-view';
 import { BlurView } from 'expo-blur';
 import type { ComponentType, ReactElement } from 'react';
 import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
-// Soft enough that the edge never reads as a band; content turns to shapes only near the top.
-const BLUR_INTENSITY = 24;
-// Full strength down to this share of the height, covering most of the header buttons.
-const SOLID_STOP = 0.7;
-// Nearly opaque, or scrolled icons and swatches show through the header.
-const VEIL_OPACITY = 0.94;
+// A progressive blur from stacked layers: each is shorter than the one before, so the strength builds
+// toward the top. `reach` is a layer's share of the full height; each ramps out over its own lower part.
+const LAYERS = [
+  { id: 'edge-blur-1', reach: 1, intensity: 14 },
+  { id: 'edge-blur-2', reach: 0.94, intensity: 22 },
+  { id: 'edge-blur-3', reach: 0.84, intensity: 30 },
+  { id: 'edge-blur-4', reach: 0.68, intensity: 36 },
+] as const;
+// How far the effect reaches below the header, so rows sharpen under it instead of at its edge.
+const TAIL = 24;
+const SOLID_STOP = 0.68;
+// Light enough that the blurred colors still show through.
+const VEIL_OPACITY = 0.72;
 
-const BLUR_TINT = { light: 'systemUltraThinMaterialLight', dark: 'systemUltraThinMaterialDark' } as const;
+const BLUR_TINT = { light: 'light', dark: 'dark' } as const;
 
 interface MaskedViewProps extends ViewProps {
   maskElement: ReactElement;
@@ -46,35 +54,50 @@ function FadeRamp({ id, color, opacity }: FadeRampProps) {
 
 interface ScrollEdgeFadeProps {
   height: number;
+  /** How far the content under the header has scrolled. */
+  scrollY: SharedValue<number>;
 }
 
 /**
- * Fades content under a floating header, with no bar or edge. Takes no touches.
- * iOS masks a blur with the ramp; other platforms draw the `surface` ramp alone.
+ * Softens content under a floating header, with no bar or edge. At rest it ends at `height`, so nothing is
+ * veiled; it slides down with the first `TAIL` of scroll, to reach that far below. Takes no touches. iOS
+ * masks each blur layer with a ramp under a light `surface` veil; other platforms draw a near-opaque
+ * `surface` ramp alone.
  */
-export function ScrollEdgeFade({ height }: ScrollEdgeFadeProps) {
+export function ScrollEdgeFade({ height, scrollY }: ScrollEdgeFadeProps) {
+  // Moved, not faded: a blur renders wrong under animated opacity.
+  const slide = useAnimatedStyle(() => ({
+    transform: [{ translateY: Math.min(Math.max(scrollY.get(), 0), TAIL) - TAIL }],
+  }));
   const scheme = useColorScheme();
   const colors = useThemeColors();
   return (
-    <View
+    <Animated.View
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       className="absolute inset-x-0 top-0"
-      style={{ height }}
+      style={[{ height: height + TAIL }, slide]}
     >
-      {Platform.OS === 'ios' && (
-        <MaskedView
-          style={StyleSheet.absoluteFill}
-          // Only the mask's alpha counts, so its color is arbitrary.
-          maskElement={<FadeRamp id="scroll-edge-mask" color={colors.ink} opacity={1} />}
-        >
-          <BlurView intensity={BLUR_INTENSITY} tint={BLUR_TINT[scheme]} style={StyleSheet.absoluteFill} />
-        </MaskedView>
-      )}
+      {Platform.OS === 'ios' &&
+        LAYERS.map((layer) => (
+          <MaskedView
+            key={layer.id}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, height: (height + TAIL) * layer.reach }}
+            // Only the mask's alpha counts, so its color is arbitrary.
+            maskElement={<FadeRamp id={layer.id} color={colors.ink} opacity={1} />}
+          >
+            <BlurView intensity={layer.intensity} tint={BLUR_TINT[scheme]} style={StyleSheet.absoluteFill} />
+          </MaskedView>
+        ))}
       <View style={StyleSheet.absoluteFill}>
-        <FadeRamp id="scroll-edge-veil" color={colors.surface} opacity={VEIL_OPACITY} />
+        <FadeRamp
+          id="scroll-edge-veil"
+          color={colors.surface}
+          // Without a blur (Android here), only a near-opaque ramp keeps the text unreadable.
+          opacity={Platform.OS === 'ios' ? VEIL_OPACITY : 0.96}
+        />
       </View>
-    </View>
+    </Animated.View>
   );
 }

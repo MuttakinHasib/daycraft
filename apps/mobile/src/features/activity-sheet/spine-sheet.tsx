@@ -79,6 +79,8 @@ export function SpineSheet(props: SpineSheetProps) {
     else onLeave();
   };
 
+  const scrollY = useSharedValue(0);
+
   // Dragging the header follows the finger downward; with Reduce Motion the sheet stays put and a
   // past-threshold release closes it directly.
   const dragY = useSharedValue(0);
@@ -129,7 +131,10 @@ export function SpineSheet(props: SpineSheetProps) {
             <ScrollView
               keyboardShouldPersistTaps="handled"
               ref={scrollRef}
-              onScroll={handleScroll}
+              onScroll={(event) => {
+                scrollY.set(event.nativeEvent.contentOffset.y);
+                handleScroll(event);
+              }}
               scrollEventThrottle={16}
               onLayout={handleLayout}
               // A growing note or a new checklist row pushes the focused field down.
@@ -147,8 +152,7 @@ export function SpineSheet(props: SpineSheetProps) {
             </ScrollView>
             {/* Outside the scroll, so the check stays reachable while typing. */}
             <View className="absolute inset-x-0 top-0">
-              {/* No taller than the header, so nothing is veiled before it scrolls. */}
-              <ScrollEdgeFade height={SPINE_HEADER_HEIGHT} />
+              <ScrollEdgeFade height={SPINE_HEADER_HEIGHT} scrollY={scrollY} />
               <GestureDetector gesture={pullToDismiss}>
                 <View collapsable={false}>
                   <SpineHeader
