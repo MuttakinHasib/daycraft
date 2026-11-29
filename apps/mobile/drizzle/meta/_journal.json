@@ -57,6 +57,20 @@
       "when": 1795761139831,
       "tag": "0007_focus_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795940406287,
+      "tag": "0008_goal_icon_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795940406562,
+      "tag": "0009_drop_goal_description",
+      "breakpoints": true
     }
   ]
 }

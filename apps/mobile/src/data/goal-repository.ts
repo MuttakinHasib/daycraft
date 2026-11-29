@@ -1,4 +1,8 @@
 import {
+  DEFAULT_GOAL_ICON,
+  isActivityColor,
+  isIconName,
+  toHexColor,
   todayISO,
   type Goal,
   type GoalChanges,
@@ -29,9 +33,10 @@ function toGoal(row: GoalRow, milestones: Milestone[]): Goal {
   return {
     id: row.id,
     title: row.title,
-    description: row.description ?? null,
+    icon: isIconName(row.icon) ? row.icon : DEFAULT_GOAL_ICON,
+    hue: isActivityColor(row.hue) ? (toHexColor(row.hue) ?? row.hue) : 'slate',
     targetDate: (row.targetDate as ISODate | null) ?? null,
-    hue: row.hue as Goal['hue'],
+    notes: row.notes,
     createdDate: row.createdDate as ISODate,
     milestones,
   };
@@ -72,8 +77,8 @@ export interface GoalRepository {
   /** One goal by id with its milestones, or null when it is gone or deleted. */
   readGoal(id: string): Goal | null;
   /**
-   * Applies the changes to the goal; `targetDate: null` clears the target date, `description: null` the
-   * description, and `milestones` replaces the list in its given order, keeping a kept id's done flag.
+   * Applies the changes to the goal; `targetDate: null` clears the target date, and `milestones` replaces the
+   * list in its given order, keeping a kept id's done flag.
    */
   update(id: string, changes: GoalChanges): Goal;
   /** Soft delete: sets the goal's `deleted_date`, so it and its milestones stop listing; the data is kept. */
@@ -95,9 +100,10 @@ export function createGoalRepository(db: AppDatabase, deps: GoalRepositoryDeps):
       const row: GoalRow = {
         id: deps.newId(),
         title: input.title,
-        description: input.description ?? null,
-        targetDate: input.targetDate ?? null,
+        icon: input.icon,
         hue: input.hue,
+        targetDate: input.targetDate ?? null,
+        notes: input.notes,
         createdDate: todayISO(now),
         deletedDate: null,
         createdAt: now.toISOString(),
@@ -169,8 +175,9 @@ export function createGoalRepository(db: AppDatabase, deps: GoalRepositoryDeps):
       db.transaction((tx) => {
         const values: Partial<GoalRow> = { updatedAt: now };
         if (changes.title !== undefined) values.title = changes.title;
-        if (changes.description !== undefined) values.description = changes.description;
+        if (changes.icon !== undefined) values.icon = changes.icon;
         if (changes.hue !== undefined) values.hue = changes.hue;
+        if (changes.notes !== undefined) values.notes = changes.notes;
         if (changes.targetDate !== undefined) values.targetDate = changes.targetDate;
         tx.update(goal).set(values).where(eq(goal.id, id)).run();
         if (changes.milestones !== undefined) {

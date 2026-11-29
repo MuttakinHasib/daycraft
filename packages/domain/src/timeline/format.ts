@@ -1,4 +1,4 @@
-import { daysBetween, fromISODate, type ISODate, type MinutesOfDay } from '../calendar';
+import { datePartsOf, daysBetween, fromISODate, type ISODate, type MinutesOfDay } from '../calendar';
 
 const MONTHS = [
   'January',
@@ -89,6 +89,12 @@ export function formatMonthDay(date: ISODate): string {
 /** `Thu, Nov 19, 2026`: a date that stands alone, like the goal card's target date. */
 export function formatShortDateWithYear(date: ISODate): string {
   return `${formatShortDate(date)}, ${fromISODate(date).getFullYear()}`;
+}
+
+/** `Mon, Dec 21`, with the year (`Mon, Jan 4, 2027`) only when it is not the current one: a goal's target date. */
+export function formatTargetDate(date: ISODate, today: ISODate): string {
+  const thisYear = datePartsOf(date).year === datePartsOf(today).year;
+  return thisYear ? formatShortDate(date) : formatShortDateWithYear(date);
 }
 
 /** `Today`, `Tomorrow`, `Yesterday`, or `Thu, Nov 19`: where a toast says something went. */

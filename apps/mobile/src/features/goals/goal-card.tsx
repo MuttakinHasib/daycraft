@@ -1,7 +1,7 @@
 import {
   goalProgress,
   targetLine,
-  type ActivityHue,
+  type ActivityColor,
   type Goal,
   type ISODate,
   type Milestone,
@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { Chip, ChipSize, colorValue, Icon, inkClassOn, useToast } from '@/components/ui';
+import { Chip, ChipSize, colorValue, Icon, inkClassOn, strokeColor, useToast } from '@/components/ui';
 import { goalRepository } from '@/data/goal-store';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
@@ -30,8 +30,8 @@ interface GoalCardProps {
 
 /**
  * The Goals card (navigation-and-modules): a 56pt ring in the goal's hue with the percent inside, then the
- * title, the description and, when the goal has one, the target line with its flag, and the milestone checklist
- * below. Tapping the ring, title or description expands the card to its Edit goal and Delete goal rows; tapping
+ * title and, when the goal has one, the target line with its flag, and the milestone checklist
+ * below. Tapping the ring or title expands the card to its Edit goal and Delete goal rows; tapping
  * a milestone toggles it and never expands the card.
  */
 export function GoalCard({ goal, today }: GoalCardProps) {
@@ -79,7 +79,6 @@ export function GoalCard({ goal, today }: GoalCardProps) {
           <Text numberOfLines={2} className="type-activity font-sans-semibold text-ink">
             {goal.title}
           </Text>
-          {goal.description && <Text className="type-body-sm text-ink-muted">{goal.description}</Text>}
           {line && (
             <View className="flex-row items-center gap-1.5">
               <Icon name="flag" size={13} colorClassName="text-ink-muted" />
@@ -116,7 +115,7 @@ export function GoalCard({ goal, today }: GoalCardProps) {
 }
 
 interface MilestoneRowProps {
-  hue: ActivityHue;
+  hue: ActivityColor;
   milestone: Milestone;
 }
 
@@ -125,7 +124,6 @@ interface MilestoneRowProps {
 function MilestoneRow({ hue, milestone }: MilestoneRowProps) {
   const toast = useToast();
   const colors = useThemeColors();
-  const hueValue = colorValue(hue);
   // The row is 36 tall; the slop reaches the 44pt target, as the chip does for its 36.
   const toggle = () => {
     const done = goalRepository.toggleMilestone(milestone.id);
@@ -142,8 +140,8 @@ function MilestoneRow({ hue, milestone }: MilestoneRowProps) {
     >
       <View
         style={{
-          borderColor: milestone.done ? hueValue : colors['line-strong'],
-          backgroundColor: milestone.done ? hueValue : undefined,
+          borderColor: milestone.done ? strokeColor(hue) : colors['line-strong'],
+          backgroundColor: milestone.done ? colorValue(hue) : undefined,
         }}
         className="size-5 items-center justify-center rounded-check border-2"
       >
@@ -190,7 +188,7 @@ function GoalRing({ hue, percent }: GoalRingProps) {
             cy={RING_CENTER}
             r={RING_RADIUS}
             fill="none"
-            stroke={colorValue(hue)}
+            stroke={strokeColor(hue)}
             strokeWidth={RING_STROKE}
             strokeLinecap="round"
             strokeDasharray={`${(Math.min(percent, 100) / 100) * RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}

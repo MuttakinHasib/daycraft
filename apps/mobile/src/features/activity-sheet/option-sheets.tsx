@@ -20,8 +20,6 @@ interface DateSheetProps {
   today: ISODate;
   onPick: (date: ISODate) => void;
   onClose: () => void;
-  /** Clears the date instead of picking one; absent when the date is required (the activity sheet). */
-  onClear?: () => void;
 }
 
 interface RepeatSheetProps {
@@ -37,7 +35,7 @@ interface LocationSheetProps {
 }
 
 /** Plan's month grid with Today: picking a day sets it and closes the sheet. */
-export function DateSheet({ date, today, onPick, onClose, onClear }: DateSheetProps) {
+export function DateSheet({ date, today, onPick, onClose }: DateSheetProps) {
   return (
     <MonthPicker
       selected={date}
@@ -45,7 +43,6 @@ export function DateSheet({ date, today, onPick, onClose, onClear }: DateSheetPr
       onPick={onPick}
       onClose={onClose}
       onToday={() => onPick(today)}
-      onClear={onClear}
     />
   );
 }

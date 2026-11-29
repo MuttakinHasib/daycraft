@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { colorValue, Icon, inkClassOn, SectionLabel } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
-// The slop brings the 32pt circle to a 44pt target.
+// The slop brings the 32pt circle to a 44pt target, and the 38pt one past it.
 const TOUCH_SLOP = 6;
 
 interface IconRowProps {
@@ -16,16 +16,19 @@ interface IconRowProps {
   onPick: (icon: IconName) => void;
   /** Opens the full icon picker drawer. */
   onOpenPicker: () => void;
+  /** 38pt circles instead of 32pt, for a row of eight, which has the room. */
+  large?: boolean;
 }
 
 interface IconCellProps {
   icon: IconName;
   hue: ActivityColor;
   selected: boolean;
+  large: boolean;
   onPress: () => void;
 }
 
-function IconCell({ icon, hue, selected, onPress }: IconCellProps) {
+function IconCell({ icon, hue, selected, large, onPress }: IconCellProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -37,15 +40,19 @@ function IconCell({ icon, hue, selected, onPress }: IconCellProps) {
         onPress();
       }}
       style={selected ? { backgroundColor: colorValue(hue) } : undefined}
-      className={cn('size-8 items-center justify-center rounded-full', { 'bg-sunken': !selected })}
+      className={cn('items-center justify-center rounded-full', {
+        'size-8': !large,
+        'size-9.5': large,
+        'bg-sunken': !selected,
+      })}
     >
-      <Icon name={icon} size={16} colorClassName={selected ? inkClassOn(hue) : 'text-ink-muted'} />
+      <Icon name={icon} size={large ? 18 : 16} colorClassName={selected ? inkClassOn(hue) : 'text-ink-muted'} />
     </Pressable>
   );
 }
 
 /** An icon picked outside the caller's choices takes the last slot, so it stays visible. */
-export function IconRow({ choices, icon, hue, onPick, onOpenPicker }: IconRowProps) {
+export function IconRow({ choices, icon, hue, onPick, onOpenPicker, large = false }: IconRowProps) {
   const shown = choices.includes(icon) ? choices : [...choices.slice(0, -1), icon];
   return (
     <View className="gap-2">
@@ -57,6 +64,7 @@ export function IconRow({ choices, icon, hue, onPick, onOpenPicker }: IconRowPro
             icon={choice}
             hue={hue}
             selected={choice === icon}
+            large={large}
             onPress={() => onPick(choice)}
           />
         ))}
@@ -65,9 +73,12 @@ export function IconRow({ choices, icon, hue, onPick, onOpenPicker }: IconRowPro
           accessibilityLabel="More icons"
           hitSlop={TOUCH_SLOP}
           onPress={onOpenPicker}
-          className="size-8 items-center justify-center rounded-full border border-dashed border-line-strong"
+          className={cn('items-center justify-center rounded-full border border-dashed border-line-strong', {
+            'size-8': !large,
+            'size-9.5': large,
+          })}
         >
-          <Icon name="more" size={16} colorClassName="text-ink-subtle" />
+          <Icon name="more" size={large ? 18 : 16} colorClassName="text-ink-subtle" />
         </Pressable>
       </View>
     </View>

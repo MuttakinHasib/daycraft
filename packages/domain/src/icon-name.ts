@@ -29,6 +29,10 @@ export const IconName = {
   MUSIC: 'music',
   BRIEFCASE: 'briefcase',
   SPARK: 'spark',
+  TROPHY: 'trophy',
+  MOUNTAIN: 'mountain',
+  ACTIVITY: 'activity',
+  ROCKET: 'rocket',
 
   // Interface icons: navigation, actions and metadata.
   ARROW_R: 'arrow-r',
@@ -88,6 +92,7 @@ export function isIconName(value: unknown): value is IconName {
 export const ACTIVITY_ICONS: readonly IconName[] = [
   'list-plus', 'check', 'alarm', 'sun', 'moon', 'run', 'dumbbell', 'coffee', 'utensils', 'book', 'cap', 'laptop', 'video',
   'doc', 'phone', 'pen', 'heart', 'leaf', 'drop', 'wind', 'cart', 'home', 'music', 'briefcase', 'spark',
+  'trophy', 'mountain', 'activity', 'rocket',
 ];
 
 /** Mood faces from 1 (Rough) to 5 (Great), in order. */

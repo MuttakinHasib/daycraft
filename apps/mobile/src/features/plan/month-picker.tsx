@@ -47,8 +47,6 @@ interface MonthPickerProps {
   onClose?: () => void;
   /** Picks today; in the days view it takes the place of ‹ ›. */
   onToday: () => void;
-  /** Clears the picked date; absent when the date is required, so the button stays hidden. */
-  onClear?: () => void;
 }
 
 interface DayGridProps {
@@ -170,7 +168,7 @@ function MonthYearWheel({ shown, today, onChange }: MonthYearWheelProps) {
  * title switches to a native month and year wheel (⌄), and tapping it again goes back to the days. Tapping a day
  * picks it; Today picks today.
  */
-export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear, elevated = false }: MonthPickerProps) {
+export function MonthPicker({ selected, today, onPick, onClose, onToday, elevated = false }: MonthPickerProps) {
   const [shown, setShown] = useState(() => monthOf(selected ?? today));
   const [view, setView] = useState<PickerView>(PickerView.DAYS);
   const months = view === PickerView.MONTHS;
@@ -199,7 +197,6 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear
         <ButtonGroup
           buttons={[
             { label: 'Today', onPress: onToday },
-            ...(onClear ? [{ label: 'Clear', onPress: onClear }] : []),
             ...(onClose ? [{ icon: 'x' as const, accessibilityLabel: 'Close', onPress: onClose }] : []),
           ]}
         />

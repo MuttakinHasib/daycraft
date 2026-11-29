@@ -1,5 +1,6 @@
-import type { ActivityHue } from './activity-hue';
+import type { ActivityColor } from './activity-hue';
 import { daysBetween, type ISODate } from './calendar';
+import type { IconName } from './icon-name';
 import { formatShortDateWithYear } from './timeline/format';
 
 /** A completion marker on a goal (glossary): no dates in v1, only a done flag. */
@@ -20,15 +21,20 @@ export interface MilestoneChange {
   title: string;
 }
 
+/** The icon a new goal starts with, and the one goals saved before goals had icons were given. */
+export const DEFAULT_GOAL_ICON = 'target' satisfies IconName;
+
 /** A long-term direction made of milestones: never an activity and never on the timeline. */
 export interface Goal {
   id: string;
   title: string;
-  /** What the goal is working toward, in the author's words; null when it has none. */
-  description: string | null;
+  icon: IconName;
+  /** A named hue or a custom color, as on an activity. */
+  hue: ActivityColor;
   /** The date the goal should be reached by (glossary), or null when it has none. */
   targetDate: ISODate | null;
-  hue: ActivityHue;
+  /** Free text about the goal (glossary); empty when it has none. */
+  notes: string;
   /** The local date the goal was created on. */
   createdDate: ISODate;
   /** The goal's milestones in the order they were added. */
@@ -38,22 +44,53 @@ export interface Goal {
 /** What creating a goal starts from: the sheet's fields. */
 export interface GoalInput {
   title: string;
-  /** Optional: a goal without one shows no description. */
-  description?: string;
-  /** Optional: a goal without one shows no target line. */
+  icon: IconName;
+  hue: ActivityColor;
+  /** Optional: a goal without one has no target date. */
   targetDate?: ISODate;
-  hue: ActivityHue;
+  notes: string;
   milestones: MilestoneInput[];
 }
 
-/** What editing a goal may change; `targetDate: null` clears the target date, `description: null` the
- * description, and `milestones` replaces the list in its given order (kept ids keep their done flag). */
+/** What editing a goal may change; `targetDate: null` clears the target date, and `milestones` replaces the
+ * list in its given order (kept ids keep their done flag). */
 export interface GoalChanges {
   title?: string;
-  description?: string | null;
-  hue?: ActivityHue;
+  icon?: IconName;
+  hue?: ActivityColor;
   targetDate?: ISODate | null;
+  notes?: string;
   milestones?: MilestoneChange[];
+}
+
+/** What the goal sheet holds while creating or editing. Its milestone rows may still be blank. */
+export interface GoalDraft {
+  title: string;
+  icon: IconName;
+  hue: ActivityColor;
+  targetDate: ISODate | null;
+  notes: string;
+  milestones: MilestoneChange[];
+}
+
+/** The draft as saving writes it: text trimmed and blank milestone rows left out, the rest in their order. */
+export function savedGoalDraft<Draft extends GoalDraft>(draft: Draft): Draft {
+  const milestones = draft.milestones
+    .map((milestone) => ({ ...milestone, title: milestone.title.trim() }))
+    .filter((milestone) => milestone.title !== '');
+  return { ...draft, title: draft.title.trim(), notes: draft.notes.trim(), milestones };
+}
+
+// Listed field by field, so two equal drafts always compare equal whatever order their keys are in.
+function writtenFields(draft: GoalDraft): string {
+  const { title, icon, hue, targetDate, notes, milestones } = savedGoalDraft(draft);
+  const rows = milestones.map((milestone) => [milestone.id, milestone.title]);
+  return JSON.stringify([title, icon, hue, targetDate, notes, rows]);
+}
+
+/** Whether the goal sheet holds changes that saving would write. */
+export function goalDraftChanged(saved: GoalDraft, draft: GoalDraft): boolean {
+  return writtenFields(saved) !== writtenFields(draft);
 }
 
 /** The message when the sheet tries to save a goal with no usable title. Mirrors HABIT_NAME_MESSAGE. */

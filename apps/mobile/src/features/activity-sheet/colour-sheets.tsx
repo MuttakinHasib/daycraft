@@ -27,7 +27,7 @@ import { SubSheetHeader } from './sub-sheet';
 
 const NAMED_COLOURS = Object.values(ActivityHue);
 
-export const HUE_NAMES: Record<ActivityHue, string> = {
+const HUE_NAMES: Record<ActivityHue, string> = {
   clay: 'Clay',
   amber: 'Amber',
   sun: 'Sun',
@@ -72,12 +72,6 @@ interface SwatchRowProps<T extends ActivityColor> {
   onPick: (color: T) => void;
 }
 
-interface HueSheetProps {
-  hue: ActivityHue;
-  onChange: (hue: ActivityHue) => void;
-  onClose: () => void;
-}
-
 /** A color's name for screen readers. */
 export function colourName(color: ActivityColor): string {
   return isHexColor(color) ? `Custom colour ${color}` : HUE_NAMES[color];
@@ -119,23 +113,6 @@ function SwatchRow<T extends ActivityColor>({ choices, selected, onPick }: Swatc
       {choices.map((choice) => (
         <Swatch key={choice} color={choice} selected={choice === selected} onPress={() => onPick(choice)} />
       ))}
-    </View>
-  );
-}
-
-/** "Colour": the nine named hues for a sheet with no icon (a goal). Choosing one applies it and closes the sheet. */
-export function HueSheet({ hue, onChange, onClose }: HueSheetProps) {
-  return (
-    <View>
-      <SubSheetHeader title="Colour" onClose={onClose} />
-      <SwatchRow
-        choices={NAMED_COLOURS}
-        selected={hue}
-        onPick={(choice) => {
-          onChange(choice);
-          onClose();
-        }}
-      />
     </View>
   );
 }

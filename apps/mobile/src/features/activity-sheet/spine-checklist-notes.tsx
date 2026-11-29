@@ -32,6 +32,8 @@ interface ChecklistSectionProps {
   addLabel: string;
   hue: ActivityColor;
   items: ChecklistItem[];
+  /** The marks only show what is stored: for a list whose sheet does not save a tick. */
+  marksLocked?: boolean;
   /** Stages the whole list into the caller's draft, blank lines included; saving decides what to drop. */
   onChangeItems: (items: ChecklistItem[]) => void;
   /** A field took focus: the sheet keeps it above the keyboard. */
@@ -45,6 +47,7 @@ interface ChecklistRowProps {
   itemName: string;
   addLabel: string;
   hue: ActivityColor;
+  markLocked: boolean;
   /** Hairline above the row (every row but the first). */
   bordered: boolean;
   onType: (title: string) => void;
@@ -60,7 +63,7 @@ interface ChecklistRowProps {
  * add row turns into an item (same key) React keeps its text field: the cursor and the typed text stay put.
  */
 function ChecklistRow(props: ChecklistRowProps) {
-  const { item, index, itemName, addLabel, hue, bordered } = props;
+  const { item, index, itemName, addLabel, hue, markLocked, bordered } = props;
   const { onType, onToggle, onRemove, onReturn, inputRef, onFocus } = props;
   const colors = useThemeColors();
   const isAdd = item === null;
@@ -73,8 +76,9 @@ function ChecklistRow(props: ChecklistRowProps) {
         ) : (
           <Pressable
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: done }}
+            accessibilityState={{ checked: done, disabled: markLocked }}
             accessibilityLabel={item.title}
+            disabled={markLocked}
             hitSlop={10}
             onPress={onToggle}
             style={{
@@ -126,7 +130,7 @@ function ChecklistRow(props: ChecklistRowProps) {
  * an item and a fresh add row appears below it; Return moves to that row; an empty Return closes the keyboard.
  */
 export function ChecklistSection(props: ChecklistSectionProps) {
-  const { title, itemName, addLabel, hue, items, onChangeItems, onFieldFocus } = props;
+  const { title, itemName, addLabel, hue, items, marksLocked = false, onChangeItems, onFieldFocus } = props;
   const addRef = useRef<ComponentRef<typeof TextInput>>(null);
   // The add row's key; the repository gives unknown ids a real id when it saves.
   const [addKey, setAddKey] = useState(nextAddKey);
@@ -144,6 +148,7 @@ export function ChecklistSection(props: ChecklistSectionProps) {
               itemName={itemName}
               addLabel={addLabel}
               hue={hue}
+              markLocked={marksLocked}
               bordered={index > 0}
               onType={(typed) =>
                 onChangeItems(items.map((other, i) => (i === index ? { ...other, title: typed } : other)))
@@ -163,6 +168,7 @@ export function ChecklistSection(props: ChecklistSectionProps) {
             itemName={itemName}
             addLabel={addLabel}
             hue={hue}
+            markLocked={marksLocked}
             bordered={items.length > 0}
             inputRef={addRef}
             onType={(typed) => {

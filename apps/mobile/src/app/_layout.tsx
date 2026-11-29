@@ -42,7 +42,7 @@ interface ActivityRouteParams {
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
   const reduceMotion = useReducedMotion();
-  // The task sheet is a transparent modal over a dimmed Plan, with its own discard guard.
+  // The task and goal sheets are transparent modals over the dimmed screen, with their own discard guard.
   // The route fades so the scrim stays put while the sheet slides up.
   const createSheet: NativeStackNavigationOptions = {
     presentation: 'transparentModal',
@@ -120,7 +120,7 @@ function RootStack() {
         }}
       />
       <Stack.Screen name="habit/new" options={ACTIVITY_SHEET} />
-      <Stack.Screen name="goal/new" options={ACTIVITY_SHEET} />
+      <Stack.Screen name="goal/new" options={createSheet} />
       <Stack.Screen name="month-picker" options={monthPickerSheet} />
       <Stack.Screen name="activity/pick-date" options={pickerSheet} />
       <Stack.Screen name="activity/pick-time" options={pickerSheet} />
