@@ -57,13 +57,13 @@ export function HabitSheet({ habit }: HabitSheetProps) {
 
   return (
     <View className="flex-1 bg-surface">
-      <View className="flex-row items-center justify-between px-5 pt-4">
+      <View className="flex-row items-center justify-between px-page pt-4">
         <Text accessibilityRole="header" className="type-heading text-ink">
           {habit ? 'Edit habit' : 'New habit'}
         </Text>
         <IconButton touchOnTop icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={() => router.back()} />
       </View>
-      <View className="flex-row items-center gap-4 px-5 pt-6">
+      <View className="flex-row items-center gap-4 px-page pt-6">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Colour and icon"
@@ -82,7 +82,7 @@ export function HabitSheet({ habit }: HabitSheetProps) {
           className="h-11 flex-1 border-b border-line type-heading text-ink"
         />
       </View>
-      <View className="gap-2 px-5 pt-6">
+      <View className="gap-2 px-page pt-6">
         <Text className="type-body font-sans-semibold text-ink">How often</Text>
         <Segmented
           options={[
@@ -113,7 +113,7 @@ export function HabitSheet({ habit }: HabitSheetProps) {
           </View>
         )}
       </View>
-      <View className="absolute inset-x-0 bottom-0 px-5 pb-8">
+      <View className="absolute inset-x-0 bottom-0 px-page pb-8">
         <Button onPress={save}>{habit ? 'Save' : 'Add habit'}</Button>
       </View>
       {colourOpen && (

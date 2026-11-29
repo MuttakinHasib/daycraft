@@ -26,7 +26,7 @@ export function DesignSystemScreen() {
     <ScrollView
       className="flex-1 bg-canvas"
       contentContainerStyle={{ paddingTop: topInset }}
-      contentContainerClassName="gap-8 px-5 pb-30"
+      contentContainerClassName="gap-8 px-page pb-30"
     >
       <View className="gap-1">
         <Pressable

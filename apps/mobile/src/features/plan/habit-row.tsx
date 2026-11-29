@@ -108,7 +108,7 @@ export function HabitRow({ habits, date, checkedIds, onToggleHabit, onAddHabit }
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="gap-1 px-5 pb-3 pt-3.5"
+        contentContainerClassName="gap-1 px-page pb-3 pt-3.5"
       >
         {habits.map((habit) => (
           <HabitCircle

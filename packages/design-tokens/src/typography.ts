@@ -41,6 +41,8 @@ export type TypePreset = (typeof TypePreset)[keyof typeof TypePreset];
 export interface TypeStyle {
   /** Font size in px. */
   size: number;
+  /** The size on compact phones (mobile only); omitted means `size` on every screen. */
+  compactSize?: number;
   /** Line height as a multiple of the size; omitted means the platform default. */
   lineHeight?: number;
   /** Letter spacing in em. */
@@ -51,9 +53,9 @@ export interface TypeStyle {
 
 /** Design system v2 (canvas page "v3 · Clean") type scale. Each preset is a `type-*` class on both platforms. */
 export const typeScale: Record<TypePreset, TypeStyle> = {
-  display: { size: 30, lineHeight: 1.1, letterSpacing: -0.03, weight: 600, use: 'Screen titles' },
-  date: { size: 27, lineHeight: 1.15, letterSpacing: -0.03, weight: 600, use: 'Plan date header' },
-  title: { size: 24, lineHeight: 1.15, letterSpacing: -0.025, weight: 600, use: 'Secondary page titles (month, project)' },
+  display: { size: 30, compactSize: 27, lineHeight: 1.1, letterSpacing: -0.03, weight: 600, use: 'Screen titles' },
+  date: { size: 27, compactSize: 24, lineHeight: 1.15, letterSpacing: -0.03, weight: 600, use: 'Plan date header' },
+  title: { size: 24, compactSize: 22, lineHeight: 1.15, letterSpacing: -0.025, weight: 600, use: 'Secondary page titles (month, project)' },
   heading: { size: 20, lineHeight: 1.25, letterSpacing: -0.015, weight: 600, use: 'Sheet titles, empty states' },
   activity: { size: 16, lineHeight: 1.35, letterSpacing: -0.01, weight: 600, use: 'Activity titles' },
   body: { size: 15, lineHeight: 1.5, weight: 400, use: 'Body text' },
@@ -69,7 +71,8 @@ export const typeScale: Record<TypePreset, TypeStyle> = {
 /** A one-line spec of a preset, e.g. `30px · 600 · lh 1.1 · -0.03em`. */
 export function describeTypeStyle(preset: TypePreset): string {
   const style = typeScale[preset];
-  const parts = [`${style.size}px`, `${style.weight}`];
+  const size = style.compactSize === undefined ? `${style.size}px` : `${style.size}px (${style.compactSize} compact)`;
+  const parts = [size, `${style.weight}`];
   if (style.lineHeight !== undefined) parts.push(`lh ${style.lineHeight}`);
   if (style.letterSpacing !== undefined) parts.push(`${style.letterSpacing}em`);
   return parts.join(' · ');

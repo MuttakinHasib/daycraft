@@ -97,6 +97,12 @@ Shares live in `hueTints` and `sheetHeaderTint` (`@daycraft/design-tokens`); cod
 
 Weights in use: 400, 500, 600 (700 and 800 stay embedded for edge cases but no preset uses them). Times and durations use tabular figures.
 
+## Compact phones
+
+On screens 375 wide or less (iPhone mini and SE), mobile tightens two things: the page inset goes from 20 to 16, and `type-display`, `type-date` and `type-title` drop to 27, 24 and 22. Touch targets, body text and component sizes do not change, and nothing is scaled in proportion to the screen. The values are `COMPACT_MAX_WIDTH`, `pagePadding` and each type style's `compactSize` in the token package; the generated mobile CSS applies them by screen width. Web is desktop and tablet, so its CSS has no compact sizes.
+
+Use `px-page` (or `mx-page`) for the side inset of a screen or sheet, and `bleed-page` to pull a full-width child back out of it. Never write the inset as `px-5`.
+
 ## Radii
 
 `rounded-check` (checkbox squares, heat-map cells) · `rounded-tile` (icon tiles, segmented track) · `rounded-segment` (selected segment) · `rounded-field` (inputs, list groups, agenda cards) · `rounded-card` (cards, kanban columns) · `rounded-capsule` (timeline capsule) · `rounded-panel` (desktop panels) · `rounded-sheet` (bottom sheets, the Plan timeline panel).

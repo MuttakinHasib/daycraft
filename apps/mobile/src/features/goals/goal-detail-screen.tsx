@@ -60,7 +60,7 @@ function GoalDetail({ goal }: GoalDetailProps) {
   const { scrollRef, keyboardHeight, revealFocusedField, handleScroll, handleLayout } = useKeyboardInset();
   return (
     <View style={{ paddingTop: topInset }} className="flex-1 bg-canvas">
-      <View className="flex-row items-center justify-between px-5 py-2">
+      <View className="flex-row items-center justify-between px-page py-2">
         <IconButton icon="chev-l" size={IconButtonSize.LG} accessibilityLabel="Back" onPress={() => router.back()} />
         <View className="flex-row gap-2.5">
           <IconButton
@@ -93,7 +93,7 @@ function GoalDetail({ goal }: GoalDetailProps) {
         contentContainerClassName="grow"
       >
         <GoalHero goal={goal} today={today} />
-        <View className="mt-5 grow gap-3 rounded-t-sheet border-t border-line bg-surface px-5 pt-6 pb-30">
+        <View className="mt-5 grow gap-3 rounded-t-sheet border-t border-line bg-surface px-page pt-6 pb-30">
           <SectionLabel>{`Milestones · ${milestoneTally(goal.milestones)}`}</SectionLabel>
           <View className="gap-1.5">
             {goalMilestoneRows(goal, today).map((row) => (
@@ -116,7 +116,7 @@ interface GoalHeroProps {
 function GoalHero({ goal, today }: GoalHeroProps) {
   const percent = goalProgress(goal.milestones);
   return (
-    <View className="gap-3 px-5 pt-3">
+    <View className="gap-3 px-page pt-3">
       <View className="flex-row items-center gap-3">
         <View
           style={{ backgroundColor: colorValue(goal.hue) }}

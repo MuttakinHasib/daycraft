@@ -142,7 +142,7 @@ export function ColourIconSheet({ color, icon, title, onChange, onCustom, onClos
         }
       />
       <SwatchRow choices={choices} selected={color} onPick={(choice) => onChange({ hue: choice })} />
-      <View className="gap-4 px-5 pt-5">
+      <View className="gap-4 px-page pt-5">
         {suggestions.length > 0 && (
           <View className="gap-3">
             <View className="h-8 flex-row items-center gap-1.5 self-start rounded-full bg-sunken px-3">
@@ -300,7 +300,7 @@ export function CustomColourSheet({ color, icon, onChange, onClose }: CustomColo
           </View>
         }
       />
-      <View className="gap-5 px-5">
+      <View className="gap-5 px-page">
         <ColourSlider
           accessibilityLabel="Hue"
           value={hsv.h / 360}

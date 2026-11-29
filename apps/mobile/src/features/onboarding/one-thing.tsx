@@ -69,7 +69,7 @@ export function OneThing({ title, onChangeTitle, onPickIdea, onSubmit }: OneThin
   const reduceMotion = useReducedMotion();
   const hasTitle = title.trim().length > 0;
   return (
-    <View className="px-5 pt-6">
+    <View className="px-page pt-6">
       <Animated.View
         entering={reduceMotion ? undefined : FadeIn.delay(80).duration(ENTER_MS)}
         className={cn('h-12 flex-row items-center gap-2.5 rounded-full border bg-surface pr-1.5 pl-4', {

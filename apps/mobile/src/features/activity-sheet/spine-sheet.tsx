@@ -141,7 +141,7 @@ export function SpineSheet(props: SpineSheetProps) {
               onContentSizeChange={revealFocusedField}
               contentInset={{ bottom: keyboardHeight }}
               keyboardDismissMode="interactive"
-              contentContainerClassName="gap-4 px-5"
+              contentContainerClassName="gap-4 px-page"
               contentContainerStyle={{
                 paddingTop: SPINE_HEADER_HEIGHT,
                 paddingBottom: Math.max(insets.bottom, 16),

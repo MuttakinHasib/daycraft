@@ -49,7 +49,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
         onConfirm={() => onCommit(picked)}
         confirmLabel="Set icon"
       />
-      <View className="px-5 pt-1">
+      <View className="px-page pt-1">
         <View
           accessibilityLabel={`Preview, ${colourName(color)}`}
           style={{ backgroundColor: colorValue(color) }}
@@ -58,7 +58,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
           <Icon name={picked} size={22} colorClassName={inkClassOn(color)} />
         </View>
       </View>
-      <View className="gap-4 px-5 pb-1 pt-4">
+      <View className="gap-4 px-page pb-1 pt-4">
         <View className="h-11 flex-row items-center gap-2.5 rounded-full bg-ink/8 px-4">
           <Icon name="search" size={16} colorClassName="text-ink-muted" />
           <TextInput

@@ -5,7 +5,7 @@
 | Target | Size (pt) | Status |
 |---|---|---|
 | iPhone (reference) | 390 × 844 | Primary design size |
-| iPhone small | 375 × 812 | Must work: verified in the prototype (Calendar header fits on one line at this width) |
+| iPhone small | 375 × 812 | Must work, with the [compact sizes](../../../../docs/design/design-system.md#compact-phones): a 16 page inset and smaller large titles |
 | iPhone large | 430 × 932 | Must work: layouts are fluid, nothing scales up |
 | iPad | 768 × 1024 and up | Not designed yet. App is `orientation: portrait`. Proposed: reuse the desktop pattern (rail + timeline + detail panel). |
 | Android phones | 360–412 wide | Second platform; same layouts |

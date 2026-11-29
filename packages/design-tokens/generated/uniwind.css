@@ -101,6 +101,26 @@
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 }
 
+/* Page inset: tighter on screens 375 wide or less */
+@utility px-page {
+  padding-inline: 20px;
+  @media (width <= 375px) {
+    padding-inline: 16px;
+  }
+}
+@utility mx-page {
+  margin-inline: 20px;
+  @media (width <= 375px) {
+    margin-inline: 16px;
+  }
+}
+@utility bleed-page {
+  margin-inline: -20px;
+  @media (width <= 375px) {
+    margin-inline: -16px;
+  }
+}
+
 /* Type presets: absolute px, because React Native has no unitless line height */
 @layer components {
   .type-display {
@@ -108,18 +128,33 @@
     line-height: 33px;
     letter-spacing: -0.9px;
     font-family: var(--font-sans-semibold);
+    @media (width <= 375px) {
+      font-size: 27px;
+      line-height: 29.7px;
+      letter-spacing: -0.81px;
+    }
   }
   .type-date {
     font-size: 27px;
     line-height: 31.05px;
     letter-spacing: -0.81px;
     font-family: var(--font-sans-semibold);
+    @media (width <= 375px) {
+      font-size: 24px;
+      line-height: 27.6px;
+      letter-spacing: -0.72px;
+    }
   }
   .type-title {
     font-size: 24px;
     line-height: 27.6px;
     letter-spacing: -0.6px;
     font-family: var(--font-sans-semibold);
+    @media (width <= 375px) {
+      font-size: 22px;
+      line-height: 25.3px;
+      letter-spacing: -0.55px;
+    }
   }
   .type-heading {
     font-size: 20px;
