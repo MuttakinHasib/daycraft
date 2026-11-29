@@ -12,7 +12,7 @@
 ├── eslint.config.js          # eslint-config-expo (flat)
 ├── tsconfig.json             # strict, @/* aliases
 ├── assets/
-│   └── images/, expo.icon/   # app icon, splash and favicon (still Expo defaults)
+│   └── images/, expo.icon/   # app icon and splash (still Expo defaults)
 ├── docs/
 │   ├── product/              # product overview, navigation, timeline, interactions
 │   ├── design/               # mobile implementation notes (shared reference: root docs/design/)
