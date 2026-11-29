@@ -74,7 +74,7 @@ interface SwatchRowProps<T extends ActivityColor> {
 
 /** A color's name for screen readers. */
 export function colourName(color: ActivityColor): string {
-  return isHexColor(color) ? `Custom colour ${color}` : HUE_NAMES[color];
+  return isHexColor(color) ? `Custom color ${color}` : HUE_NAMES[color];
 }
 
 /** The presets row: the nine named colors, the recent custom ones, and the current custom color if it is neither. */
