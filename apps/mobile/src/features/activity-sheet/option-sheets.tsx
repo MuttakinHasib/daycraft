@@ -52,7 +52,7 @@ export function RepeatSheet({ value, onChange, onClose }: RepeatSheetProps) {
   return (
     <View>
       <SubSheetHeader title="Repeat" onClose={onClose} />
-      <View className="px-5 pb-2">
+      <View className="px-page pb-2">
         <Segmented
           options={REPEAT_OPTIONS}
           // A stored "Weekdays" (no longer offered) shows no selection until another is picked.
@@ -72,7 +72,7 @@ export function LocationSheet({ value, onDone, onClose }: LocationSheetProps) {
   return (
     <View>
       <SubSheetHeader title="Location" onClose={onClose} />
-      <View className="gap-4 px-5">
+      <View className="gap-4 px-page">
         <View className="h-12 flex-row items-center gap-2.5 rounded-field bg-sunken px-4">
           <Icon name="pin" size={18} colorClassName="text-ink-subtle" />
           <TextInput

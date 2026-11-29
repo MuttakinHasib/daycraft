@@ -106,7 +106,7 @@ export function WeekStrip({ date, today, markedDate, onBrowse, onSelectDate }: W
   return (
     // ‹ › are 44pt wide: the header's 20pt margin, the 22pt the arrow takes in the row, and 2pt over the empty
     // edge of the nearest day. The row reaches the screen's edges, so the whole target is inside its parent.
-    <View className="-mx-5 mt-4 flex-row items-center">
+    <View className="bleed-page mt-4 flex-row items-center">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Previous week"

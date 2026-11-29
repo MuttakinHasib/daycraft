@@ -19,7 +19,7 @@ export function TabScreen({ title, description, children }: TabScreenProps) {
     <ScrollView
       className="flex-1 bg-canvas"
       contentContainerStyle={{ paddingTop: topInset + TITLE_GAP }}
-      contentContainerClassName="gap-6 px-5 pb-30"
+      contentContainerClassName="gap-6 px-page pb-30"
     >
       <View className="gap-2">
         <Text accessibilityRole="header" className="type-display text-ink">

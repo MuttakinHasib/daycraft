@@ -39,7 +39,7 @@ export function Headline({ step, before, highlight, after, hue, sub }: HeadlineP
   );
 
   return (
-    <Animated.View key={before + highlight} entering={FadeIn.duration(HEAD_FADE_MS)} className="gap-2 px-5">
+    <Animated.View key={before + highlight} entering={FadeIn.duration(HEAD_FADE_MS)} className="gap-2 px-page">
       {step && <Text className="type-label text-ink-subtle uppercase">{step}</Text>}
       <View
         accessible

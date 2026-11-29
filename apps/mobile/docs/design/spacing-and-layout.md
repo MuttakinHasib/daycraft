@@ -10,7 +10,7 @@ Tailwind's default 4pt base (`--spacing: 0.25rem`, rem = 16). Use only these ste
 | `2` | 8 | Gaps inside chips and rows, meta row margin |
 | `3` | 12 | Gap between cards, row-to-row minimum on the timeline, related elements |
 | `4` | 16 | Card padding, standard gap, sheet section gaps (small) |
-| `5` | 20 | **Page padding (phone)**, sheet horizontal padding |
+| `5` | 20 | Gaps and padding inside content. For the side inset of a screen or sheet use `px-page` |
 | `6` | 24 | Section spacing, screen top inset, sheet body gaps |
 | `8` | 32 | **Page padding (desktop)**, sheet footer bottom |
 | `10` | 40 | Large layout spacing |
@@ -25,7 +25,7 @@ No other values in feature code (no 6, 10, 14, 18, 22…). Two exceptions:
 
 | Region | Rule |
 |---|---|
-| Horizontal page padding | 20 (`px-5`) on every screen and sheet |
+| Horizontal page padding | `px-page` on every screen and sheet: 20, or 16 on screens 375 wide or less ([compact phones](../../../../docs/design/design-system.md#compact-phones)). The Plan timeline keeps its own fixed positions |
 | Top of a tab root (Plan, Habits, Goals, More) | content starts 8 below the top inset; the top inset (`useTopInset`) is the safe area less 8, the spare space under the status bar. Onboarding and the design-system page start at the same inset |
 | Sub-screen back row | 16 top, 14 side (the back chevron's own inset makes the text align with the 20 grid), height 40; title follows 4 below |
 | Screen title to subtitle | 4 |

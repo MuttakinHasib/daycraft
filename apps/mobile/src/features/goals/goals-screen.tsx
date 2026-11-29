@@ -24,7 +24,7 @@ export function GoalsScreen() {
       <GoalsHeader goals={goals} today={today} />
       <View className="mt-2 flex-1 overflow-hidden rounded-t-sheet border-t border-line bg-surface">
         {/* The bottom padding lets the last row scroll above the tab bar. */}
-        <ScrollView contentContainerClassName="gap-6 px-5 pt-6 pb-30">
+        <ScrollView contentContainerClassName="gap-6 px-page pt-6 pb-30">
           {goals.length === 0 ? <NoGoals /> : <GoalSectionList goals={goals} today={today} />}
         </ScrollView>
       </View>

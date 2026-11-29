@@ -21,7 +21,7 @@ interface DateHeaderProps {
 export function DateHeader({ date, onPressTitle, accessory, subline, children }: DateHeaderProps) {
   const title = dateTitle(date);
   return (
-    <View className="px-5 pt-2 pb-2">
+    <View className="px-page pt-2 pb-2">
       <View className="flex-row items-center justify-between gap-3">
         <Pressable
           accessibilityRole="button"
