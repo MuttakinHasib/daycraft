@@ -3,22 +3,28 @@ import { daysBetween, type ISODate } from './calendar';
 import type { IconName } from './icon-name';
 import { formatShortDateWithYear } from './timeline/format';
 
-/** A completion marker on a goal (glossary): no dates in v1, only a done flag. */
+/** A completion marker on a goal (glossary). */
 export interface Milestone {
   id: string;
   title: string;
   done: boolean;
+  /** The local date it was marked done; null while open, or when it was done before dates were saved. */
+  completedDate: ISODate | null;
 }
 
-/** What creating a milestone starts from: the sheet's composer row before it has an id. */
+/** What creating a milestone starts from: a sheet row before it has an id. */
 export interface MilestoneInput {
   title: string;
+  /** Absent means not done. */
+  done?: boolean;
 }
 
-/** What editing a goal's milestones may change: a kept id keeps its done flag, an absent id is a new one. */
+/** What editing a goal's milestones may change: a kept id is the same milestone, an absent id is a new one. */
 export interface MilestoneChange {
   id?: string;
   title: string;
+  /** Absent leaves a kept milestone as it was and starts a new one open. */
+  done?: boolean;
 }
 
 /** The icon a new goal starts with, and the one goals saved before goals had icons were given. */
@@ -53,7 +59,7 @@ export interface GoalInput {
 }
 
 /** What editing a goal may change; `targetDate: null` clears the target date, and `milestones` replaces the
- * list in its given order (kept ids keep their done flag). */
+ * list in its given order. */
 export interface GoalChanges {
   title?: string;
   icon?: IconName;
@@ -84,7 +90,7 @@ export function savedGoalDraft<Draft extends GoalDraft>(draft: Draft): Draft {
 // Listed field by field, so two equal drafts always compare equal whatever order their keys are in.
 function writtenFields(draft: GoalDraft): string {
   const { title, icon, hue, targetDate, notes, milestones } = savedGoalDraft(draft);
-  const rows = milestones.map((milestone) => [milestone.id, milestone.title]);
+  const rows = milestones.map((milestone) => [milestone.id, milestone.title, milestone.done ?? false]);
   return JSON.stringify([title, icon, hue, targetDate, notes, rows]);
 }
 

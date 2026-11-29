@@ -129,8 +129,7 @@ export const goal = sqliteTable('goal', {
   updatedAt: text('updated_at').notNull(),
 });
 
-// A goal's milestones (glossary): ordered by position, with no dates in v1. `done` is a flag rather than a
-// timestamp because nothing reads when a milestone was reached. The goal's soft delete hides them with it.
+// A goal's milestones (glossary): ordered by position. The goal's soft delete hides them with it.
 export const goalMilestone = sqliteTable(
   'goal_milestone',
   {
@@ -141,6 +140,8 @@ export const goalMilestone = sqliteTable(
     position: integer('position').notNull(),
     title: text('title').notNull(),
     done: integer('done', { mode: 'boolean' }).notNull().default(false),
+    // The local date it was marked done. Milestones done before this column existed have none, so `done` stays.
+    completedDate: text('completed_date'),
   },
   (table) => [index('goal_milestone_goal_idx').on(table.goalId, table.position)],
 );

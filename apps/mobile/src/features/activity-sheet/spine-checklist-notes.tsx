@@ -32,8 +32,6 @@ interface ChecklistSectionProps {
   addLabel: string;
   hue: ActivityColor;
   items: ChecklistItem[];
-  /** The marks only show what is stored: for a list whose sheet does not save a tick. */
-  marksLocked?: boolean;
   /** Stages the whole list into the caller's draft, blank lines included; saving decides what to drop. */
   onChangeItems: (items: ChecklistItem[]) => void;
   /** A field took focus: the sheet keeps it above the keyboard. */
@@ -47,7 +45,6 @@ interface ChecklistRowProps {
   itemName: string;
   addLabel: string;
   hue: ActivityColor;
-  markLocked: boolean;
   /** Hairline above the row (every row but the first). */
   bordered: boolean;
   onType: (title: string) => void;
@@ -63,24 +60,28 @@ interface ChecklistRowProps {
  * add row turns into an item (same key) React keeps its text field: the cursor and the typed text stay put.
  */
 function ChecklistRow(props: ChecklistRowProps) {
-  const { item, index, itemName, addLabel, hue, markLocked, bordered } = props;
+  const { item, index, itemName, addLabel, hue, bordered } = props;
   const { onType, onToggle, onRemove, onReturn, inputRef, onFocus } = props;
   const colors = useThemeColors();
   const isAdd = item === null;
   const done = item?.done ?? false;
   return (
     <View className={cn('h-14 flex-row items-center gap-3 pl-4', { 'border-t border-line': bordered })}>
-      <View className="size-7 items-center justify-center">
-        {isAdd ? (
+      {isAdd ? (
+        <View className="size-7 items-center justify-center">
           <Icon name="plus" size={18} colorClassName="text-ink-subtle" />
-        ) : (
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: done, disabled: markLocked }}
-            accessibilityLabel={item.title}
-            disabled={markLocked}
-            hitSlop={10}
-            onPress={onToggle}
+        </View>
+      ) : (
+        // A 44pt target around the 28pt circle. The negative margin keeps the row laid out around the circle,
+        // and a hitSlop would stop at a 28pt parent's bounds.
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: done }}
+          accessibilityLabel={item.title || `${itemName} ${index + 1}`}
+          onPress={onToggle}
+          className="-mx-2 size-11 items-center justify-center"
+        >
+          <View
             style={{
               borderColor: done ? colorValue(hue) : colors['line-strong'],
               backgroundColor: done ? colorValue(hue) : undefined,
@@ -88,9 +89,9 @@ function ChecklistRow(props: ChecklistRowProps) {
             className="size-7 items-center justify-center rounded-full border-2"
           >
             {done && <Icon name="check" size={14} strokeWidth={3.2} colorClassName={inkClassOn(hue)} />}
-          </Pressable>
-        )}
-      </View>
+          </View>
+        </Pressable>
+      )}
       <TextInput
         ref={inputRef}
         onFocus={onFocus}
@@ -130,7 +131,7 @@ function ChecklistRow(props: ChecklistRowProps) {
  * an item and a fresh add row appears below it; Return moves to that row; an empty Return closes the keyboard.
  */
 export function ChecklistSection(props: ChecklistSectionProps) {
-  const { title, itemName, addLabel, hue, items, marksLocked = false, onChangeItems, onFieldFocus } = props;
+  const { title, itemName, addLabel, hue, items, onChangeItems, onFieldFocus } = props;
   const addRef = useRef<ComponentRef<typeof TextInput>>(null);
   // The add row's key; the repository gives unknown ids a real id when it saves.
   const [addKey, setAddKey] = useState(nextAddKey);
@@ -148,7 +149,6 @@ export function ChecklistSection(props: ChecklistSectionProps) {
               itemName={itemName}
               addLabel={addLabel}
               hue={hue}
-              markLocked={marksLocked}
               bordered={index > 0}
               onType={(typed) =>
                 onChangeItems(items.map((other, i) => (i === index ? { ...other, title: typed } : other)))
@@ -168,7 +168,6 @@ export function ChecklistSection(props: ChecklistSectionProps) {
             itemName={itemName}
             addLabel={addLabel}
             hue={hue}
-            markLocked={marksLocked}
             bordered={items.length > 0}
             inputRef={addRef}
             onType={(typed) => {

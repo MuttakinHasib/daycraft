@@ -1,0 +1,1 @@
+ALTER TABLE `goal_milestone` ADD `completed_date` text;

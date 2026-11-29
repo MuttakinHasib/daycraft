@@ -29,7 +29,7 @@ import { useNow } from '@/lib/use-now';
 // Seven icons plus ⋯. An icon picked from the full picker takes the last slot.
 const GOAL_ICON_ROW: readonly IconName[] = ['target', 'trophy', 'flag', 'mountain', 'activity', 'cap', 'rocket'];
 
-/** A milestone row as the sheet lists it: the stored done state shows on its mark. */
+/** A milestone row as the sheet lists it, always saying whether its mark is filled. */
 type MilestoneDraft = MilestoneChange & { done: boolean };
 
 interface SheetDraft extends GoalDraft {
@@ -167,7 +167,6 @@ export function GoalSheet({ goal }: GoalSheetProps) {
             addLabel="Add milestone"
             hue={draft.hue}
             items={draft.milestones}
-            marksLocked
             onChangeItems={(milestones) => change({ milestones })}
             onFieldFocus={onFieldFocus}
           />

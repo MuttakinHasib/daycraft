@@ -26,7 +26,7 @@ export interface GoalRepositoryDeps {
 type Listener = () => void;
 
 function toMilestone(row: GoalMilestoneRow): Milestone {
-  return { id: row.id, title: row.title, done: row.done };
+  return { id: row.id, title: row.title, done: row.done, completedDate: row.completedDate as ISODate | null };
 }
 
 function toGoal(row: GoalRow, milestones: Milestone[]): Goal {
@@ -42,16 +42,32 @@ function toGoal(row: GoalRow, milestones: Milestone[]): Goal {
   };
 }
 
+interface Marking {
+  done: boolean;
+  /** The row as stored; absent for a new milestone. */
+  stored?: GoalMilestoneRow;
+  today: ISODate;
+}
+
+type Mark = Pick<GoalMilestoneRow, 'done' | 'completedDate'>;
+
+/** What a milestone's row stores once it is marked: staying done keeps the stored date, even a missing one. */
+function markOf({ done, stored, today }: Marking): Mark {
+  if (!done) return { done, completedDate: null };
+  return { done, completedDate: stored?.done ? stored.completedDate : today };
+}
+
 interface MilestoneEdit {
   goalId: string;
   changes: readonly MilestoneChange[];
+  today: ISODate;
   newId: () => string;
   tx: AppDatabase;
 }
 
-/** Rewrites the goal's milestones to the edit's list, in its order: a kept id keeps its done flag, an absent id
- * is a new open milestone, and a row that left the list is gone. */
-function applyMilestoneChanges({ goalId, changes, newId, tx }: MilestoneEdit): void {
+/** Rewrites the goal's milestones to the edit's list, in its order: a kept id is the same milestone, an absent id
+ * is a new one, and a row that left the list is gone. */
+function applyMilestoneChanges({ goalId, changes, today, newId, tx }: MilestoneEdit): void {
   const current = tx.select().from(goalMilestone).where(eq(goalMilestone.goalId, goalId)).all();
   const byId = new Map(current.map((row) => [row.id, row]));
   const keptIds = new Set(changes.flatMap((change) => (change.id ? [change.id] : [])));
@@ -59,13 +75,13 @@ function applyMilestoneChanges({ goalId, changes, newId, tx }: MilestoneEdit): v
     if (!keptIds.has(row.id)) tx.delete(goalMilestone).where(eq(goalMilestone.id, row.id)).run();
   }
   changes.forEach((change, position) => {
-    const kept = change.id ? byId.get(change.id) : undefined;
-    if (kept) {
-      tx.update(goalMilestone).set({ title: change.title, position }).where(eq(goalMilestone.id, kept.id)).run();
+    const stored = change.id ? byId.get(change.id) : undefined;
+    const done = change.done ?? stored?.done ?? false;
+    const values = { position, title: change.title, ...markOf({ done, stored, today }) };
+    if (stored) {
+      tx.update(goalMilestone).set(values).where(eq(goalMilestone.id, stored.id)).run();
     } else {
-      tx.insert(goalMilestone)
-        .values({ id: newId(), goalId, position, title: change.title, done: false })
-        .run();
+      tx.insert(goalMilestone).values({ id: newId(), goalId, ...values }).run();
     }
   });
 }
@@ -78,12 +94,15 @@ export interface GoalRepository {
   readGoal(id: string): Goal | null;
   /**
    * Applies the changes to the goal; `targetDate: null` clears the target date, and `milestones` replaces the
-   * list in its given order, keeping a kept id's done flag.
+   * list in its given order. A kept milestone that stays done keeps its completed date.
    */
   update(id: string, changes: GoalChanges): Goal;
   /** Soft delete: sets the goal's `deleted_date`, so it and its milestones stop listing; the data is kept. */
   softDeleteGoal(id: string): void;
-  /** Flips one milestone's done flag. Returns whether it is done after the toggle, for the caller's toast. */
+  /**
+   * Marks one milestone done, completed today, or not done, with no date. Returns whether it is done after the
+   * toggle, for the caller's toast.
+   */
   toggleMilestone(id: string): boolean;
   /** Calls `listener` after every write. Returns the function that stops it. */
   subscribe(listener: Listener): () => void;
@@ -95,8 +114,9 @@ export function createGoalRepository(db: AppDatabase, deps: GoalRepositoryDeps):
 
   return {
     create(input) {
-      // One clock read, so `createdAt` and `createdDate` cannot disagree across midnight.
+      // One clock read, so the creation and completion dates cannot disagree across midnight.
       const now = deps.now();
+      const today = todayISO(now);
       const row: GoalRow = {
         id: deps.newId(),
         title: input.title,
@@ -104,7 +124,7 @@ export function createGoalRepository(db: AppDatabase, deps: GoalRepositoryDeps):
         hue: input.hue,
         targetDate: input.targetDate ?? null,
         notes: input.notes,
-        createdDate: todayISO(now),
+        createdDate: today,
         deletedDate: null,
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
@@ -114,7 +134,7 @@ export function createGoalRepository(db: AppDatabase, deps: GoalRepositoryDeps):
         goalId: row.id,
         position,
         title: milestone.title,
-        done: false,
+        ...markOf({ done: milestone.done ?? false, today }),
       }));
       db.transaction((tx) => {
         tx.insert(goal).values(row).run();
@@ -164,16 +184,16 @@ export function createGoalRepository(db: AppDatabase, deps: GoalRepositoryDeps):
     toggleMilestone(id) {
       const row = db.select().from(goalMilestone).where(eq(goalMilestone.id, id)).get();
       if (!row) throw new Error(`No milestone ${id}`);
-      const done = !row.done;
-      db.update(goalMilestone).set({ done }).where(eq(goalMilestone.id, id)).run();
+      const mark = markOf({ done: !row.done, stored: row, today: todayISO(deps.now()) });
+      db.update(goalMilestone).set(mark).where(eq(goalMilestone.id, id)).run();
       notify();
-      return done;
+      return mark.done;
     },
 
     update(id, changes) {
-      const now = deps.now().toISOString();
+      const now = deps.now();
       db.transaction((tx) => {
-        const values: Partial<GoalRow> = { updatedAt: now };
+        const values: Partial<GoalRow> = { updatedAt: now.toISOString() };
         if (changes.title !== undefined) values.title = changes.title;
         if (changes.icon !== undefined) values.icon = changes.icon;
         if (changes.hue !== undefined) values.hue = changes.hue;
@@ -181,7 +201,8 @@ export function createGoalRepository(db: AppDatabase, deps: GoalRepositoryDeps):
         if (changes.targetDate !== undefined) values.targetDate = changes.targetDate;
         tx.update(goal).set(values).where(eq(goal.id, id)).run();
         if (changes.milestones !== undefined) {
-          applyMilestoneChanges({ goalId: id, changes: changes.milestones, newId: deps.newId, tx });
+          const { milestones } = changes;
+          applyMilestoneChanges({ goalId: id, changes: milestones, today: todayISO(now), newId: deps.newId, tx });
         }
       });
       notify();
