@@ -1,7 +1,7 @@
 import type { ActivityColor, IconName } from '@daycraft/domain';
 import { TextInput, View } from 'react-native';
 
-import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD } from '@/components/ui';
+import { asOneParagraph, colorValue, Icon, inkClassOn } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
 
 interface IdentityRowProps {
@@ -17,20 +17,23 @@ interface IdentityRowProps {
 export function IdentityRow({ hue, icon, title, placeholder, onChangeTitle }: IdentityRowProps) {
   const colors = useThemeColors();
   return (
-    <View className="h-14 flex-row items-center gap-3 rounded-field bg-sunken pl-2 pr-4">
+    <View className="min-h-14 flex-row items-center gap-3 rounded-field bg-sunken pl-2 pr-4">
       <View style={{ backgroundColor: colorValue(hue) }} className="size-11 items-center justify-center rounded-full">
         <Icon name={icon} size={22} colorClassName={inkClassOn(hue)} />
       </View>
       <TextInput
         accessibilityLabel="Title"
         value={title}
-        onChangeText={onChangeTitle}
+        onChangeText={(text) => onChangeTitle(asOneParagraph(text))}
+        // Wraps instead of crowding a long title into the tile, and grows the tile with it.
+        multiline
+        scrollEnabled={false}
+        submitBehavior="blurAndSubmit"
         autoFocus={title === ''}
         placeholder={placeholder}
         placeholderTextColor={colors['ink-subtle']}
         returnKeyType="done"
-        style={ONE_LINE_FIELD}
-        className="h-full min-w-0 flex-1 type-activity font-sans-semibold text-ink"
+        className="min-w-0 flex-1 pt-3.75 pb-4.25 type-activity font-sans-semibold text-ink"
       />
     </View>
   );

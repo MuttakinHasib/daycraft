@@ -2,7 +2,7 @@ import type { ActivityColor } from '@daycraft/domain';
 import { useRef, useState, type ComponentRef, type Ref } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD, SectionLabel } from '@/components/ui';
+import { asOneParagraph, colorValue, Icon, inkClassOn, SectionLabel } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
@@ -68,7 +68,7 @@ function ChecklistRow(props: ChecklistRowProps) {
   const isAdd = item === null;
   const done = item?.done ?? false;
   return (
-    <View className={cn('h-14 flex-row items-center gap-3 pl-4', { 'border-t border-line': bordered })}>
+    <View className={cn('min-h-14 flex-row items-center gap-3 pl-4', { 'border-t border-line': bordered })}>
       {isAdd ? (
         <View className="size-7 items-center justify-center">
           <Icon name="plus" size={18} colorClassName="text-ink-subtle" />
@@ -99,15 +99,17 @@ function ChecklistRow(props: ChecklistRowProps) {
         onFocus={onFocus}
         accessibilityLabel={isAdd ? addLabel : `${itemName} ${index + 1}`}
         defaultValue={item?.title}
-        onChangeText={onType}
+        onChangeText={(text) => onType(asOneParagraph(text))}
+        // Wraps instead of clipping a long line, and grows the row with it.
+        multiline
+        scrollEnabled={false}
         onSubmitEditing={onReturn}
         // Return on an item goes on to the add row; Return on the empty add row closes the keyboard.
         submitBehavior={isAdd ? 'blurAndSubmit' : 'submit'}
         returnKeyType={isAdd ? 'done' : 'next'}
         placeholder={addLabel}
         placeholderTextColor={colors['ink-subtle']}
-        style={ONE_LINE_FIELD}
-        className={cn('h-14 flex-1 type-activity', {
+        className={cn('flex-1 pt-3.75 pb-4.25 type-activity', {
           'text-ink': !done,
           'text-ink-muted line-through': done,
         })}
