@@ -55,13 +55,13 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
       </View>
       <View className="gap-4 px-5 pb-1 pt-4">
         <View className="h-11 flex-row items-center gap-2.5 rounded-full bg-ink/8 px-4">
-          <Icon name="search" size={16} colorClassName="text-ink-subtle" />
+          <Icon name="search" size={16} colorClassName="text-ink-muted" />
           <TextInput
             accessibilityLabel="Search icons"
             value={query}
             onChangeText={setQuery}
             placeholder="Search"
-            placeholderTextColor={colors['ink-subtle']}
+            placeholderTextColor={colors['ink-muted']}
             returnKeyType="search"
             style={ONE_LINE_FIELD}
             className="h-full flex-1 type-body text-ink"

@@ -55,6 +55,8 @@ interface DayGridProps {
   selected: ISODate;
   today: ISODate;
   onPick: (date: ISODate) => void;
+  /** On `elevated`, where the weekday names and neighbouring days need more contrast. */
+  elevated: boolean;
 }
 
 interface MonthYearWheelProps {
@@ -64,7 +66,7 @@ interface MonthYearWheelProps {
 }
 
 /** The month's days in weeks, with hue dots; days of the neighbouring months are dimmed. */
-function DayGrid({ shown, selected, today, onPick }: DayGridProps) {
+function DayGrid({ shown, selected, today, onPick, elevated }: DayGridProps) {
   const dates = monthGrid(shown);
   const dots = useWeekDots(dates);
   const weeks = Array.from({ length: dates.length / 7 }, (_, week) => dates.slice(week * 7, week * 7 + 7));
@@ -72,7 +74,13 @@ function DayGrid({ shown, selected, today, onPick }: DayGridProps) {
     <View>
       <View className="flex-row">
         {WEEKDAY_SHORT.map((weekday) => (
-          <Text key={weekday} className="flex-1 text-center type-meta font-sans-medium text-ink-subtle">
+          <Text
+            key={weekday}
+            className={cn('flex-1 text-center type-meta font-sans-medium', {
+              'text-ink-subtle': !elevated,
+              'text-ink-muted': elevated,
+            })}
+          >
             {weekday}
           </Text>
         ))}
@@ -91,7 +99,10 @@ function DayGrid({ shown, selected, today, onPick }: DayGridProps) {
                 accessibilityState={{ selected: isSelected }}
                 accessibilityLabel={`${monthName(month)} ${day}${isToday ? ', today' : ''}`}
                 onPress={() => onPick(date)}
-                className={cn('h-13 flex-1 items-center gap-0.5 pt-1 active:opacity-70', { 'opacity-40': !inMonth })}
+                className={cn('h-13 flex-1 items-center gap-0.5 pt-1 active:opacity-70', {
+                  'opacity-40': !inMonth && !elevated,
+                  'opacity-65': !inMonth && elevated,
+                })}
               >
                 <View
                   className={cn('size-9 items-center justify-center rounded-full', {
@@ -197,7 +208,7 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear
           {months ? (
             <MonthYearWheel shown={shown} today={today} onChange={setShown} />
           ) : (
-            <DayGrid shown={shown} selected={selected} today={today} onPick={onPick} />
+            <DayGrid elevated={elevated} shown={shown} selected={selected} today={today} onPick={onPick} />
           )}
         </Animated.View>
       </GestureDetector>

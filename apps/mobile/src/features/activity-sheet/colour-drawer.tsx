@@ -119,7 +119,7 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
         >
           <Icon name={icon} size={22} colorClassName={inkClassOn(picked)} />
         </View>
-        <SectionLabel>Presets</SectionLabel>
+        <SectionLabel muted>Presets</SectionLabel>
       </View>
       <View className="flex-row flex-wrap gap-y-3 px-5">
         {presets.map((preset) => (
