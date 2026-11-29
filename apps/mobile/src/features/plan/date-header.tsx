@@ -4,6 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Icon } from '@/components/ui';
 
+const TITLE_SLOP = { top: 7, bottom: 7 };
+
 interface DateHeaderProps {
   /** The date the title names. */
   date: ISODate;
@@ -25,6 +27,8 @@ export function DateHeader({ date, onPressTitle, accessory, subline, children }:
           accessibilityRole="button"
           accessibilityLabel={`${title.monthDay}, ${title.year}. Choose a date`}
           onPress={onPressTitle}
+          // The title line is about 31pt tall.
+          hitSlop={TITLE_SLOP}
           className="shrink flex-row items-center gap-1.5 active:opacity-70"
         >
           <Text

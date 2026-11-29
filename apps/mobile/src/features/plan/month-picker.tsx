@@ -36,6 +36,8 @@ const PickerView = {
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
 type PickerView = (typeof PickerView)[keyof typeof PickerView];
 
+const TITLE_SLOP = { top: 10, bottom: 10 };
+
 interface MonthPickerProps {
   /** `elevated` instead of `surface`, for the picker nested over another sheet. */
   elevated?: boolean;
@@ -185,6 +187,8 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, elevate
               : `${monthName(shown.month)} ${shown.year}. Choose a month and year`
           }
           onPress={() => setView(months ? PickerView.DAYS : PickerView.MONTHS)}
+          // The title line is under 30pt tall.
+          hitSlop={TITLE_SLOP}
           className="flex-row items-center gap-1 active:opacity-70"
         >
           <Text className="type-heading text-ink">
