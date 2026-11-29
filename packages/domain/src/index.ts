@@ -139,13 +139,16 @@ export {
   type ValidationResult,
 } from './timeline/editor';
 export {
+  dateSummary,
   dateTitle,
   formatClock,
   formatDuration,
   formatGutterTime,
   formatHour,
+  formatMonthDay,
   formatRange,
   formatRelativeDate,
+  formatSchedule,
   formatShortDate,
   formatShortDateWithYear,
   formatShortDuration,
@@ -153,6 +156,14 @@ export {
   monthName,
   type DateTitle,
 } from './timeline/format';
+export {
+  clampEnd,
+  clampStart,
+  derivedDuration,
+  durationChip,
+  endClockParts,
+  endMinutesFromParts,
+} from './timeline/schedule';
 export {
   layoutDay,
   mapTimeToY,
@@ -170,7 +181,7 @@ export {
   type TimelineRow,
 } from './timeline/layout';
 export { ColorScheme, isThemePreference, resolveColorScheme, ThemePreference } from './theme';
-export { ICON_CATEGORIES, searchIcons, suggestIcons, type IconCategory } from './icon-catalog';
+export { ICON_CATEGORIES, iconLabel, searchIcons, suggestIcons, type IconCategory } from './icon-catalog';
 export {
   changeSummary,
   EditScope,
@@ -179,10 +190,20 @@ export {
   occurrenceId,
   parseRule,
   RepeatFrequency,
+  repeatForWeekdays,
+  repeatInputSummary,
   repeatOf,
+  repeatSummary,
   ruleFor,
+  ruleForInput,
+  ruleForWeekdays,
   templateChanged,
+  weekdayName,
+  weekdaySetSummary,
+  weekdaysForRule,
+  weekdaysOf,
   type OccurrenceRange,
+  type RepeatInput,
   type RepeatRule,
 } from './repeat';
 export {

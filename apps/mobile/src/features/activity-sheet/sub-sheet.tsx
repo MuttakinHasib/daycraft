@@ -23,7 +23,7 @@ interface SubSheetHeaderProps {
 }
 
 /**
- * A small sheet over the activity sheet (date, time, repeat, priority, colour, location): a card that floats
+ * A small sheet over the activity sheet (date, time, repeat, colour, location): a card that floats
  * inset from the screen edges with all corners rounded, over a scrim. Tapping the scrim closes it. Sheets can
  * stack (a second one opens over the first). Reduce Motion drops the slide (Reanimated follows the system).
  */
@@ -72,7 +72,7 @@ export function SubSheetHeader({ title, onClose, aside }: SubSheetHeaderProps) {
         {title}
       </Text>
       {aside}
-      <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} />
+      <IconButton touchOnTop icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} />
     </View>
   );
 }

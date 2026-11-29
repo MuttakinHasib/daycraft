@@ -61,7 +61,7 @@ export function HabitSheet({ habit }: HabitSheetProps) {
         <Text accessibilityRole="header" className="type-heading text-ink">
           {habit ? 'Edit habit' : 'New habit'}
         </Text>
-        <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={() => router.back()} />
+        <IconButton touchOnTop icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={() => router.back()} />
       </View>
       <View className="flex-row items-center gap-4 px-5 pt-6">
         <Pressable
@@ -96,6 +96,7 @@ export function HabitSheet({ habit }: HabitSheetProps) {
         {frequency === HabitFrequency.WEEKLY && (
           <View className="flex-row items-center justify-center gap-6 py-1">
             <IconButton
+              touchOnTop
               icon="minus"
               size={IconButtonSize.LG}
               accessibilityLabel="One day less a week"
@@ -103,6 +104,7 @@ export function HabitSheet({ habit }: HabitSheetProps) {
             />
             <Text className="type-activity font-sans-semibold text-ink">{target}× a week</Text>
             <IconButton
+              touchOnTop
               icon="plus"
               size={IconButtonSize.LG}
               accessibilityLabel="One day more a week"

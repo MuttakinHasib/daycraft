@@ -19,6 +19,8 @@ export type ChipSize = (typeof ChipSize)[keyof typeof ChipSize];
 export const ChipTone = {
   /** `sunken` with `ink-muted` text. */
   NEUTRAL: 'neutral',
+  /** Neutral on an `elevated` background: translucent `ink` with `ink-muted` text. */
+  TRANSLUCENT: 'translucent',
   /** `accent` with `on-accent` text: the one action in a place, such as **+ Plan this day**. */
   ACCENT: 'accent',
   /** `accent-soft` with `accent-text`, such as the Today chip. */
@@ -51,10 +53,11 @@ export function Chip({
   children,
 }: ChipProps) {
   const neutral = !selected && tone === ChipTone.NEUTRAL;
+  const translucent = !selected && tone === ChipTone.TRANSLUCENT;
   const accent = !selected && tone === ChipTone.ACCENT;
   const accentSoft = !selected && tone === ChipTone.ACCENT_SOFT;
   const textColor = cn({
-    'text-ink-muted': neutral,
+    'text-ink-muted': neutral || translucent,
     'text-canvas': selected,
     'text-on-accent': accent,
     'text-accent-text': accentSoft,
@@ -70,6 +73,7 @@ export function Chip({
         'h-9 gap-1.5 px-4': size === ChipSize.MD,
         'h-8 gap-1 px-3': size === ChipSize.SM,
         'bg-sunken': neutral,
+        'bg-ink/8': translucent,
         'bg-ink': selected,
         'bg-accent': accent,
         'bg-accent-soft': accentSoft,

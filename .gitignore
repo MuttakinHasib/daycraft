@@ -50,3 +50,4 @@ yarn-error.log*
 *.test.ts
 *.test.tsx
 __snapshots__/
+*.pen

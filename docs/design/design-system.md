@@ -21,7 +21,7 @@ They change with the theme. Use them as `bg-*`, `text-*` and `border-*`.
 | `surface` | Sheets, panels, the Plan timeline panel |
 | `card` | Cards, list groups, habit and goal cards, info blocks. A light-gray fill, no border |
 | `sunken` | Chips, segmented track, fields on surface, tags, kanban columns, nav hover |
-| `elevated` | Floating tab bar (dark veil), menus |
+| `elevated` | Floating tab bar (dark veil), menus, picker sheets nested over another sheet (mobile) |
 | `raised` | The selected thumb on a `sunken` track (segmented controls). White in light. In dark it is #424242, so the thumb is distinct from the #292929 track; `ink` on it passes 4.5:1 |
 | `line` | Hairlines, hour lines, row separators (cards have no border) |
 | `line-strong` | Dashed spine, unchecked checkbox borders, grabber |
@@ -108,10 +108,20 @@ Weights in use: 400, 500, 600 (700 and 800 stay embedded for edge cases but no p
 Surfaces are flat and separate by fill (white `surface`, gray `card`), not by borders. Only things that float get a shadow.
 
 - `shadow-float`: sheets, dialogs, toast, floating menus.
-- **Glass** (`glass` token) is for the phone tab bar only. Its veil is `surface` at 88% (light) or `elevated` at 82% (dark) over a blur (CSS `blur(20px) saturate(160%)`), opaque enough that bright blocks don't show through. It has a 1px hairline rim (ink 7% light, white 9% dark), a brighter 1px top highlight and a two-layer soft shadow. A `canvas` fade sits behind the bar, 128 tall and solid for its lower 30%, so content fades out before it reaches the bar. On iOS 26 the system's Liquid Glass replaces the pill.
+- **Glass** (`glass` token) is for things that float over content: the phone tab bar and every Liquid Glass button. Its veil is `surface` at 88% (light) or `elevated` at 82% (dark) over a blur (CSS `blur(20px) saturate(160%)`), opaque enough that bright blocks don't show through. It has a 1px hairline rim (ink 7% light, white 9% dark), a brighter 1px top highlight and a two-layer soft shadow. A `canvas` fade sits behind the bar, 128 tall and solid for its lower 30%, so content fades out before it reaches the bar. On iOS 26 the system's Liquid Glass replaces the pill.
 - `shadow-lift`: a capsule while it is dragged.
 - `shadow-thumb`: the selected thumb on a `sunken` track (segmented controls). A soft drop in light; in dark a 6% white top highlight and a deeper drop. Mobile applies `shadows.thumb[scheme]` as a style.
 - The tab bar has one colored element: the + is a 56 `accent` circle with a white icon, an inset top highlight and a soft accent glow (`glass.plus`), floating beside the pill. The active tab is a translucent ink pill (`glass.selection`, ink 7% light, white 11% dark) with an `ink` icon and label. Inactive tabs are `ink-subtle`. See [ADR-0009](../adr/0009-tab-bar-plus-beside-the-pill.md).
+
+## Liquid Glass controls
+
+Every button-like chrome control — icon buttons (×, ⋯, ‹ ›), text buttons (Today, Cancel), button groups, the ⋯ more-menu — and every sheet CTA ("Set time", "Continue") is a Liquid Glass button ([ADR-0010](../adr/0010-liquid-glass-buttons-for-chrome.md)). Chips, segmented controls and check rings stay flat.
+
+- **iOS 26+**: the system's native glass (`@expo/ui`), interactive — the system draws the press morph. Below iOS 26 the system's `bordered` button takes over. Primary CTAs use the prominent glass, tinted `accent`.
+- **Android**: the glass recipe drawn in React Native — `glass` veil over a real background blur on Android 12+ (API 31), the veil alone below it, plus the 1 px rim and top highlight. Press is scale 0.96.
+- **Web**: the same recipe in CSS (`backdrop-filter`).
+
+Glass buttons float over content, so their veil follows the Glass rules above: mostly opaque, never a hue — an `accent` tint only on primary CTAs.
 
 ## Motion
 

@@ -11,7 +11,7 @@ export const ICON_CATEGORIES: readonly IconCategory[] = [
   { key: 'day', label: 'Daily rhythm', icons: ['check', 'alarm', 'sun', 'moon'] },
   { key: 'health', label: 'Health and fitness', icons: ['run', 'dumbbell', 'heart', 'drop', 'wind', 'leaf'] },
   { key: 'food', label: 'Food and home', icons: ['coffee', 'utensils', 'cart', 'home'] },
-  { key: 'work', label: 'Work and study', icons: ['laptop', 'briefcase', 'doc', 'pen', 'book', 'cap'] },
+  { key: 'work', label: 'Work and study', icons: ['laptop', 'briefcase', 'doc', 'pen', 'book', 'cap', 'list-plus'] },
   { key: 'people', label: 'Calls and media', icons: ['phone', 'video', 'music', 'spark'] },
 ];
 
@@ -73,4 +73,38 @@ export function searchIcons(query: string): readonly IconName[] {
   return ACTIVITY_ICONS.filter(
     (icon) => icon.startsWith(term) || (KEYWORDS[icon] ?? []).some((keyword) => keyword.startsWith(term)),
   );
+}
+
+// What VoiceOver says for each activity icon; interface icons fall back to their design name.
+const ICON_LABELS: Partial<Record<IconName, string>> = {
+  'list-plus': 'Task',
+  check: 'Check',
+  alarm: 'Alarm',
+  sun: 'Sun',
+  moon: 'Moon',
+  run: 'Running',
+  dumbbell: 'Weights',
+  coffee: 'Coffee',
+  utensils: 'Meal',
+  book: 'Reading',
+  cap: 'Study',
+  laptop: 'Laptop',
+  video: 'Video call',
+  doc: 'Document',
+  phone: 'Phone call',
+  pen: 'Writing',
+  heart: 'Heart',
+  leaf: 'Nature',
+  drop: 'Water',
+  wind: 'Breathing',
+  cart: 'Shopping',
+  home: 'Home',
+  music: 'Music',
+  briefcase: 'Work',
+  spark: 'Idea',
+};
+
+/** The accessible name of an icon: its plain-language label, or its design name when it has none. */
+export function iconLabel(icon: IconName): string {
+  return ICON_LABELS[icon] ?? icon;
 }

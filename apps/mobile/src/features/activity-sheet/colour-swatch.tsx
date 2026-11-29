@@ -1,0 +1,46 @@
+import type { ActivityColor } from '@daycraft/domain';
+import * as Haptics from 'expo-haptics';
+import { Pressable, View } from 'react-native';
+
+import { colorValue } from '@/components/ui';
+import { cn } from '@/lib/cn';
+
+import { colourName } from './colour-sheets';
+
+// The slop brings the 32pt swatch to a 44pt target.
+export const SWATCH_SLOP = 6;
+
+interface ColourSwatchProps {
+  color: ActivityColor;
+  selected: boolean;
+  onPress: () => void;
+  /** On the color picker's `elevated` background, so the ring's band matches what is behind it. */
+  elevated?: boolean;
+}
+
+/** The selection ring sits inside the swatch, so picking never changes its size. */
+export function ColourSwatch({ color, selected, onPress, elevated = false }: ColourSwatchProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={colourName(color)}
+      accessibilityState={{ selected }}
+      hitSlop={SWATCH_SLOP}
+      onPress={() => {
+        if (!selected) void Haptics.selectionAsync();
+        onPress();
+      }}
+      style={{ backgroundColor: colorValue(color) }}
+      className="size-8 rounded-full"
+    >
+      {selected && (
+        <View
+          className={cn('absolute inset-0.5 rounded-full border-2', {
+            'border-surface': !elevated,
+            'border-elevated': elevated,
+          })}
+        />
+      )}
+    </Pressable>
+  );
+}

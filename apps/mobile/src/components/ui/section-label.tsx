@@ -1,9 +1,17 @@
 import { Text } from 'react-native';
 
+import { cn } from '@/lib/cn';
+
 interface SectionLabelProps {
   children: string;
+  /** `ink-muted`, for an `elevated` background, where `ink-subtle` falls under 4.5:1 in dark. */
+  muted?: boolean;
 }
 
-export function SectionLabel({ children }: SectionLabelProps) {
-  return <Text className="type-label uppercase text-ink-subtle">{children}</Text>;
+export function SectionLabel({ children, muted = false }: SectionLabelProps) {
+  return (
+    <Text className={cn('type-label uppercase', { 'text-ink-subtle': !muted, 'text-ink-muted': muted })}>
+      {children}
+    </Text>
+  );
 }

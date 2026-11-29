@@ -60,11 +60,17 @@ One ladder. Components that do the same job share a height.
 | 64 | `h-16` | Floating tab bar |
 | 52 | `h-13` | Primary/secondary buttons (sheet footers), list rows (min) |
 | 48 | `h-12` | Inputs/fields, capsule (min, and width), subtask rows |
-| 44 | `h-11` | Medium buttons (in cards), steppers, habit check button, mood circles, editor icon cells, **minimum touch target** |
+| 44 | `h-11` | Medium buttons (in cards), steppers, habit check button, mood circles, icon picker grid cells, **minimum touch target** |
 | 40 | `size-10` | Icon buttons, habit card icon, project tile, back row |
 | 36 | `h-9` | Chips, week-strip date circle, Inbox add button |
-| 32 | `h-8` | Small chips (in cards and on the timeline), small icon buttons, segment buttons, color swatches, More tiles, agenda icon |
+| 32 | `h-8` | Small chips (in cards and on the timeline), small icon buttons, segment buttons, color swatches, activity sheet ICON row circles, More tiles, agenda icon |
 | 24 | `h-6` | Tags, check ring (`hitSlop` 10 makes a 44 target), routine step numbers |
+
+### Activity sheet spine
+
+Sections sit 16 apart (`gap-4`), with each label 8 above its content (`gap-2`). The ICON and COLOR rows share the cards' 20pt insets and spread their cells evenly. Each row has ten cells, nine choices and a dashed button, so their columns line up. Every circle is 32pt, with a 16pt glyph and `hitSlop` up to 44. The picked color draws a 2pt `surface` ring inside the swatch, 2pt from its edge. The identity row is 56 tall with a 44pt tile.
+
+Picker sheets (date, time, repeat, color, icon) sit on `elevated` with no grabber, with 20 above the header. Their fills are translucent ink (`bg-ink/8`, `ChipTone.TRANSLUCENT`). They keep the native home-indicator zone clear and add 8 below the last control (`Drawer`). Don't pull the body down into that zone. Color presets use the COLOR row's swatch. Every sheet header button is 44pt (`IconButtonSize.LG`).
 
 ## Content density
 

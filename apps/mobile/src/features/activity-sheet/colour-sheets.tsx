@@ -13,17 +13,18 @@ import {
   type IconName,
 } from '@daycraft/domain';
 import { useState } from 'react';
+import * as Haptics from 'expo-haptics';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { Capsule, colorValue, Icon, IconButton, IconButtonSize, inkClassOn } from '@/components/ui';
+import { Capsule, colorValue, Icon, IconButton, IconButtonSize, inkClassOn, ONE_LINE_FIELD } from '@/components/ui';
 import { useUsedCustomColors } from '@/data/activity-store';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
-import { ColourSlider } from './colour-slider';
+import { ColourSlider, RAINBOW } from './colour-slider';
+import { IconCell } from './icon-cell';
 import { SubSheetHeader } from './sub-sheet';
 
-const ICON_CELL_WIDTH = `${100 / 6}%` as const;
 const NAMED_COLOURS = Object.values(ActivityHue);
 
 export const HUE_NAMES: Record<ActivityHue, string> = {
@@ -77,13 +78,6 @@ interface HueSheetProps {
   onClose: () => void;
 }
 
-interface IconCellProps {
-  icon: IconName;
-  color: ActivityColor;
-  selected: boolean;
-  onPress: () => void;
-}
-
 /** A color's name for screen readers. */
 export function colourName(color: ActivityColor): string {
   return isHexColor(color) ? `Custom colour ${color}` : HUE_NAMES[color];
@@ -104,7 +98,10 @@ function Swatch({ color, selected, onPress }: SwatchProps) {
       accessibilityLabel={colourName(color)}
       accessibilityState={{ selected }}
       hitSlop={4}
-      onPress={onPress}
+      onPress={() => {
+        if (!selected) void Haptics.selectionAsync();
+        onPress();
+      }}
       className={cn('size-10 items-center justify-center rounded-full border-2', {
         'border-ink': selected,
         'border-transparent': !selected,
@@ -143,23 +140,6 @@ export function HueSheet({ hue, onChange, onClose }: HueSheetProps) {
   );
 }
 
-function IconCell({ icon, color, selected, onPress }: IconCellProps) {
-  return (
-    <View style={{ width: ICON_CELL_WIDTH }} className="items-center">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={icon}
-        accessibilityState={{ selected }}
-        onPress={onPress}
-        style={selected ? { backgroundColor: colorValue(color) } : undefined}
-        className={cn('size-11 items-center justify-center rounded-full', { 'bg-sunken': !selected })}
-      >
-        <Icon name={icon} size={20} colorClassName={selected ? inkClassOn(color) : 'text-ink-muted'} />
-      </Pressable>
-    </View>
-  );
-}
-
 /**
  * "Colour & icon": a row of colors (⋯ for a custom one), icons suggested from the title, icon categories, a search
  * field and the icon grid. Choices apply at once.
@@ -180,7 +160,7 @@ export function ColourIconSheet({ color, icon, title, onChange, onCustom, onClos
         onClose={onClose}
         aside={
           onCustom && (
-            <IconButton icon="more" size={IconButtonSize.LG} accessibilityLabel="Custom colour" onPress={onCustom} />
+            <IconButton touchOnTop icon="more" size={IconButtonSize.LG} accessibilityLabel="Custom colour" onPress={onCustom} />
           )
         }
       />
@@ -238,7 +218,7 @@ export function ColourIconSheet({ color, icon, title, onChange, onCustom, onClos
             placeholder="Search"
             placeholderTextColor={colors['ink-subtle']}
             returnKeyType="search"
-            style={{ lineHeight: 0 }}
+            style={ONE_LINE_FIELD}
             className="h-full flex-1 type-body text-ink"
           />
         </View>
@@ -277,8 +257,6 @@ function fromShade(hue: number, shade: number): HexColor {
       : { s: 1 - ((shade - 0.5) / 0.5) * (1 - PALE_SATURATION), v: 1 };
   return toHexColor(hexFromHsv({ h: hue, ...sv })) ?? '#000000';
 }
-
-const RAINBOW = 'linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)';
 
 /**
  * "Choose a colour": a hue slider, a shade slider and a hex field, a preview capsule, and presets (the nine named
@@ -339,7 +317,7 @@ export function CustomColourSheet({ color, icon, onChange, onClose }: CustomColo
               autoCorrect={false}
               maxLength={6}
               placeholderTextColor={colors['ink-subtle']}
-              style={{ lineHeight: 0, fontVariant: ['tabular-nums'] }}
+              style={{ ...ONE_LINE_FIELD, fontVariant: ['tabular-nums'] }}
               className="w-18 type-control text-ink"
             />
           </View>

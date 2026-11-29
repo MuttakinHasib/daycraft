@@ -1,10 +1,13 @@
+import { ActivityKind } from '@daycraft/domain';
 import { router, Stack, useRootNavigationState, type NativeStackNavigationOptions } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
 import { ToastProvider } from '@/components/ui';
+import { activityRepository } from '@/data/activity-store';
 import { MigrationsGate } from '@/data/migrations-gate';
 import {
   addFocusEndResponseListener,
@@ -30,8 +33,21 @@ const ACTIVITY_SHEET: NativeStackNavigationOptions = {
 // Focus is full-screen, outside the tabs: the tab bar is hidden and × returns to Plan (navigation-and-modules).
 const FOCUS_MODAL: NativeStackNavigationOptions = { presentation: 'fullScreenModal' };
 
+interface ActivityRouteParams {
+  id?: string;
+  /** Sent by the opener, so the presentation holds after the activity is deleted. */
+  kind?: ActivityKind;
+}
+
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
+  const reduceMotion = useReducedMotion();
+  // The task sheet is a transparent modal over a dimmed Plan, with its own discard guard.
+  // The route fades so the scrim stays put while the sheet slides up.
+  const createSheet: NativeStackNavigationOptions = {
+    presentation: 'transparentModal',
+    animation: reduceMotion ? 'none' : 'fade',
+  };
   const navigationKey = useRootNavigationState()?.key;
   // The first launch opens onboarding under the splash, so it is there when the splash fades.
   // Opened once per launch: the navigation state can report ready more than once.
@@ -82,14 +98,35 @@ function RootStack() {
     sheetAllowedDetents: 'fitToContents',
     contentStyle: { backgroundColor: colors.surface },
   };
+  // The task pickers are form sheets on `elevated`, with no grabber.
+  const pickerSheet: NativeStackNavigationOptions = {
+    presentation: 'formSheet',
+    sheetAllowedDetents: 'fitToContents',
+    sheetGrabberVisible: false,
+    contentStyle: { backgroundColor: colors.elevated },
+  };
   return (
     <Stack screenOptions={{ headerShown: false, statusBarStyle }}>
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="activity/new" options={ACTIVITY_SHEET} />
-      <Stack.Screen name="activity/[id]/index" options={ACTIVITY_SHEET} />
+      <Stack.Screen name="activity/new" options={createSheet} />
+      {/* A task draws its own sheet; other kinds still need the form sheet. */}
+      <Stack.Screen
+        name="activity/[id]/index"
+        options={({ route }) => {
+          const { id, kind } = (route.params ?? {}) as ActivityRouteParams;
+          // Only a link without the kind reads it from the store.
+          const opened = kind ?? (id ? activityRepository.readActivity(id)?.kind : undefined);
+          return opened === ActivityKind.TASK ? createSheet : ACTIVITY_SHEET;
+        }}
+      />
       <Stack.Screen name="habit/new" options={ACTIVITY_SHEET} />
       <Stack.Screen name="goal/new" options={ACTIVITY_SHEET} />
       <Stack.Screen name="month-picker" options={monthPickerSheet} />
+      <Stack.Screen name="activity/pick-date" options={pickerSheet} />
+      <Stack.Screen name="activity/pick-time" options={pickerSheet} />
+      <Stack.Screen name="activity/pick-repeat" options={pickerSheet} />
+      <Stack.Screen name="activity/pick-colour" options={pickerSheet} />
+      <Stack.Screen name="activity/pick-icon" options={pickerSheet} />
       <Stack.Screen name="focus/index" options={FOCUS_MODAL} />
       <Stack.Screen name="focus/[activityId]" options={FOCUS_MODAL} />
       <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />

@@ -163,7 +163,13 @@ export function PlanScreen() {
           layout={layout}
           now={now}
           scrollRef={scrollRef}
-          onOpen={(id) => router.push({ pathname: '/activity/[id]', params: { id } })}
+          // The kind picks how the sheet is presented, so the route doesn't have to look it up.
+          onOpen={(id) =>
+            router.push({
+              pathname: '/activity/[id]',
+              params: { id, kind: activities.find((item) => item.id === id)?.kind },
+            })
+          }
           onToggle={toggleDone}
           justCreatedId={justCreatedId}
           drag={drag}

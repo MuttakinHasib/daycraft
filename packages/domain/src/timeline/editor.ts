@@ -79,7 +79,7 @@ export function editorDefaults(input: EditorDefaultsInput): ActivityInput {
     durationMinutes: timing.durationMinutes,
     title: '',
     hue: 'clay',
-    icon: 'check',
+    icon: 'list-plus',
     kind: ActivityKind.TASK,
     done: false,
     notes: '',
@@ -156,7 +156,8 @@ export function draftChanged(saved: ActivityInput, draft: ActivityInput): boolea
   return JSON.stringify(editableFields(saved)) !== JSON.stringify(editableFields(draft));
 }
 
-/** A new activity copied from `activity`, starting when it ends, not done, with unticked subtasks of its own. */
+/** A new activity copied from `activity`, starting when it ends, not done, with unticked subtasks of its own. The
+ * copies keep the original's subtask ids so the sheet's rows key stably; the store mints fresh rows on save. */
 export function duplicateDraft(activity: Activity): ActivityInput {
   const { id: _id, subtasks, ...fields } = activity;
   const timing =
@@ -166,10 +167,12 @@ export function duplicateDraft(activity: Activity): ActivityInput {
   return {
     ...fields,
     ...timing,
-    // A copy is a one-off: it doesn't join the original's series.
+    // A copy is a one-off: it doesn't join the original's series, and keeping the repeat would start one.
     seriesId: null,
+    repeat: Repeat.NEVER,
+    weekdays: undefined,
     done: false,
-    subtasks: subtasks.map(({ title }) => ({ title, done: false })),
+    subtasks: subtasks.map(({ id, title }) => ({ id, title, done: false })),
   };
 }
 

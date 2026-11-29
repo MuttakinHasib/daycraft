@@ -82,6 +82,21 @@ These follow the person's reference app and replace the matching parts above whe
 - **Colour & Icon sheet:** colour circles wrapping over as many lines as they need (selected ringed), ⋯ for a custom colour, a "Suggestions" chip with icons matched to the title, a bar of icon categories, a search field and the icon grid.
 - **Custom colour ("Choose a colour"):** a hue slider, a shade slider, a hex field, a preview capsule, and presets: the nine named colours plus the three most recent custom colours (no Edit). A custom colour is stored as a hex code in the same field as a named colour, looks the same in both themes, and works everywhere a named colour does. Icons and text on a light colour switch from `on-hue` to `ink` when white would fall below 3:1.
 
+### Sheet headers: confirm check (decided 2026-11-29)
+
+The current canvas replaces the bottom primary button of every form sheet and drawer — the activity sheet, New habit, New goal, Time, Choose a colour and Repeat — with a confirm in the header. Where this differs from the parts above, this section wins.
+
+- **Header:** × in a glass circle on the left, the title centred (`heading`, 20 semibold), and a filled `accent` circle with a white check on the right. The check saves and closes the sheet; there is no full-width pill at the bottom any more.
+- **Drawers keep their value chip** beside the centred title: Time shows the derived duration ("1 hr 30 min"), Choose a colour shows the resolved hex, Repeat shows the live summary ("Mon, Tue, Wed, and Fri").
+- **New activities:** the check stays disabled until the title is not blank. The **Add to timeline** / **Add task** / **Add event** labels are gone.
+- **Subtasks and notes** are labelled sections of the activity sheet: a subtask card — one row per subtask, open ring or filled check tile, hairlines between rows, then an "Add subtask" row — and a notes field below it. The done/total counter under the sheet title is dropped (Focus keeps its count).
+- **⋯ menu (decided 2026-11-29, replaces the Delete task row):** an existing task's header has a ⋯ glass button before the check: **Duplicate**, then **Delete task** (`danger`) in its own group. A new task has no ⋯, and the sheet has no Delete row. Events and routines keep their full-width Delete row on the previous sheet. Start focus is not in the menu.
+- **Duplicate** swaps the sheet for a **New task** holding a copy: same title, color, icon, length, notes and subtasks (unticked), starting when the original ends, never repeating. Nothing is saved until the check. While there are unsaved changes it is disabled, under "Save changes to duplicate".
+- **While editing, the check shows only once something has changed.** A new task always shows it, so an untouched copy can be saved. The reference screen [sheet-edit-task.png](../../../../docs/design/reference/screens/phone/dark/sheet-edit-task.png) predates the ⋯ menu: it still shows the Delete task row and an always-visible check.
+- **How the task sheet opens.** Creating and editing use the same transparent modal over a dimmed Plan. A form sheet would show as a second sheet behind it. Events and routines still use the previous form sheet.
+- **Keyboard on the task sheet (iOS).** The sheet doesn't use `automaticallyAdjustKeyboardInsets`. We think it measured the scroll view during the slide-in, while it was still below the screen. On a phone, the content scrolled out of view, and replacing it fixed that. `useKeyboardInset` adds an inset equal to the keyboard's height and scrolls only as far as the focused field needs.
+- **Unsaved-changes guard.** On the task sheet, once something has changed, × turns into a native menu. A new task shows "Discard this task?" and **Discard task**. Editing shows "Discard your changes?" and **Discard changes**. A tap outside the menu keeps editing. A tap on the dimmed Plan or a pull down on the header asks "You have unsaved changes." with **Discard changes** and **Keep editing**. Other sheets ask the same.
+
 - Switching a task from Anytime to Timeline restores the last start time. An event can never be unscheduled.
 
 ## Completing things

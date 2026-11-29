@@ -95,6 +95,8 @@ export interface Activity {
   projectId: string | null;
   /** The repeating series this activity is an occurrence of, or null for a one-off. */
   seriesId: string | null;
+  /** The weekdays the activity comes back on (0 = Sunday, ascending), when the repeat preset alone can't say it: the repeat drawer sets them, and the repository reads them back from the stored weekly rule. */
+  weekdays?: readonly number[];
 }
 
 /** A subtask as written by the editor: an existing one keeps its id, a new one has none yet. */
@@ -105,7 +107,9 @@ export interface SubtaskInput {
 }
 
 /** Everything needed to create an activity. The store assigns the id. */
-export type ActivityInput = Omit<Activity, 'id' | 'subtasks'> & { subtasks: SubtaskInput[] };
+export type ActivityInput = Omit<Activity, 'id' | 'subtasks'> & {
+  subtasks: SubtaskInput[];
+};
 
 /** The fields an edit may change. Subtasks, when given, replace the whole list. */
 export type ActivityChanges = Partial<ActivityInput>;

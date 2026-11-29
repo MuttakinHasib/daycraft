@@ -37,10 +37,13 @@ const PickerView = {
 type PickerView = (typeof PickerView)[keyof typeof PickerView];
 
 interface MonthPickerProps {
+  /** `elevated` instead of `surface`, for the picker nested over another sheet. */
+  elevated?: boolean;
   selected: ISODate;
   today: ISODate;
   onPick: (date: ISODate) => void;
-  onClose: () => void;
+  /** Closes the picker; absent when the host provides its own close (the date drawer's header). */
+  onClose?: () => void;
   /** Picks today; in the days view it takes the place of ‹ ›. */
   onToday: () => void;
   /** Clears the picked date; absent when the date is required, so the button stays hidden. */
@@ -52,6 +55,8 @@ interface DayGridProps {
   selected: ISODate;
   today: ISODate;
   onPick: (date: ISODate) => void;
+  /** On `elevated`, where the weekday names and neighbouring days need more contrast. */
+  elevated: boolean;
 }
 
 interface MonthYearWheelProps {
@@ -61,7 +66,7 @@ interface MonthYearWheelProps {
 }
 
 /** The month's days in weeks, with hue dots; days of the neighbouring months are dimmed. */
-function DayGrid({ shown, selected, today, onPick }: DayGridProps) {
+function DayGrid({ shown, selected, today, onPick, elevated }: DayGridProps) {
   const dates = monthGrid(shown);
   const dots = useWeekDots(dates);
   const weeks = Array.from({ length: dates.length / 7 }, (_, week) => dates.slice(week * 7, week * 7 + 7));
@@ -69,7 +74,13 @@ function DayGrid({ shown, selected, today, onPick }: DayGridProps) {
     <View>
       <View className="flex-row">
         {WEEKDAY_SHORT.map((weekday) => (
-          <Text key={weekday} className="flex-1 text-center type-meta font-sans-medium text-ink-subtle">
+          <Text
+            key={weekday}
+            className={cn('flex-1 text-center type-meta font-sans-medium', {
+              'text-ink-subtle': !elevated,
+              'text-ink-muted': elevated,
+            })}
+          >
             {weekday}
           </Text>
         ))}
@@ -88,7 +99,10 @@ function DayGrid({ shown, selected, today, onPick }: DayGridProps) {
                 accessibilityState={{ selected: isSelected }}
                 accessibilityLabel={`${monthName(month)} ${day}${isToday ? ', today' : ''}`}
                 onPress={() => onPick(date)}
-                className={cn('h-13 flex-1 items-center gap-0.5 pt-1 active:opacity-70', { 'opacity-40': !inMonth })}
+                className={cn('h-13 flex-1 items-center gap-0.5 pt-1 active:opacity-70', {
+                  'opacity-40': !inMonth && !elevated,
+                  'opacity-65': !inMonth && elevated,
+                })}
               >
                 <View
                   className={cn('size-9 items-center justify-center rounded-full', {
@@ -155,14 +169,14 @@ function MonthYearWheel({ shown, today, onChange }: MonthYearWheelProps) {
  * title switches to a native month and year wheel (⌄), and tapping it again goes back to the days. Tapping a day
  * picks it; Today picks today.
  */
-export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear }: MonthPickerProps) {
+export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear, elevated = false }: MonthPickerProps) {
   const [shown, setShown] = useState(() => monthOf(selected));
   const [view, setView] = useState<PickerView>(PickerView.DAYS);
   const months = view === PickerView.MONTHS;
   const swipe = useHorizontalSwipe((direction) => setShown((month) => addMonths(month, direction)));
 
   return (
-    <View className="bg-surface px-5 pt-6 pb-2">
+    <View className={cn('px-5 pt-6 pb-2', { 'bg-surface': !elevated, 'bg-elevated': elevated })}>
       <View className="mb-4 flex-row items-center gap-2">
         <Pressable
           accessibilityRole="button"
@@ -185,7 +199,7 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear
           buttons={[
             { label: 'Today', onPress: onToday },
             ...(onClear ? [{ label: 'Clear', onPress: onClear }] : []),
-            { icon: 'x', accessibilityLabel: 'Close', onPress: onClose },
+            ...(onClose ? [{ icon: 'x' as const, accessibilityLabel: 'Close', onPress: onClose }] : []),
           ]}
         />
       </View>
@@ -194,7 +208,7 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear
           {months ? (
             <MonthYearWheel shown={shown} today={today} onChange={setShown} />
           ) : (
-            <DayGrid shown={shown} selected={selected} today={today} onPick={onPick} />
+            <DayGrid elevated={elevated} shown={shown} selected={selected} today={today} onPick={onPick} />
           )}
         </Animated.View>
       </GestureDetector>

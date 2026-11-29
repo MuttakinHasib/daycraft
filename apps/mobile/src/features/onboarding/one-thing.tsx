@@ -3,14 +3,12 @@ import { formatDuration, IDEAS, isActivityHue, type OnboardingIdea } from '@dayc
 import { Pressable, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
-import { Icon } from '@/components/ui';
+import { Icon, ONE_LINE_FIELD } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
 const ENTER_MS = 280;
 const IDEA_STAGGER = 30;
-// iOS draws a single-line field's text below center when it has a line height; 0 leaves the font's own.
-const ONE_LINE_FIELD = { lineHeight: 0 };
 
 interface IdeaChipProps {
   idea: OnboardingIdea;

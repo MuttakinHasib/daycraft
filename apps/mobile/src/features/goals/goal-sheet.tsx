@@ -11,7 +11,17 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { Button, Chip, ChipTone, colorValue, Icon, IconButton, IconButtonSize, useToast } from '@/components/ui';
+import {
+  Button,
+  Chip,
+  ChipTone,
+  colorValue,
+  Icon,
+  IconButton,
+  IconButtonSize,
+  ONE_LINE_FIELD,
+  useToast,
+} from '@/components/ui';
 import { goalRepository } from '@/data/goal-store';
 import { HUE_NAMES, HueSheet } from '@/features/activity-sheet/colour-sheets';
 import { DateSheet } from '@/features/activity-sheet/option-sheets';
@@ -24,9 +34,6 @@ import { useThemeColors } from '@/theme/app-theme';
 // dropping a removed one. The Target date row opens the date sheet, whose Clear removes the date; the hue row
 // opens the hue-only sub-sheet; milestones are composed below in the order they are added, with no cap. They
 // are checked on the card, not here.
-
-// iOS draws a single-line field's text below center when it has a line height; 0 leaves the font's own.
-const ONE_LINE_FIELD = { lineHeight: 0 };
 
 let nextDraftId = 0;
 
@@ -107,7 +114,7 @@ export function GoalSheet({ goal }: GoalSheetProps) {
         <Text accessibilityRole="header" className="type-heading text-ink">
           {goal ? 'Edit goal' : 'New goal'}
         </Text>
-        <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={() => router.back()} />
+        <IconButton touchOnTop icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={() => router.back()} />
       </View>
       {/* Native form sheets lay out a direct ScrollView child specially; wrapping it keeps the header in place.
           The milestone list has no cap, so the fields scroll rather than growing past the save button. */}

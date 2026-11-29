@@ -4,6 +4,7 @@
  */
 export const IconName = {
   // Activity icons: the set offered when picking an icon for an activity, habit or routine.
+  LIST_PLUS: 'list-plus',
   CHECK: 'check',
   ALARM: 'alarm',
   SUN: 'sun',
@@ -63,6 +64,7 @@ export const IconName = {
   TIMELINE: 'timeline',
   TIMER: 'timer',
   TRASH: 'trash',
+  COPY: 'copy',
   UPCOMING: 'upcoming',
   X: 'x',
 
@@ -84,7 +86,7 @@ export function isIconName(value: unknown): value is IconName {
 
 /** Icons offered when picking an icon for an activity, habit or routine. */
 export const ACTIVITY_ICONS: readonly IconName[] = [
-  'check', 'alarm', 'sun', 'moon', 'run', 'dumbbell', 'coffee', 'utensils', 'book', 'cap', 'laptop', 'video',
+  'list-plus', 'check', 'alarm', 'sun', 'moon', 'run', 'dumbbell', 'coffee', 'utensils', 'book', 'cap', 'laptop', 'video',
   'doc', 'phone', 'pen', 'heart', 'leaf', 'drop', 'wind', 'cart', 'home', 'music', 'briefcase', 'spark',
 ];
 

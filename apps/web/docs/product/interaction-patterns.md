@@ -80,6 +80,17 @@ These follow the person's reference app and replace the matching parts above whe
 - **Colour & Icon sheet:** a row of colour circles (selected ringed), ⋯ for a custom colour, a "Suggestions" chip with icons matched to the title, a bar of icon categories, a search field and the icon grid.
 - **Custom colour ("Choose a colour"):** a hue slider, a shade slider, a hex field, a preview capsule, and presets: the nine named colours plus the three most recent custom colours (no Edit). A custom colour is stored as a hex code in the same field as a named colour, looks the same in both themes, and works everywhere a named colour does. Icons and text on a light colour switch from `on-hue` to `ink` when white would fall below 3:1.
 
+### Sheet headers: confirm check (decided 2026-11-29)
+
+The design canvas replaces the bottom primary button of every form sheet and drawer — the activity sheet, New habit, New goal, Time, Choose a colour and Repeat — with a confirm in the header (on desktop this is the dialog/panel header). Where this differs from the parts above, this section wins.
+
+- **Header:** × in a glass circle on the left, the title centred (`heading`, 20 semibold), and a filled `accent` circle with a white check on the right. The check saves and closes the sheet; there is no full-width pill at the bottom any more.
+- **Drawers keep their value chip** beside the centred title: Time shows the derived duration ("1 hr 30 min"), Choose a colour shows the resolved hex, Repeat shows the live summary ("Mon, Tue, Wed, and Fri").
+- **New activities:** the check stays disabled until the title is not blank. The **Add to timeline** / **Add task** / **Add event** labels are gone.
+- **Subtasks and notes** are labelled sections of the activity sheet: a subtask card — one row per subtask, open ring or filled check tile, hairlines between rows, then an "Add subtask" row — and a notes field below it. The done/total counter under the sheet title is dropped (Focus keeps its count).
+- **Delete task / Delete event** stays a full-width `danger` row under the fields, existing activities only; reference screen [sheet-edit-task.png](../../../../docs/design/reference/screens/phone/dark/sheet-edit-task.png).
+- **Unsaved-changes guard unchanged:** × and Escape still ask "You have unsaved changes." · **Discard changes** · **Keep editing** before discarding.
+
 - Switching a task from Anytime to Timeline restores the last start time. An event can never be unscheduled.
 
 ## Completing things

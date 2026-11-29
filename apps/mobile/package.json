@@ -8,6 +8,7 @@
     "@daycraft/icons": "workspace:*",
     "@expo-google-fonts/onest": "^0.4.2",
     "@expo/ui": "~58.0.28",
+    "@react-native-masked-view/masked-view": "0.3.2",
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",
     "expo": "~58.0.25",

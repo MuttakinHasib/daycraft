@@ -68,10 +68,22 @@ export function formatTimeText(start: MinutesOfDay, durationMinutes: number): st
   return durationMinutes === 0 ? range : `${range} (${formatDuration(durationMinutes)})`;
 }
 
+/** The activity sheet's Time row: `11:30 AM → 12:30 PM · 1 hr`, or just the time for a point in time. */
+export function formatSchedule(start: MinutesOfDay, durationMinutes: number): string {
+  if (durationMinutes === 0) return formatClock(start);
+  return `${formatClock(start)} → ${formatClock(start + durationMinutes)} · ${formatDuration(durationMinutes)}`;
+}
+
 /** `Thu, Nov 19`. */
 export function formatShortDate(date: ISODate): string {
   const local = fromISODate(date);
   return `${WEEKDAYS[local.getDay()]?.slice(0, 3)}, ${MONTHS[local.getMonth()]?.slice(0, 3)} ${local.getDate()}`;
+}
+
+/** `Nov 17`: the month and day alone, as the activity sheet's Date row shows beside Today. */
+export function formatMonthDay(date: ISODate): string {
+  const local = fromISODate(date);
+  return `${MONTHS[local.getMonth()]?.slice(0, 3)} ${local.getDate()}`;
 }
 
 /** `Thu, Nov 19, 2026`: a date that stands alone, like the goal card's target date. */
@@ -86,6 +98,14 @@ export function formatRelativeDate(date: ISODate, today: ISODate): string {
   if (offset === 1) return 'Tomorrow';
   if (offset === -1) return 'Yesterday';
   return formatShortDate(date);
+}
+
+/** `Today · Nov 17`, `Tomorrow · Nov 18`, else `Thu, Nov 19`: the Date row and the date drawer's chip. */
+export function dateSummary(date: ISODate, today: ISODate): string {
+  const relative = formatRelativeDate(date, today);
+  return relative === 'Today' || relative === 'Tomorrow' || relative === 'Yesterday'
+    ? `${relative} · ${formatMonthDay(date)}`
+    : relative;
 }
 
 /** The parts of Plan's date title and subline. */

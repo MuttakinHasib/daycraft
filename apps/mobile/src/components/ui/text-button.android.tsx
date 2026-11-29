@@ -1,18 +1,21 @@
-import { FilledTonalButton, Host, Text } from '@expo/ui/jetpack-compose';
+import { Pressable, Text } from 'react-native';
 
-import { useColorScheme, useThemeColors } from '@/theme/app-theme';
-
+import { DrawnGlass } from './drawn-glass';
 import type { TextButtonProps } from './text-button-types';
 
-/** A small text button, such as Today: Material 3's filled tonal button. */
+/** A small text button, such as Today: the drawn Liquid Glass capsule (ADR-0010). */
 export function TextButton({ label, onPress }: TextButtonProps) {
-  const colors = useThemeColors();
-  const scheme = useColorScheme();
   return (
-    <Host colorScheme={scheme} matchContents>
-      <FilledTonalButton onClick={onPress} colors={{ containerColor: colors.sunken, contentColor: colors.ink }}>
-        <Text style={{ fontFamily: 'Onest-SemiBold', fontSize: 15 }}>{label}</Text>
-      </FilledTonalButton>
-    </Host>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={6}
+      onPress={onPress}
+      style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.96 : 1 }] })}
+    >
+      <DrawnGlass radius="full" className="h-8 items-center justify-center px-3">
+        <Text className="type-control font-sans-semibold text-ink">{label}</Text>
+      </DrawnGlass>
+    </Pressable>
   );
 }

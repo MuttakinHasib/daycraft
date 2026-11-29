@@ -6,8 +6,8 @@ import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 import type { MoreMenuProps } from './more-menu-types';
 
-/** The band's ⋯ off iOS: the native button opens a Material 3 dropdown with Start focus, Duplicate and Delete. */
-export function MoreMenu({ onStartFocus, onDuplicate, onDelete }: MoreMenuProps) {
+/** The band's ⋯ off iOS: the native button opens a Material 3 dropdown with Delete. */
+export function MoreMenu({ onDelete }: MoreMenuProps) {
   const colors = useThemeColors();
   const scheme = useColorScheme();
   const [open, setOpen] = useState(false);
@@ -21,18 +21,6 @@ export function MoreMenu({ onStartFocus, onDuplicate, onDelete }: MoreMenuProps)
       <Host colorScheme={scheme} matchContents>
         <DropdownMenu expanded={open} onDismissRequest={() => setOpen(false)} color={colors.elevated}>
           <DropdownMenu.Items>
-            {onStartFocus && (
-              <DropdownMenuItem onClick={choose(onStartFocus)}>
-                <DropdownMenuItem.Text>
-                  <Text style={{ fontFamily: 'Onest-Regular', fontSize: 16 }}>Start focus</Text>
-                </DropdownMenuItem.Text>
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem onClick={choose(onDuplicate)}>
-              <DropdownMenuItem.Text>
-                <Text style={{ fontFamily: 'Onest-Regular', fontSize: 16 }}>Duplicate</Text>
-              </DropdownMenuItem.Text>
-            </DropdownMenuItem>
             <DropdownMenuItem onClick={choose(onDelete)} elementColors={{ textColor: colors.danger }}>
               <DropdownMenuItem.Text>
                 <Text style={{ fontFamily: 'Onest-Regular', fontSize: 16 }}>Delete</Text>
