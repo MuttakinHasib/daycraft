@@ -85,7 +85,7 @@ habits carry their schedule as weekday toggles — three flavors of the same
 subtask rows — open ring or filled check tile, hairlines between, an "Add
 subtask" row) and a **NOTES** field after COLOR. Editing an existing activity
 reuses the same sheet filled in ([sheet-edit-task.png](screens/phone/dark/sheet-edit-task.png))
-with a **Delete task** danger row.
+with a **⋯** menu in the header (**Duplicate**, **Delete task**) in place of the Delete task row the export shows; the check appears once something has changed.
 
 | Sheet | File | Type-specific cards |
 |---|---|---|

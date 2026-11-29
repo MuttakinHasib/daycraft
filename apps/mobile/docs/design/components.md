@@ -25,10 +25,11 @@ Build these as primitives in `src/components/ui/` when the first screen needs th
 
 Small controls are the platform's own buttons, so they look and press like the system's (added 2026-11-19):
 
-- **IconButton** (×, ⋯, ‹ ›, + / −): iOS draws a SwiftUI glass button (`buttonStyle('glass')`, circle, `ink` tint; `bordered` before iOS 26) with the matching SF Symbol; Android draws Material 3's `FilledTonalIconButton` (`sunken` container, `ink` content) holding the app's own icon. 32pt (`sm`) or 44pt (`lg`). An icon without an SF Symbol mapping falls back to the drawn button (`DrawnIconButton`), which web always uses.
+- **IconButton** (×, ✓, ⋯, ‹ ›, + / −): on iOS 26 a plain SwiftUI button whose label is the matching SF Symbol on a fixed-size circle of interactive glass, so SwiftUI takes the touch and the glass answers the press (`bordered` before iOS 26). `menu` makes the button open a native menu of items (destructive ones in their own group), which on iOS 26 it morphs into, and on Android a Material 3 dropdown (× with unsaved changes, the task's ⋯). `prominent` is the header's confirm check: `accent` glass with an `on-accent` symbol; `disabled` drops the accent and the symbol turns `ink-subtle`. Android draws the glass recipe (`DrawnGlass`, accent veil when prominent) holding the app's own icon. 32pt (`sm`) or 44pt (`lg`). An icon without an SF Symbol mapping falls back to the drawn button (`DrawnIconButton`), which web always uses.
 - **TextButton** (Today): iOS glass capsule in Onest semibold 15; Android `FilledTonalButton`; web the small `Chip`.
 - **ButtonGroup** (Today ×, ‹ › ×): on iOS 26 the buttons are one connected piece of Liquid Glass (`GlassEffectContainer`, 2pt apart), as in the system's own sheet headers. The glass only draws; same-size React Native tap targets sit on top, because native taps inside a form sheet can fall through to the content below. Android and older iOS show the separate native buttons.
 - The activity sheet's ⋯ is a native menu: a 44pt glass circle opening the iOS menu, or the Android dropdown.
+- **ScrollEdgeFade** (`scroll-edge-fade.tsx`): the activity sheet's header has no bar, line or grabber. It floats over the scroll, with 44pt × and confirm circles, and content dissolves beneath it: on iOS a blur masked by a top-down ramp (`@react-native-masked-view/masked-view` over `expo-blur`) under a light `surface` ramp, on Android the ramp alone. Pulling the header down still dismisses the sheet.
 - `accessibilityLabel` is **required** for IconButton (TypeScript-enforced).
 
 ### TextField

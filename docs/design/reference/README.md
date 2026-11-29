@@ -46,7 +46,7 @@ The **Onboarding flow**, the **Habits tab**, and the **create sheets and pickers
 | `journal` | More → Journal: mood, prompt, entry, history |
 | `sheet-detail` | Activity detail sheet (tinted hue header, info rows, subtasks, Start focus) |
 | `sheet-new-task` | Create task sheet (v3, Liquid Glass): icon picker, When (date, start → end with derived duration), color presets + custom color, subtasks card and notes; confirm check in the header |
-| `sheet-edit-task` | Edit task sheet (v3, Liquid Glass): the same sheet filled in — done subtask, notes — with a Delete task danger row and the header check |
+| `sheet-edit-task` | Edit task sheet (v3, Liquid Glass): the same sheet filled in — done subtask, notes — with a Delete task danger row and the header check (the app has since moved Delete into a header ⋯ menu) |
 | `sheet-new-event` | Create event sheet (v3, Liquid Glass): icon picker, When (date + time range), Where, color presets; confirm check in the header |
 | `sheet-new-habit` | Create habit sheet (v3, Liquid Glass): icon picker, check-in type (once a day / count × per day), repeats with streak rule, reminder, color presets; confirm check in the header |
 | `sheet-new-goal` | Create goal sheet (v3, Liquid Glass): icon picker, target date, milestones, color presets; confirm check in the header |

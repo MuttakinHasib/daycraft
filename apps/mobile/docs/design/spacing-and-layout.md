@@ -60,11 +60,17 @@ One ladder. Components that do the same job share a height.
 | 64 | `h-16` | Floating tab bar |
 | 52 | `h-13` | Primary/secondary buttons (sheet footers), list rows (min) |
 | 48 | `h-12` | Inputs/fields, capsule (min, and width), subtask rows |
-| 44 | `h-11` | Medium buttons (in cards), steppers, habit check button, mood circles, editor icon cells, **minimum touch target** |
+| 44 | `h-11` | Medium buttons (in cards), steppers, habit check button, mood circles, icon picker grid cells, **minimum touch target** |
 | 40 | `size-10` | Icon buttons, habit card icon, project tile, back row |
 | 36 | `h-9` | Chips, week-strip date circle, Inbox add button |
-| 32 | `h-8` | Small chips (in cards and on the timeline), small icon buttons, segment buttons, color swatches, More tiles, agenda icon |
+| 32 | `h-8` | Small chips (in cards and on the timeline), small icon buttons, segment buttons, color swatches, activity sheet ICON row circles, More tiles, agenda icon |
 | 24 | `h-6` | Tags, check ring (`hitSlop` 10 makes a 44 target), routine step numbers |
+
+### Activity sheet spine
+
+Sections sit 16 apart (`gap-4`), each label 8 above its content (`gap-2`). Both picker rows span the same 20pt insets as the cards and spread their cells evenly. ICON and COLOR each hold ten cells (nine choices and a dashed button), so their columns and gaps match. Both use the same 32pt circle, with a 16pt glyph and `hitSlop` up to 44; both dashed buttons share it. The picked color draws its ring inside the swatch: a 2pt `surface` band, 2pt in from the edge. The identity row is 56 tall with a 44pt tile.
+
+Picker sheets (date, time, repeat, color, icon) sit on `elevated` with no grabber, 20 above the header; their fills are translucent ink (`bg-ink/8`, `ChipTone.TRANSLUCENT`). They keep the native home-indicator zone clear and add 8 below their last control (`Drawer`). Don't pull the body down into that zone. Color presets use the COLOR row's swatch. Every sheet header button, nested pickers included, is 44pt (`IconButtonSize.LG`).
 
 ## Content density
 

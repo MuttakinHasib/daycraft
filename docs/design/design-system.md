@@ -21,7 +21,7 @@ They change with the theme. Use them as `bg-*`, `text-*` and `border-*`.
 | `surface` | Sheets, panels, the Plan timeline panel |
 | `card` | Cards, list groups, habit and goal cards, info blocks. A light-gray fill, no border |
 | `sunken` | Chips, segmented track, fields on surface, tags, kanban columns, nav hover |
-| `elevated` | Floating tab bar (dark veil), menus |
+| `elevated` | Floating tab bar (dark veil), menus, picker sheets nested over another sheet (mobile) |
 | `raised` | The selected thumb on a `sunken` track (segmented controls). White in light. In dark it is #424242, so the thumb is distinct from the #292929 track; `ink` on it passes 4.5:1 |
 | `line` | Hairlines, hour lines, row separators (cards have no border) |
 | `line-strong` | Dashed spine, unchecked checkbox borders, grabber |
