@@ -181,7 +181,7 @@ export {
   type TimelineRow,
 } from './timeline/layout';
 export { ColorScheme, isThemePreference, resolveColorScheme, ThemePreference } from './theme';
-export { ICON_CATEGORIES, searchIcons, suggestIcons, type IconCategory } from './icon-catalog';
+export { ICON_CATEGORIES, iconLabel, searchIcons, suggestIcons, type IconCategory } from './icon-catalog';
 export {
   changeSummary,
   EditScope,

@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Clock,
   Coffee,
+  Copy,
   Droplet,
   Dumbbell,
   EighthNote,
@@ -29,6 +30,7 @@ import {
   Leaf,
   List,
   ListChecks,
+  ListPlus,
   MapPin,
   Minus,
   Moon,
@@ -66,6 +68,7 @@ import { customGlyphs, ICON_STROKE_WIDTH, isCustomIcon, type CustomIconName } fr
 // fails `check-types` when a name has no glyph.
 const lucideIcons: Record<Exclude<IconName, CustomIconName>, LucideIcon> = {
   check: Check,
+  'list-plus': ListPlus,
   alarm: AlarmClock,
   sun: Sun,
   moon: Moon,
@@ -120,6 +123,7 @@ const lucideIcons: Record<Exclude<IconName, CustomIconName>, LucideIcon> = {
   more: Ellipsis,
   search: Search,
   trash: Trash,
+  copy: Copy,
   upcoming: CalendarClock,
   x: X,
 };
