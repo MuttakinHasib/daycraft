@@ -68,9 +68,9 @@ One ladder. Components that do the same job share a height.
 
 ### Activity sheet spine
 
-Sections sit 16 apart (`gap-4`), each label 8 above its content (`gap-2`). Both picker rows span the same 20pt insets as the cards and spread their cells evenly. ICON and COLOR each hold ten cells (nine choices and a dashed button), so their columns and gaps match. Both use the same 32pt circle, with a 16pt glyph and `hitSlop` up to 44; both dashed buttons share it. The picked color draws its ring inside the swatch: a 2pt `surface` band, 2pt in from the edge. The identity row is 56 tall with a 44pt tile.
+Sections sit 16 apart (`gap-4`), with each label 8 above its content (`gap-2`). The ICON and COLOR rows share the cards' 20pt insets and spread their cells evenly. Each row has ten cells, nine choices and a dashed button, so their columns line up. Every circle is 32pt, with a 16pt glyph and `hitSlop` up to 44. The picked color draws a 2pt `surface` ring inside the swatch, 2pt from its edge. The identity row is 56 tall with a 44pt tile.
 
-Picker sheets (date, time, repeat, color, icon) sit on `elevated` with no grabber, 20 above the header; their fills are translucent ink (`bg-ink/8`, `ChipTone.TRANSLUCENT`). They keep the native home-indicator zone clear and add 8 below their last control (`Drawer`). Don't pull the body down into that zone. Color presets use the COLOR row's swatch. Every sheet header button, nested pickers included, is 44pt (`IconButtonSize.LG`).
+Picker sheets (date, time, repeat, color, icon) sit on `elevated` with no grabber, with 20 above the header. Their fills are translucent ink (`bg-ink/8`, `ChipTone.TRANSLUCENT`). They keep the native home-indicator zone clear and add 8 below the last control (`Drawer`). Don't pull the body down into that zone. Color presets use the COLOR row's swatch. Every sheet header button is 44pt (`IconButtonSize.LG`).
 
 ## Content density
 
