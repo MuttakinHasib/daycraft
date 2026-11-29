@@ -114,7 +114,7 @@ export function GoalSheet({ goal }: GoalSheetProps) {
         <Text accessibilityRole="header" className="type-heading text-ink">
           {goal ? 'Edit goal' : 'New goal'}
         </Text>
-        <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={() => router.back()} />
+        <IconButton touchOnTop icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={() => router.back()} />
       </View>
       {/* Native form sheets lay out a direct ScrollView child specially; wrapping it keeps the header in place.
           The milestone list has no cap, so the fields scroll rather than growing past the save button. */}

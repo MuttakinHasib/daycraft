@@ -48,7 +48,7 @@ export function SheetHeader({
   return (
     <HueBand hue={draft.hue}>
       <View className="flex-row items-center justify-between gap-3">
-        <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} />
+        <IconButton touchOnTop icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} />
         <MoreMenu onDelete={onDelete} />
       </View>
       <View className="mt-4.5 flex-row items-center gap-3.5">

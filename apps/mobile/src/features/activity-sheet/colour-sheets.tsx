@@ -160,7 +160,7 @@ export function ColourIconSheet({ color, icon, title, onChange, onCustom, onClos
         onClose={onClose}
         aside={
           onCustom && (
-            <IconButton icon="more" size={IconButtonSize.LG} accessibilityLabel="Custom colour" onPress={onCustom} />
+            <IconButton touchOnTop icon="more" size={IconButtonSize.LG} accessibilityLabel="Custom colour" onPress={onCustom} />
           )
         }
       />

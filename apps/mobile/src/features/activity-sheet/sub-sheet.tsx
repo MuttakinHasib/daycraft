@@ -72,7 +72,7 @@ export function SubSheetHeader({ title, onClose, aside }: SubSheetHeaderProps) {
         {title}
       </Text>
       {aside}
-      <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} />
+      <IconButton touchOnTop icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} />
     </View>
   );
 }
