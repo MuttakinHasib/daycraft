@@ -1,7 +1,7 @@
 import type { ActivityColor } from './activity-hue';
 import type { ISODate } from './calendar';
 import type { IconName } from './icon-name';
-import { formatMilestoneDate } from './timeline/format';
+import { dateTitle, formatMilestoneDate } from './timeline/format';
 
 /** A completion marker on a goal (glossary). */
 export interface Milestone {
@@ -138,6 +138,24 @@ export function nextMilestone(milestones: readonly Milestone[]): Milestone | nul
 export function milestoneCountLine(milestones: readonly Milestone[]): string {
   const done = milestones.filter((milestone) => milestone.done).length;
   return `${done} of ${milestones.length} ${milestones.length === 1 ? 'milestone' : 'milestones'}`;
+}
+
+export interface GoalsSummary {
+  /** `Tuesday · 3 goals · 5 of 10 milestones done` */
+  line: string;
+  /** Done ÷ all milestones across the active goals, as a whole percent. */
+  percent: number;
+}
+
+/** The Goals tab's header for `today`, in words and as its ring. Only active goals count. */
+export function goalsSummary(goals: readonly Pick<Goal, 'targetDate' | 'milestones'>[], today: ISODate): GoalsSummary {
+  const { active } = splitGoals(goals);
+  const milestones = active.flatMap((goal) => goal.milestones);
+  const count = `${active.length} ${active.length === 1 ? 'goal' : 'goals'}`;
+  return {
+    line: `${dateTitle(today).weekday} · ${count} · ${milestoneCountLine(milestones)} done`,
+    percent: goalProgress(milestones),
+  };
 }
 
 /** What Goal detail shows a milestone as. Next is the first open one; the open ones after it are queued. */
