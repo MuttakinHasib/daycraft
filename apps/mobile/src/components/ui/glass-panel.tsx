@@ -1,9 +1,9 @@
-import { radii, shadows } from '@daycraft/design-tokens';
+import { glass, radii, shadows, withOpacity } from '@daycraft/design-tokens';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import type { ReactNode } from 'react';
 import { View, type DimensionValue } from 'react-native';
 
-import { useColorScheme } from '@/theme/app-theme';
+import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 import { DrawnGlass } from './drawn-glass';
 
@@ -27,6 +27,7 @@ interface GlassPanelProps {
  */
 export function GlassPanel({ children, rounded = false, maxHeight = '94%' }: GlassPanelProps) {
   const scheme = useColorScheme();
+  const colors = useThemeColors();
   const shape = {
     borderTopLeftRadius: rounded ? undefined : radii.sheet.px,
     borderTopRightRadius: rounded ? undefined : radii.sheet.px,
@@ -36,7 +37,13 @@ export function GlassPanel({ children, rounded = false, maxHeight = '94%' }: Gla
   } as const;
   if (LIQUID_GLASS) {
     return (
-      <GlassView colorScheme={scheme} glassEffectStyle="regular" style={shape}>
+      <GlassView
+        colorScheme={scheme}
+        glassEffectStyle="regular"
+        // Mostly `surface`: untinted, the glass takes on the scrim behind it and turns gray in light.
+        tintColor={withOpacity(colors.surface, glass.veil[scheme].opacity)}
+        style={shape}
+      >
         {children}
       </GlassView>
     );
