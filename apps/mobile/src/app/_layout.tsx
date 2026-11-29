@@ -35,6 +35,8 @@ const FOCUS_MODAL: NativeStackNavigationOptions = { presentation: 'fullScreenMod
 
 interface ActivityRouteParams {
   id?: string;
+  /** Sent by the opener, so the presentation stays put even once the activity is deleted. */
+  kind?: ActivityKind;
 }
 
 function RootStack() {
@@ -115,9 +117,10 @@ function RootStack() {
       <Stack.Screen
         name="activity/[id]/index"
         options={({ route }) => {
-          const { id } = (route.params ?? {}) as ActivityRouteParams;
-          const kind = id ? activityRepository.readActivity(id)?.kind : undefined;
-          return kind === ActivityKind.TASK ? createSheet : ACTIVITY_SHEET;
+          const { id, kind } = (route.params ?? {}) as ActivityRouteParams;
+          // A link without the kind is the one case that still reads it.
+          const opened = kind ?? (id ? activityRepository.readActivity(id)?.kind : undefined);
+          return opened === ActivityKind.TASK ? createSheet : ACTIVITY_SHEET;
         }}
       />
       <Stack.Screen name="habit/new" options={ACTIVITY_SHEET} />
