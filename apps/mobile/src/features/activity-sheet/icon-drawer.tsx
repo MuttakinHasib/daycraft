@@ -15,7 +15,7 @@ interface IconDrawerProps {
   color: ActivityColor;
   /** The sheet's icon, shown picked. */
   icon: IconName;
-  /** The activity's title, for icon suggestions. */
+  /** The sheet's title field, for icon suggestions. */
   title: string;
   onClose: () => void;
   /** The header check commits the picked icon. */

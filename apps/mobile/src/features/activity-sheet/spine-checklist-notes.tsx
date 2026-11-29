@@ -1,4 +1,4 @@
-import type { ActivityColor, SubtaskInput } from '@daycraft/domain';
+import type { ActivityColor } from '@daycraft/domain';
 import { useRef, useState, type ComponentRef, type Ref } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
@@ -6,30 +6,44 @@ import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD, SectionLabel } from '@/co
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
-const ADD_ROW = 'Add subtask';
+interface ChecklistItem {
+  /** Missing on a row that has no id yet; the add row gives the ones it creates a draft id. */
+  id?: string;
+  title: string;
+  done: boolean;
+}
+
 const NOTES_PLACEHOLDER = 'Add a note…';
 
 let nextDraftKey = 0;
 
-/** A fresh key for the next add row; it becomes the subtask's draft id once something is typed. */
+/** A fresh key for the next add row; it becomes the item's draft id once something is typed. */
 function nextAddKey(): string {
   nextDraftKey += 1;
   return `draft-${nextDraftKey}`;
 }
 
-interface SubtasksSectionProps {
+interface ChecklistSectionProps {
+  /** The section's heading, such as "Subtasks". */
+  title: string;
+  /** What VoiceOver calls one row, such as "Subtask": its field reads "Subtask 2". */
+  itemName: string;
+  /** The trailing row's label, such as "Add subtask". */
+  addLabel: string;
   hue: ActivityColor;
-  subtasks: SubtaskInput[];
-  /** Stages the whole list into the draft; blank lines are dropped when the task validates. */
-  onChangeSubtasks: (subtasks: SubtaskInput[]) => void;
+  items: ChecklistItem[];
+  /** Stages the whole list into the caller's draft, blank lines included; saving decides what to drop. */
+  onChangeItems: (items: ChecklistItem[]) => void;
   /** A field took focus: the sheet keeps it above the keyboard. */
   onFieldFocus: () => void;
 }
 
-interface SubtaskRowProps {
-  /** Null for the trailing "Add subtask" row. */
-  subtask: SubtaskInput | null;
+interface ChecklistRowProps {
+  /** Null for the trailing add row. */
+  item: ChecklistItem | null;
   index: number;
+  itemName: string;
+  addLabel: string;
   hue: ActivityColor;
   /** Hairline above the row (every row but the first). */
   bordered: boolean;
@@ -42,14 +56,15 @@ interface SubtaskRowProps {
 }
 
 /**
- * One subtask row, or the "Add subtask" row when `subtask` is null. Both render the same element tree, so when the
- * add row turns into a subtask (same key) React keeps its text field: the cursor and the typed text stay put.
+ * One checklist row, or the add row when `item` is null. Both render the same element tree, so when the
+ * add row turns into an item (same key) React keeps its text field: the cursor and the typed text stay put.
  */
-function SubtaskRow(props: SubtaskRowProps) {
-  const { subtask, index, hue, bordered, onType, onToggle, onRemove, onReturn, inputRef, onFocus } = props;
+function ChecklistRow(props: ChecklistRowProps) {
+  const { item, index, itemName, addLabel, hue, bordered } = props;
+  const { onType, onToggle, onRemove, onReturn, inputRef, onFocus } = props;
   const colors = useThemeColors();
-  const isAdd = subtask === null;
-  const done = subtask?.done ?? false;
+  const isAdd = item === null;
+  const done = item?.done ?? false;
   return (
     <View className={cn('h-14 flex-row items-center gap-3 pl-4', { 'border-t border-line': bordered })}>
       <View className="size-7 items-center justify-center">
@@ -59,7 +74,7 @@ function SubtaskRow(props: SubtaskRowProps) {
           <Pressable
             accessibilityRole="checkbox"
             accessibilityState={{ checked: done }}
-            accessibilityLabel={subtask.title}
+            accessibilityLabel={item.title}
             hitSlop={10}
             onPress={onToggle}
             style={{
@@ -75,14 +90,14 @@ function SubtaskRow(props: SubtaskRowProps) {
       <TextInput
         ref={inputRef}
         onFocus={onFocus}
-        accessibilityLabel={isAdd ? 'Add subtask' : `Subtask ${index + 1}`}
-        defaultValue={subtask?.title}
+        accessibilityLabel={isAdd ? addLabel : `${itemName} ${index + 1}`}
+        defaultValue={item?.title}
         onChangeText={onType}
         onSubmitEditing={onReturn}
-        // Return on a subtask goes on to the add row; Return on the empty add row closes the keyboard.
+        // Return on an item goes on to the add row; Return on the empty add row closes the keyboard.
         submitBehavior={isAdd ? 'blurAndSubmit' : 'submit'}
         returnKeyType={isAdd ? 'done' : 'next'}
-        placeholder={ADD_ROW}
+        placeholder={addLabel}
         placeholderTextColor={colors['ink-subtle']}
         style={ONE_LINE_FIELD}
         className={cn('h-14 flex-1 type-activity', {
@@ -92,7 +107,7 @@ function SubtaskRow(props: SubtaskRowProps) {
       />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Remove ${subtask?.title || 'subtask'}`}
+        accessibilityLabel={`Remove ${item?.title || itemName.toLowerCase()}`}
         accessibilityElementsHidden={isAdd}
         disabled={isAdd}
         hitSlop={8}
@@ -106,49 +121,53 @@ function SubtaskRow(props: SubtaskRowProps) {
 }
 
 /**
- * The SUBTASKS card on the spine: one editable row per subtask — an open ring or a filled check tile — with
- * hairlines between and an "Add subtask" row at the end. Typing in "Add subtask" turns that row into a subtask
- * and a fresh "Add subtask" row appears below it; Return moves to that row; an empty Return closes the keyboard.
- * Everything stages into the draft and commits with the task; blank lines are dropped when it validates.
+ * A checklist card on the spine, such as a task's subtasks: one editable row per item with a round mark that
+ * fills with the hue when done, hairlines between, and an add row at the end. Typing in the add row turns it into
+ * an item and a fresh add row appears below it; Return moves to that row; an empty Return closes the keyboard.
  */
-export function SubtasksSection({ hue, subtasks, onChangeSubtasks, onFieldFocus }: SubtasksSectionProps) {
+export function ChecklistSection(props: ChecklistSectionProps) {
+  const { title, itemName, addLabel, hue, items, onChangeItems, onFieldFocus } = props;
   const addRef = useRef<ComponentRef<typeof TextInput>>(null);
   // The add row's key; the repository gives unknown ids a real id when it saves.
   const [addKey, setAddKey] = useState(nextAddKey);
   return (
     <View className="gap-2">
-      <SectionLabel>Subtasks</SectionLabel>
+      <SectionLabel>{title}</SectionLabel>
       <View className="overflow-hidden rounded-card bg-card">
-        {/* One list, so the add row keeps its key (and its text field) when it becomes a subtask. */}
+        {/* One list, so the add row keeps its key (and its text field) when it becomes an item. */}
         {[
-          ...subtasks.map((subtask, index) => (
-            <SubtaskRow
-              key={subtask.id}
-              subtask={subtask}
+          ...items.map((item, index) => (
+            <ChecklistRow
+              key={item.id}
+              item={item}
               index={index}
+              itemName={itemName}
+              addLabel={addLabel}
               hue={hue}
               bordered={index > 0}
-              onType={(title) =>
-                onChangeSubtasks(subtasks.map((item, i) => (i === index ? { ...item, title } : item)))
+              onType={(typed) =>
+                onChangeItems(items.map((other, i) => (i === index ? { ...other, title: typed } : other)))
               }
               onToggle={() =>
-                onChangeSubtasks(subtasks.map((item, i) => (i === index ? { ...item, done: !item.done } : item)))
+                onChangeItems(items.map((other, i) => (i === index ? { ...other, done: !other.done } : other)))
               }
-              onRemove={() => onChangeSubtasks(subtasks.filter((_, i) => i !== index))}
+              onRemove={() => onChangeItems(items.filter((_, i) => i !== index))}
               onReturn={() => addRef.current?.focus()}
               onFocus={onFieldFocus}
             />
           )),
-          <SubtaskRow
+          <ChecklistRow
             key={addKey}
-            subtask={null}
-            index={subtasks.length}
+            item={null}
+            index={items.length}
+            itemName={itemName}
+            addLabel={addLabel}
             hue={hue}
-            bordered={subtasks.length > 0}
+            bordered={items.length > 0}
             inputRef={addRef}
-            onType={(title) => {
-              if (!title) return;
-              onChangeSubtasks([...subtasks, { id: addKey, title, done: false }]);
+            onType={(typed) => {
+              if (!typed) return;
+              onChangeItems([...items, { id: addKey, title: typed, done: false }]);
               setAddKey(nextAddKey());
             }}
             onToggle={() => undefined}

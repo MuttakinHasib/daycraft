@@ -39,7 +39,8 @@ type PickerView = (typeof PickerView)[keyof typeof PickerView];
 interface MonthPickerProps {
   /** `elevated` instead of `surface`, for the picker nested over another sheet. */
   elevated?: boolean;
-  selected: ISODate;
+  /** Null while no date is picked: no day is marked and today's month shows. */
+  selected: ISODate | null;
   today: ISODate;
   onPick: (date: ISODate) => void;
   /** Closes the picker; absent when the host provides its own close (the date drawer's header). */
@@ -52,7 +53,7 @@ interface MonthPickerProps {
 
 interface DayGridProps {
   shown: CalendarMonth;
-  selected: ISODate;
+  selected: ISODate | null;
   today: ISODate;
   onPick: (date: ISODate) => void;
   /** On `elevated`, where the weekday names and neighbouring days need more contrast. */
@@ -170,7 +171,7 @@ function MonthYearWheel({ shown, today, onChange }: MonthYearWheelProps) {
  * picks it; Today picks today.
  */
 export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear, elevated = false }: MonthPickerProps) {
-  const [shown, setShown] = useState(() => monthOf(selected));
+  const [shown, setShown] = useState(() => monthOf(selected ?? today));
   const [view, setView] = useState<PickerView>(PickerView.DAYS);
   const months = view === PickerView.MONTHS;
   const swipe = useHorizontalSwipe((direction) => setShown((month) => addMonths(month, direction)));

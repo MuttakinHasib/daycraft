@@ -8,11 +8,13 @@ interface IdentityRowProps {
   hue: ActivityColor;
   icon: IconName;
   title: string;
+  /** What the empty title field asks for. */
+  placeholder: string;
   onChangeTitle: (title: string) => void;
 }
 
 /** The identity row on the spine: the hue tile and icon beside the name — the live preview of what is being made. */
-export function IdentityRow({ hue, icon, title, onChangeTitle }: IdentityRowProps) {
+export function IdentityRow({ hue, icon, title, placeholder, onChangeTitle }: IdentityRowProps) {
   const colors = useThemeColors();
   return (
     <View className="h-14 flex-row items-center gap-3 rounded-field bg-sunken pl-2 pr-4">
@@ -24,7 +26,7 @@ export function IdentityRow({ hue, icon, title, onChangeTitle }: IdentityRowProp
         value={title}
         onChangeText={onChangeTitle}
         autoFocus={title === ''}
-        placeholder="What do you want to do?"
+        placeholder={placeholder}
         placeholderTextColor={colors['ink-subtle']}
         returnKeyType="done"
         style={ONE_LINE_FIELD}
