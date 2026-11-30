@@ -1,16 +1,18 @@
+import { TOUCH_TARGET } from '@daycraft/design-tokens';
 import { DropdownMenu, DropdownMenuItem, Host, Text } from '@expo/ui/jetpack-compose';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
-import { scaledSlop } from '@/lib/scale';
+import { scaled, scaledSlop } from '@/lib/scale';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 import { DrawnGlass } from './drawn-glass';
 import { Icon } from './icon';
 import { IconButtonSize, type IconButtonProps } from './icon-button-types';
 
-const SIZE_DP = { sm: 32, lg: 44 } as const;
+// The large button is a touch target, so it keeps its size on every phone.
+const SIZE_DP = { sm: scaled(32), lg: TOUCH_TARGET } as const;
 
 /** The drawn Liquid Glass circle (ADR-0010). With a `menu`, a tap opens a Material 3 dropdown. */
 export function IconButton(props: IconButtonProps) {

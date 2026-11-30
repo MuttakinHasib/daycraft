@@ -18,7 +18,8 @@ const coveredBy = (keyboardTop: number): number => Math.max(Dimensions.get('scre
 
 /**
  * Replaces `automaticallyAdjustKeyboardInsets`, which mid slide-in scrolled the sheet's content out of view.
- * This uses the keyboard's height and the field's place in the content, so sheet position is irrelevant. iOS only.
+ * This uses the keyboard's height and the field's place in the content, so sheet position is irrelevant. The inset
+ * is iOS only; `keyboardOpen` is reported on both platforms.
  */
 export function useKeyboardInset() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -31,6 +32,19 @@ export function useKeyboardInset() {
     const shown = Platform.OS === 'ios' ? Keyboard.metrics() : undefined;
     return shown ? coveredBy(shown.screenY) : 0;
   });
+
+  // Android reports no frame to inset by, only that the keyboard has shown or hidden.
+  const [androidKeyboardOpen, setAndroidKeyboardOpen] = useState(
+    () => Platform.OS === 'android' && Keyboard.isVisible(),
+  );
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const subscriptions = [
+      Keyboard.addListener('keyboardDidShow', () => setAndroidKeyboardOpen(true)),
+      Keyboard.addListener('keyboardDidHide', () => setAndroidKeyboardOpen(false)),
+    ];
+    return () => subscriptions.forEach((subscription) => subscription.remove());
+  }, []);
 
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
@@ -64,6 +78,7 @@ export function useKeyboardInset() {
   return {
     scrollRef,
     keyboardHeight,
+    keyboardOpen: keyboardHeight > 0 || androidKeyboardOpen,
     revealFocusedField,
     handleScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       offset.current = event.nativeEvent.contentOffset.y;

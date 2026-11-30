@@ -50,6 +50,7 @@ Toast behavior:
   - Pulling it up makes it full height. On the task and goal sheets the header is what you pull.
   - While the keyboard is open it is full height; when the keyboard closes it goes back to what it was before.
   - Closing by ×, a tap outside, a pull-down or the check slides the sheet down as it slid up, while the dimmed screen clears. The task and goal sheets take no touches while closing. Android's back button with nothing to lose only fades.
+  - On the task and goal sheets, a sheet pulled up before typing stays full when a pull-down closes the keyboard.
   - Pulling down steps back one level first: a full sheet closes the keyboard or returns to its content's height, and the next pull closes the sheet.
   - New habit is a native sheet with two heights (`useHabitSheetDetents`); it is also full while its color and icon picker is open.
 - **Sheet types:**

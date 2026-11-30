@@ -1,9 +1,11 @@
 import { durations } from '@daycraft/design-tokens';
-import { router, usePreventRemove } from 'expo-router';
+import { useNavigation, usePreventRemove, useRoute } from 'expo-router';
+import { StackActions } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
+  cancelAnimation,
   SlideInDown,
   useAnimatedStyle,
   useReducedMotion,
@@ -70,7 +72,10 @@ export function SpineSheet(props: SpineSheetProps) {
   const { dirty, discardMenu, leaving, onLeave, children } = props;
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const { scrollRef, keyboardHeight, revealFocusedField, handleScroll, handleLayout } = useKeyboardInset();
+  const { scrollRef, keyboardHeight, keyboardOpen, revealFocusedField, handleScroll, handleLayout } =
+    useKeyboardInset();
+  const navigation = useNavigation();
+  const { key: routeKey } = useRoute();
 
   // Android's back button removes the route itself, so the guard asks about unsaved changes before it may.
   usePreventRemove(dirty && !leaving, () => confirmDiscard(onLeave));
@@ -95,7 +100,6 @@ export function SpineSheet(props: SpineSheetProps) {
   const fullHeight = useWindowDimensions().height * FULL_HEIGHT_SHARE;
   const [pulledUp, setPulledUp] = useState(false);
   const [contentHeight, setContentHeight] = useState(0);
-  const keyboardOpen = keyboardHeight > 0;
   const expanded = pulledUp || keyboardOpen;
   // Content that already fills the screen leaves nothing to expand, so a pull-down closes straight away.
   const raised = pulledUp && contentHeight < fullHeight;
@@ -144,24 +148,36 @@ export function SpineSheet(props: SpineSheetProps) {
   const scrimStyle = useAnimatedStyle(() => ({ opacity: scrimOpacity.get() }));
   useEffect(() => {
     if (!leaving) return;
+    // Pops this sheet by its own key, never whatever is on top: Android's back button may have removed it during
+    // the slide, and a plain back would then take the screen under it too.
+    const popSheet = () => {
+      const state = navigation.getState();
+      if (!state?.routes.some((route) => route.key === routeKey)) return;
+      navigation.dispatch({ ...StackActions.pop(), source: routeKey, target: state.key });
+    };
     Keyboard.dismiss();
     if (reduceMotion) {
-      router.back();
+      popSheet();
       return;
     }
     scrimOpacity.set(withTiming(0, SETTLE));
     dragY.set(
       withTiming(leaveDistance.current, SETTLE, (finished) => {
-        if (finished) scheduleOnRN(router.back);
+        if (finished) scheduleOnRN(popSheet);
       }),
     );
-  }, [leaving, reduceMotion, dragY, scrimOpacity]);
+  }, [leaving, reduceMotion, dragY, scrimOpacity, navigation, routeKey]);
+  // A sheet removed mid-slide stops its animation, so the slide never reports that it finished.
+  useEffect(() => () => cancelAnimation(dragY), [dragY]);
+
   // Hands a released drag to the height, so only one of them moves while the sheet steps down. Both put the top
   // edge in the same place, so the swap is invisible; two animations started a frame apart would bob it. A drag
   // that went below the content's height keeps the rest as offset, which slides back up.
   const takeOverDrag = () => {
     const dragged = dragY.get();
-    const left = fullHeight - dragged;
+    // The height on screen now, which is short of full while an expansion is still running.
+    const shown = Math.min(Math.max(minHeight.get(), fitHeight), fullHeight);
+    const left = shown - dragged;
     minHeight.set(Math.max(left, fitHeight));
     dragY.set(Math.max(0, fitHeight - left));
     dragY.set(withTiming(0, SETTLE));
@@ -182,8 +198,16 @@ export function SpineSheet(props: SpineSheetProps) {
       const flicked = event.velocityY > DISMISS_VELOCITY;
       if ((pulled || flicked) && (keyboardOpen || raised)) {
         // An expanded sheet steps down first: the keyboard closes, or the sheet returns to its content's height.
-        if (keyboardOpen) Keyboard.dismiss();
-        setPulledUp(false);
+        if (keyboardOpen) {
+          Keyboard.dismiss();
+          // A sheet pulled up before typing stays full once the keyboard has gone.
+          if (pulledUp) {
+            dragY.set(withTiming(0, SETTLE));
+            return;
+          }
+        } else {
+          setPulledUp(false);
+        }
         takeOverDrag();
         return;
       }
