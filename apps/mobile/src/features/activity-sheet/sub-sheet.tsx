@@ -67,7 +67,7 @@ export function SubSheet({ onClose, children }: SubSheetProps) {
 /** The sub-sheet's title row: title, an optional action and ×. */
 export function SubSheetHeader({ title, onClose, aside }: SubSheetHeaderProps) {
   return (
-    <View className="flex-row items-center gap-2 px-5 pt-6 pb-4">
+    <View className="flex-row items-center gap-2 px-page pt-6 pb-4">
       <Text accessibilityRole="header" className="flex-1 type-heading text-ink">
         {title}
       </Text>

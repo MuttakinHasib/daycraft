@@ -158,7 +158,7 @@ function ActivityCard({ activity }: ActivityCardProps) {
   const time =
     activity.start === null ? 'Anytime' : formatRange(activity.start, activity.durationMinutes);
   return (
-    <View className="mx-5 mt-6 flex-row items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
+    <View className="mx-page mt-6 flex-row items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
       <View
         style={{ backgroundColor: colorValue(activity.hue) }}
         className="h-13 w-10 items-center justify-center rounded-card"
@@ -529,7 +529,7 @@ export function FocusScreen({ activityId }: FocusScreenProps) {
 
   return (
     <View style={{ paddingTop: topInset }} className="flex-1 bg-canvas">
-      <View className="flex-row items-center justify-between px-5 pt-6">
+      <View className="flex-row items-center justify-between px-page pt-6">
         <IconButton
           icon="x"
           size={IconButtonSize.LG}

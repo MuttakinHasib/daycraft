@@ -42,7 +42,7 @@ interface LabelProps {
 }
 
 function WheelLabel({ children }: LabelProps) {
-  return <Text className="px-5 type-body font-sans-semibold text-ink">{children}</Text>;
+  return <Text className="px-page type-body font-sans-semibold text-ink">{children}</Text>;
 }
 
 /**
@@ -63,7 +63,7 @@ export function TimeSheet({ timing, onChange, onClose }: TimeSheetProps) {
     <View>
       <SubSheetHeader title="Time" onClose={onClose} />
       <WheelLabel>Starts</WheelLabel>
-      <View className="mx-5 mt-2 overflow-hidden rounded-card bg-card">
+      <View className="mx-page mt-2 overflow-hidden rounded-card bg-card">
         <Wheel
           accessibilityLabel="Start time"
           columns={[
@@ -94,7 +94,7 @@ export function TimeSheet({ timing, onChange, onClose }: TimeSheetProps) {
       <View className="mt-4">
         <WheelLabel>Duration</WheelLabel>
       </View>
-      <View className="mx-5 mt-2 overflow-hidden rounded-card bg-card">
+      <View className="mx-page mt-2 overflow-hidden rounded-card bg-card">
         <Wheel
           accessibilityLabel="Duration"
           columns={[
@@ -115,7 +115,7 @@ export function TimeSheet({ timing, onChange, onClose }: TimeSheetProps) {
           ]}
         />
       </View>
-      <View className="mt-3 flex-row flex-wrap gap-1.5 px-5">
+      <View className="mt-3 flex-row flex-wrap gap-1.5 px-page">
         {PRESETS.map((preset) => (
           <Chip
             key={preset.minutes}
@@ -127,7 +127,7 @@ export function TimeSheet({ timing, onChange, onClose }: TimeSheetProps) {
           </Chip>
         ))}
       </View>
-      <View className="mt-4 px-5">
+      <View className="mt-4 px-page">
         <Button onPress={onClose}>Done</Button>
       </View>
     </View>

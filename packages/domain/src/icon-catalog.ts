@@ -9,9 +9,17 @@ export interface IconCategory {
 
 export const ICON_CATEGORIES: readonly IconCategory[] = [
   { key: 'day', label: 'Daily rhythm', icons: ['check', 'alarm', 'sun', 'moon'] },
-  { key: 'health', label: 'Health and fitness', icons: ['run', 'dumbbell', 'heart', 'drop', 'wind', 'leaf'] },
+  {
+    key: 'health',
+    label: 'Health and fitness',
+    icons: ['run', 'dumbbell', 'activity', 'heart', 'drop', 'wind', 'leaf', 'mountain'],
+  },
   { key: 'food', label: 'Food and home', icons: ['coffee', 'utensils', 'cart', 'home'] },
-  { key: 'work', label: 'Work and study', icons: ['laptop', 'briefcase', 'doc', 'pen', 'book', 'cap', 'list-plus'] },
+  {
+    key: 'work',
+    label: 'Work and study',
+    icons: ['laptop', 'briefcase', 'doc', 'pen', 'book', 'cap', 'list-plus', 'trophy', 'rocket'],
+  },
   { key: 'people', label: 'Calls and media', icons: ['phone', 'video', 'music', 'spark'] },
 ];
 
@@ -41,6 +49,10 @@ const KEYWORDS: Record<string, readonly string[]> = {
   music: ['music', 'guitar', 'piano', 'practice', 'song'],
   briefcase: ['office', 'client', 'commute', 'job', 'interview'],
   spark: ['idea', 'brainstorm', 'create', 'creative', 'project'],
+  trophy: ['trophy', 'win', 'award', 'prize', 'competition'],
+  mountain: ['mountain', 'hike', 'hiking', 'climb', 'summit', 'trek'],
+  activity: ['activity', 'fitness', 'cardio', 'pulse'],
+  rocket: ['rocket', 'launch', 'ship', 'startup', 'release'],
 };
 
 const MAX_SUGGESTIONS = 3;
@@ -75,7 +87,8 @@ export function searchIcons(query: string): readonly IconName[] {
   );
 }
 
-// What VoiceOver says for each activity icon; interface icons fall back to their design name.
+// What VoiceOver says for each activity icon and the goal row's two interface icons; the rest fall back to their
+// design name.
 const ICON_LABELS: Partial<Record<IconName, string>> = {
   'list-plus': 'Task',
   check: 'Check',
@@ -87,7 +100,7 @@ const ICON_LABELS: Partial<Record<IconName, string>> = {
   coffee: 'Coffee',
   utensils: 'Meal',
   book: 'Reading',
-  cap: 'Study',
+  cap: 'Graduation cap',
   laptop: 'Laptop',
   video: 'Video call',
   doc: 'Document',
@@ -102,6 +115,12 @@ const ICON_LABELS: Partial<Record<IconName, string>> = {
   music: 'Music',
   briefcase: 'Work',
   spark: 'Idea',
+  trophy: 'Trophy',
+  mountain: 'Mountain',
+  activity: 'Activity',
+  rocket: 'Rocket',
+  target: 'Target',
+  flag: 'Flag',
 };
 
 /** The accessible name of an icon: its plain-language label, or its design name when it has none. */

@@ -239,7 +239,7 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
           automaticallyAdjustKeyboardInsets
           // Dragging the content down closes the keyboard, which brings Save back.
           keyboardDismissMode="interactive"
-          contentContainerClassName="gap-3 px-5 pt-5 pb-32"
+          contentContainerClassName="gap-3 px-page pt-5 pb-32"
         >
           <Card>
             <Row
@@ -311,7 +311,7 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
           exiting={SlideOutDown}
           pointerEvents="box-none"
           style={saveLift}
-          className="absolute inset-x-0 bottom-0 px-5"
+          className="absolute inset-x-0 bottom-0 px-page"
         >
           <Button disabled={draft.title.trim() === ''} onPress={save}>
             {primaryLabel(draft, isNew)}

@@ -10,12 +10,17 @@ import { colourName } from './colour-sheets';
 import { Drawer, DrawerHeader } from './drawer';
 import { IconCell } from './icon-cell';
 
+// 36pt tabs in a form sheet drawn at about 96% (iOS 26): 46 is 44 on screen. Neighbors are only to the sides.
+const TAB_SLOP = { top: 5, bottom: 5 };
+// The same for the 44pt search field, whose touch the text input takes.
+const SEARCH_SLOP = { top: 1, bottom: 1 };
+
 interface IconDrawerProps {
   /** The sheet's color: the preview tile's fill and the picked cells' tint. */
   color: ActivityColor;
   /** The sheet's icon, shown picked. */
   icon: IconName;
-  /** The activity's title, for icon suggestions. */
+  /** The sheet's title field, for icon suggestions. */
   title: string;
   onClose: () => void;
   /** The header check commits the picked icon. */
@@ -44,7 +49,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
         onConfirm={() => onCommit(picked)}
         confirmLabel="Set icon"
       />
-      <View className="px-5 pt-1">
+      <View className="px-page pt-1">
         <View
           accessibilityLabel={`Preview, ${colourName(color)}`}
           style={{ backgroundColor: colorValue(color) }}
@@ -53,11 +58,12 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
           <Icon name={picked} size={22} colorClassName={inkClassOn(color)} />
         </View>
       </View>
-      <View className="gap-4 px-5 pb-1 pt-4">
+      <View className="gap-4 px-page pb-1 pt-4">
         <View className="h-11 flex-row items-center gap-2.5 rounded-full bg-ink/8 px-4">
           <Icon name="search" size={16} colorClassName="text-ink-muted" />
           <TextInput
             accessibilityLabel="Search icons"
+            hitSlop={SEARCH_SLOP}
             value={query}
             onChangeText={setQuery}
             placeholder="Search"
@@ -74,6 +80,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
               <Pressable
                 key={item.key}
                 accessibilityRole="tab"
+                hitSlop={TAB_SLOP}
                 accessibilityLabel={item.label}
                 accessibilityState={{ selected }}
                 onPress={() => {

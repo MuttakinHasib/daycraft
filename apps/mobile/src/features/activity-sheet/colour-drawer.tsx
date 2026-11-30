@@ -93,7 +93,7 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
         onConfirm={() => onCommit(picked)}
         confirmLabel="Set color"
       />
-      <View className="gap-4 px-5 pt-2">
+      <View className="gap-4 px-page pt-2">
         <ColourSlider
           accessibilityLabel="Hue"
           value={hsv.h / 360}
@@ -111,7 +111,7 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
           thumbSize={SLIDER_THUMB}
         />
       </View>
-      <View className="flex-row items-center gap-3 px-5 pb-3 pt-4">
+      <View className="flex-row items-center gap-3 px-page pb-3 pt-4">
         <View
           accessibilityLabel="Preview"
           style={{ backgroundColor: colorValue(picked) }}
@@ -121,7 +121,7 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
         </View>
         <SectionLabel muted>Presets</SectionLabel>
       </View>
-      <View className="flex-row flex-wrap gap-y-3 px-5">
+      <View className="flex-row flex-wrap gap-y-3 px-page">
         {presets.map((preset) => (
           <PresetCell
             key={preset}

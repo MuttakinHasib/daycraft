@@ -21,6 +21,7 @@ export const SF_SYMBOLS: Partial<Record<IconButtonProps['icon'], SFSymbol>> = {
   'chev-r': 'chevron.right',
   'chev-d': 'chevron.down',
   more: 'ellipsis',
+  edit: 'pencil',
   plus: 'plus',
   minus: 'minus',
 };

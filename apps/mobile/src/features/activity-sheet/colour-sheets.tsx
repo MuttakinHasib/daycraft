@@ -27,7 +27,7 @@ import { SubSheetHeader } from './sub-sheet';
 
 const NAMED_COLOURS = Object.values(ActivityHue);
 
-export const HUE_NAMES: Record<ActivityHue, string> = {
+const HUE_NAMES: Record<ActivityHue, string> = {
   clay: 'Clay',
   amber: 'Amber',
   sun: 'Sun',
@@ -72,15 +72,9 @@ interface SwatchRowProps<T extends ActivityColor> {
   onPick: (color: T) => void;
 }
 
-interface HueSheetProps {
-  hue: ActivityHue;
-  onChange: (hue: ActivityHue) => void;
-  onClose: () => void;
-}
-
 /** A color's name for screen readers. */
 export function colourName(color: ActivityColor): string {
-  return isHexColor(color) ? `Custom colour ${color}` : HUE_NAMES[color];
+  return isHexColor(color) ? `Custom color ${color}` : HUE_NAMES[color];
 }
 
 /** The presets row: the nine named colors, the recent custom ones, and the current custom color if it is neither. */
@@ -123,23 +117,6 @@ function SwatchRow<T extends ActivityColor>({ choices, selected, onPick }: Swatc
   );
 }
 
-/** "Colour": the nine named hues for a sheet with no icon (a goal). Choosing one applies it and closes the sheet. */
-export function HueSheet({ hue, onChange, onClose }: HueSheetProps) {
-  return (
-    <View>
-      <SubSheetHeader title="Colour" onClose={onClose} />
-      <SwatchRow
-        choices={NAMED_COLOURS}
-        selected={hue}
-        onPick={(choice) => {
-          onChange(choice);
-          onClose();
-        }}
-      />
-    </View>
-  );
-}
-
 /**
  * "Colour & icon": a row of colors (⋯ for a custom one), icons suggested from the title, icon categories, a search
  * field and the icon grid. Choices apply at once.
@@ -165,7 +142,7 @@ export function ColourIconSheet({ color, icon, title, onChange, onCustom, onClos
         }
       />
       <SwatchRow choices={choices} selected={color} onPick={(choice) => onChange({ hue: choice })} />
-      <View className="gap-4 px-5 pt-5">
+      <View className="gap-4 px-page pt-5">
         {suggestions.length > 0 && (
           <View className="gap-3">
             <View className="h-8 flex-row items-center gap-1.5 self-start rounded-full bg-sunken px-3">
@@ -323,7 +300,7 @@ export function CustomColourSheet({ color, icon, onChange, onClose }: CustomColo
           </View>
         }
       />
-      <View className="gap-5 px-5">
+      <View className="gap-5 px-page">
         <ColourSlider
           accessibilityLabel="Hue"
           value={hsv.h / 360}

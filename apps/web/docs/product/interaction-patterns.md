@@ -25,6 +25,7 @@ Short, past tense or state, with a middle dot `·` separating the object. No exc
 | Move / resize         | `Moved to 11:15 AM–12:15 PM` · `Now 1 hr 15 min · ends 12:45 PM`           |
 | Delete                | `Deleted · {title}` (Proposed: with **Undo**, see D5)                      |
 | Habit                 | `{name} · checked in` / `{name} · unchecked`                               |
+| Goal                  | `Goal added` · `Goal saved` · `Milestone reached · {title}`                |
 | Routine added         | `{routine} added · 7:30–8:15 PM`                                           |
 | Capture               | `Captured to Inbox`                                                        |
 | Validation            | `Give it a name first` · `Name your habit first` · `Add at least one step` |
@@ -65,7 +66,8 @@ Toast behavior:
   - **Time sheet:** a **Starts** wheel (hour, minute in 5-minute steps, AM/PM) and a **Duration** wheel (hours 0–12, minutes in 5-minute steps), both on `card` with the selection band in `raised`; fixed preset chips 15m 30m 45m 1h 1h 30m 2h; **Done**. Tasks also get the Timeline / Anytime switch here when Anytime is available.
   - **Alert sheet:** None / At start / 5 min before / 15 min before / 1 hr before (one alert for now); picking one closes the sheet.
   - **On the desktop** the activity sheet is the right-hand panel and its small sheets are popovers; the rules are the same.
-  - **New habit / New goal / New routine / Month picker:** plain header (title in `heading` + close).
+  - **New habit / New routine / Month picker:** plain header (title in `heading` + close).
+  - **New goal / Edit goal:** follow the phone's goal sheet, with the confirm check in its header ([mobile navigation](../../../mobile/docs/product/navigation-and-modules.md#goal-sheet)).
 ### Activity sheet, Structured-style controls (decided 2026-11-19)
 
 These follow the person's reference app and replace the matching parts above where they differ.
@@ -82,7 +84,7 @@ These follow the person's reference app and replace the matching parts above whe
 
 ### Sheet headers: confirm check (decided 2026-11-29)
 
-The design canvas replaces the bottom primary button of every form sheet and drawer — the activity sheet, New habit, New goal, Time, Choose a colour and Repeat — with a confirm in the header (on desktop this is the dialog/panel header). Where this differs from the parts above, this section wins.
+The design canvas replaces the bottom primary button of every form sheet and drawer — the activity sheet, New habit, New goal, Edit goal, Time, Choose a colour and Repeat — with a confirm in the header (on desktop this is the dialog/panel header). Where this differs from the parts above, this section wins.
 
 - **Header:** × in a glass circle on the left, the title centred (`heading`, 20 semibold), and a filled `accent` circle with a white check on the right. The check saves and closes the sheet; there is no full-width pill at the bottom any more.
 - **Drawers keep their value chip** beside the centred title: Time shows the derived duration ("1 hr 30 min"), Choose a colour shows the resolved hex, Repeat shows the live summary ("Mon, Tue, Wed, and Fri").

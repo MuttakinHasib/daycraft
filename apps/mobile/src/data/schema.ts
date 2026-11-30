@@ -111,13 +111,15 @@ export const habitCheckIn = sqliteTable(
   (table) => [index('habit_check_in_habit_idx').on(table.habitId, table.checkInDate)],
 );
 
-// A goal (Goals): a long-term direction, never an activity. Its hue is a domain name, as on habits. Like a habit,
-// a delete sets `deleted_date`, a local calendar date, and every read filters it out.
+// A goal (Goals): a long-term direction, never an activity. Its icon is a domain name and its hue a named hue or
+// a custom hex color, as on activities. Like a habit, a delete sets `deleted_date`, a local calendar date, and
+// every read filters it out.
 export const goal = sqliteTable('goal', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),
-  // What the goal is working toward, in the author's words; null when it has none.
-  description: text('description'),
+  // Goals saved before they had an icon get the Target icon (DEFAULT_GOAL_ICON).
+  icon: text('icon').notNull().default('target'),
+  notes: text('notes').notNull().default(''),
   // The local date the goal should be reached by (glossary); null when it has none.
   targetDate: text('target_date'),
   hue: text('hue').notNull(),
@@ -127,8 +129,7 @@ export const goal = sqliteTable('goal', {
   updatedAt: text('updated_at').notNull(),
 });
 
-// A goal's milestones (glossary): ordered by position, with no dates in v1. `done` is a flag rather than a
-// timestamp because nothing reads when a milestone was reached. The goal's soft delete hides them with it.
+// A goal's milestones (glossary): ordered by position. The goal's soft delete hides them with it.
 export const goalMilestone = sqliteTable(
   'goal_milestone',
   {
@@ -139,6 +140,8 @@ export const goalMilestone = sqliteTable(
     position: integer('position').notNull(),
     title: text('title').notNull(),
     done: integer('done', { mode: 'boolean' }).notNull().default(false),
+    // The local date it was marked done. Milestones done before this column existed have none, so `done` stays.
+    completedDate: text('completed_date'),
   },
   (table) => [index('goal_milestone_goal_idx').on(table.goalId, table.position)],
 );

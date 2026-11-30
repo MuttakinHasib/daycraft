@@ -63,7 +63,7 @@ interface HabitsStepProps {
 export function HabitsStep({ presets, owned, picked, capReached, onToggle }: HabitsStepProps) {
   const ownedTitles = presets.filter((preset) => owned.includes(preset.title)).map((preset) => preset.title);
   return (
-    <View className="gap-2 px-5">
+    <View className="gap-2 px-page">
       {presets.map((preset) => (
         <PresetRow
           key={preset.title}

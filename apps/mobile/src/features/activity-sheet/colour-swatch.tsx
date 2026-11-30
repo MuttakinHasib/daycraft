@@ -9,6 +9,8 @@ import { colourName } from './colour-sheets';
 
 // The slop brings the 32pt swatch to a 44pt target.
 export const SWATCH_SLOP = 6;
+// On the color drawer, a form sheet drawn at about 96% on iOS 26, 46 lands as 44. Its grid has the room.
+const DRAWER_SWATCH_SLOP = 7;
 
 interface ColourSwatchProps {
   color: ActivityColor;
@@ -25,7 +27,7 @@ export function ColourSwatch({ color, selected, onPress, elevated = false }: Col
       accessibilityRole="button"
       accessibilityLabel={colourName(color)}
       accessibilityState={{ selected }}
-      hitSlop={SWATCH_SLOP}
+      hitSlop={elevated ? DRAWER_SWATCH_SLOP : SWATCH_SLOP}
       onPress={() => {
         if (!selected) void Haptics.selectionAsync();
         onPress();

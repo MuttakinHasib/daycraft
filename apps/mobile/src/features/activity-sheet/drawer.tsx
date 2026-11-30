@@ -49,7 +49,7 @@ export function DrawerHeader({
   confirmDisabled = false,
 }: DrawerHeaderProps) {
   return (
-    <View className="flex-row items-center gap-2 px-5 pt-5 pb-4">
+    <View className="flex-row items-center gap-2 px-page pt-5 pb-4">
       <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} />
       <View className="min-w-0 flex-1 flex-row items-center justify-center gap-2">
         <Text accessibilityRole="header" numberOfLines={1} className="shrink-0 type-heading text-ink">

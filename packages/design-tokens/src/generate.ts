@@ -2,6 +2,7 @@ import { ColorScheme } from '@daycraft/domain';
 
 import { hueColors, semanticColors, shadowColors } from './colors';
 import { durations, easing, popScale, springs, springToCssEasing } from './motion';
+import { COMPACT_MAX_WIDTH, pagePadding } from './layout';
 import { floatShadow, radii, shadows } from './shape';
 import { fontFamilies, typeScale, type TypeStyle } from './typography';
 
@@ -31,6 +32,39 @@ function radiusVariables(): string[] {
   return Object.entries(radii).map(([name, { px }]) => `--radius-${name}: ${rem(px)};`);
 }
 
+interface SizedStyle {
+  style: TypeStyle;
+  size: number;
+}
+
+/** The declarations that depend on the size: React Native needs line height and tracking in px. */
+function sizeLines({ style, size }: SizedStyle): string[] {
+  const lines = [`font-size: ${size}px;`];
+  if (style.lineHeight !== undefined) lines.push(`line-height: ${round(size * style.lineHeight)}px;`);
+  if (style.letterSpacing !== undefined) lines.push(`letter-spacing: ${round(size * style.letterSpacing)}px;`);
+  return lines;
+}
+
+/** A media query nested in a class, which Uniwind resolves against the screen width. */
+function compactBlock(lines: string[]): string[] {
+  return block(`@media (width <= ${COMPACT_MAX_WIDTH}px)`, lines).split('\n');
+}
+
+/** The page inset utilities. `bleed-page` pulls a full-width child back out of it. */
+function pageUtilities(): string[] {
+  const utilities = [
+    { name: 'px-page', property: 'padding-inline', sign: 1 },
+    { name: 'mx-page', property: 'margin-inline', sign: 1 },
+    { name: 'bleed-page', property: 'margin-inline', sign: -1 },
+  ];
+  return utilities.map(({ name, property, sign }) =>
+    block(`@utility ${name}`, [
+      `${property}: ${sign * pagePadding.regular}px;`,
+      ...compactBlock([`${property}: ${sign * pagePadding.compact}px;`]),
+    ]),
+  );
+}
+
 const cubicBezier = `cubic-bezier(${easing.snap.join(', ')})`;
 const springSnap = springToCssEasing(springs.snap);
 
@@ -58,10 +92,8 @@ export function generateUniwindCss(): string {
   ]);
 
   const presets = Object.entries(typeScale).map(([name, style]) => {
-    const lines = [`font-size: ${style.size}px;`];
-    if (style.lineHeight !== undefined) lines.push(`line-height: ${round(style.size * style.lineHeight)}px;`);
-    if (style.letterSpacing !== undefined) lines.push(`letter-spacing: ${round(style.size * style.letterSpacing)}px;`);
-    lines.push(`font-family: ${familyVariable(style)};`);
+    const lines = [...sizeLines({ style, size: style.size }), `font-family: ${familyVariable(style)};`];
+    if (style.compactSize !== undefined) lines.push(...compactBlock(sizeLines({ style, size: style.compactSize })));
     return block(`.type-${name}`, lines, '  ');
   });
 
@@ -81,6 +113,9 @@ export function generateUniwindCss(): string {
       `box-shadow: ${floatShadow(`light-dark(${shadowColors.light}, ${shadowColors.dark})`)};`,
     ]),
     block('@utility shadow-lift', [`box-shadow: ${shadows.lift};`]),
+    '',
+    `/* Page inset: tighter on screens ${COMPACT_MAX_WIDTH} wide or less */`,
+    ...pageUtilities(),
     '',
     '/* Type presets: absolute px, because React Native has no unitless line height */',
     '@layer components {',

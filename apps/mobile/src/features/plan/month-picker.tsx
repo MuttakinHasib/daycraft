@@ -36,23 +36,24 @@ const PickerView = {
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
 type PickerView = (typeof PickerView)[keyof typeof PickerView];
 
+const TITLE_SLOP = { top: 10, bottom: 10 };
+
 interface MonthPickerProps {
   /** `elevated` instead of `surface`, for the picker nested over another sheet. */
   elevated?: boolean;
-  selected: ISODate;
+  /** Null while no date is picked: no day is marked and today's month shows. */
+  selected: ISODate | null;
   today: ISODate;
   onPick: (date: ISODate) => void;
   /** Closes the picker; absent when the host provides its own close (the date drawer's header). */
   onClose?: () => void;
   /** Picks today; in the days view it takes the place of ‹ ›. */
   onToday: () => void;
-  /** Clears the picked date; absent when the date is required, so the button stays hidden. */
-  onClear?: () => void;
 }
 
 interface DayGridProps {
   shown: CalendarMonth;
-  selected: ISODate;
+  selected: ISODate | null;
   today: ISODate;
   onPick: (date: ISODate) => void;
   /** On `elevated`, where the weekday names and neighbouring days need more contrast. */
@@ -169,14 +170,14 @@ function MonthYearWheel({ shown, today, onChange }: MonthYearWheelProps) {
  * title switches to a native month and year wheel (⌄), and tapping it again goes back to the days. Tapping a day
  * picks it; Today picks today.
  */
-export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear, elevated = false }: MonthPickerProps) {
-  const [shown, setShown] = useState(() => monthOf(selected));
+export function MonthPicker({ selected, today, onPick, onClose, onToday, elevated = false }: MonthPickerProps) {
+  const [shown, setShown] = useState(() => monthOf(selected ?? today));
   const [view, setView] = useState<PickerView>(PickerView.DAYS);
   const months = view === PickerView.MONTHS;
   const swipe = useHorizontalSwipe((direction) => setShown((month) => addMonths(month, direction)));
 
   return (
-    <View className={cn('px-5 pt-6 pb-2', { 'bg-surface': !elevated, 'bg-elevated': elevated })}>
+    <View className={cn('px-page pt-6 pb-2', { 'bg-surface': !elevated, 'bg-elevated': elevated })}>
       <View className="mb-4 flex-row items-center gap-2">
         <Pressable
           accessibilityRole="button"
@@ -186,6 +187,8 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear
               : `${monthName(shown.month)} ${shown.year}. Choose a month and year`
           }
           onPress={() => setView(months ? PickerView.DAYS : PickerView.MONTHS)}
+          // The title line is under 30pt tall.
+          hitSlop={TITLE_SLOP}
           className="flex-row items-center gap-1 active:opacity-70"
         >
           <Text className="type-heading text-ink">
@@ -198,7 +201,6 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, onClear
         <ButtonGroup
           buttons={[
             { label: 'Today', onPress: onToday },
-            ...(onClear ? [{ label: 'Clear', onPress: onClear }] : []),
             ...(onClose ? [{ icon: 'x' as const, accessibilityLabel: 'Close', onPress: onClose }] : []),
           ]}
         />

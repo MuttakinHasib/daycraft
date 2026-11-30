@@ -9,6 +9,8 @@ import { Radius } from './shape';
  */
 export const cnConfig: CreateCnInput<DefaultClassGroupIds | 'type-preset', DefaultThemeGroupIds> = {
   extend: {
+    // Lets `px-page` and `mx-page` replace, and be replaced by, other padding and margin classes.
+    theme: { spacing: ['page'] },
     classGroups: {
       'font-size': [{ text: Object.values(TypePreset) }],
       'font-family': [{ font: Object.values(fontFamilies).map((family) => family.className) }],

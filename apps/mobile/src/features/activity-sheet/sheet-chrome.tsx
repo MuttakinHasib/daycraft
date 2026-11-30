@@ -28,7 +28,7 @@ export function HueBand({ hue, children }: HueBandProps) {
     <View collapsable={false} className="bg-canvas">
       <View
         style={{ backgroundColor: withOpacity(colorValue(hue), sheetHeaderTint[scheme]) }}
-        className="px-5 pt-4 pb-6"
+        className="px-page pt-4 pb-6"
       >
         {children}
       </View>

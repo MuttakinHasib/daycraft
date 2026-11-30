@@ -12,7 +12,7 @@
 ├── eslint.config.js          # eslint-config-expo (flat)
 ├── tsconfig.json             # strict, @/* aliases
 ├── assets/
-│   └── images/, expo.icon/   # app icon, splash and favicon (still Expo defaults)
+│   └── images/, expo.icon/   # app icon and splash (still Expo defaults)
 ├── docs/
 │   ├── product/              # product overview, navigation, timeline, interactions
 │   ├── design/               # mobile implementation notes (shared reference: root docs/design/)
@@ -51,7 +51,16 @@ src/
   hooks/                     # cross-feature hooks only (useNow, useSelectedDate)
 ```
 
-A feature folder holds that module's screens' building blocks, its hooks, and its tests. If something is used by two features, move it: to `components/ui` (visual), `domain` (logic) or `hooks` (cross-cutting).
+A feature folder holds that module's screens' building blocks, its hooks, and its tests. When a second feature needs something, where it lives depends on what it is:
+
+| What | Where | Why |
+|---|---|---|
+| A primitive: it draws from its props and the theme, needs no module's data or routes, and any screen could use it as it is | `components/ui` (move it there) | It belongs to no module |
+| A pure rule, with no React | `@daycraft/domain` (`packages/domain/src/`) (move it there) | Both apps share it |
+| A hook that belongs to no module | `lib/` today (`useNow`, `useTopInset`), later `hooks/` | It belongs to no module |
+| A composed part or hook that one module built: the task sheet's parts and drawers, the keyboard inset hook, Plan's date header, week strip and rings, the goals' dashed add row | It stays in the feature folder that built it first. Generalize it there with props, and import it from there | The goals redesign spec asks for shared parts to be generalized where they live, not copied. These parts carry their module's behavior or layout (the week strip reads activity dots; the drawers answer through the sheet's pick channel), and primitives never import from `features/` |
+
+Move a part of the last kind only when it becomes a primitive by the first row's test, and update every importer in the same change. [Components](../design/components.md#shared-sheet-and-header-parts) lists the shared ones.
 
 ## Naming
 

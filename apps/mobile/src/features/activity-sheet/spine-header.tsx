@@ -7,13 +7,13 @@ import type { IconButtonMenu } from '@/components/ui/icon-button-types';
 /** The header floats over the sheet's scroll, so the content starts this far down. */
 export const SPINE_HEADER_HEIGHT = 76;
 
-interface SpineHeaderProps {
-  /** "New task" while creating, "Edit task" once editing lands. */
+export interface SpineHeaderProps {
+  /** What is being made or edited, such as "New task" or "Edit task". */
   title: string;
   onClose: () => void;
   /** While there are unsaved changes, × turns into this menu instead of closing. */
   closeMenu?: IconButtonMenu;
-  /** The task's ⋯ menu; left out where there is nothing saved to act on. */
+  /** The ⋯ menu; left out where there is nothing saved to act on. */
   moreMenu?: IconButtonMenu;
   /** The confirm check's action; left out for headers without one. */
   onConfirm?: () => void;

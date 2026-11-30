@@ -13,7 +13,6 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, {
-  scrollTo,
   runOnJS,
   useAnimatedRef,
   useAnimatedScrollHandler,
@@ -33,6 +32,8 @@ const PILL_HEIGHT = 52;
 // The fades cover the two rows above and below the picked one.
 const FADE_HEIGHT = ROW_HEIGHT * 2;
 const FADE_OPACITY = 0.85;
+// How long after a drag ends without momentum the wheel counts as settled: long enough for it to snap to a row.
+const REST_AFTER_DRAG_MS = 300;
 
 const range = (count: number, from = 0): number[] => Array.from({ length: count }, (_, index) => from + index);
 const pad = (value: number): string => String(value).padStart(2, '0');
@@ -77,6 +78,20 @@ interface DialRefs {
   period: AnimatedRef<Animated.ScrollView>;
 }
 
+interface ScrollDialInput {
+  /** The row to center, as an index into the dial's options. */
+  index: number;
+  animated: boolean;
+}
+
+/**
+ * Scrolls one dial from the JavaScript thread, where every caller here runs. Reanimated's `scrollTo` only works on
+ * the UI thread and does nothing from here.
+ */
+function scrollDial(ref: AnimatedRef<Animated.ScrollView>, { index, animated }: ScrollDialInput) {
+  ref.current?.scrollTo({ y: index * ROW_HEIGHT, animated });
+}
+
 interface LandDialsInput {
   refs: DialRefs;
   side: WheelSide;
@@ -87,9 +102,9 @@ interface LandDialsInput {
 /** Lands the three dials of one side on `minutes`; the scroll events re-report the ticks on the way. */
 function landDials({ refs, side, minutes, animated }: LandDialsInput) {
   const parts = dialParts(side, minutes);
-  scrollTo(refs.hour, 0, indexOfOption(HOURS, parts.hour) * ROW_HEIGHT, animated);
-  scrollTo(refs.minute, 0, indexOfOption(MINUTES, parts.minute) * ROW_HEIGHT, animated);
-  scrollTo(refs.period, 0, indexOfOption(PERIODS, parts.pm ? 1 : 0) * ROW_HEIGHT, animated);
+  scrollDial(refs.hour, { index: indexOfOption(HOURS, parts.hour), animated });
+  scrollDial(refs.minute, { index: indexOfOption(MINUTES, parts.minute), animated });
+  scrollDial(refs.period, { index: indexOfOption(PERIODS, parts.pm ? 1 : 0), animated });
 }
 
 interface WheelColumnProps {
@@ -99,7 +114,7 @@ interface WheelColumnProps {
   scrollViewRef: AnimatedRef<Animated.ScrollView>;
   /** Fires for each option the wheel centers on, while scrolling and for accessibility steps. */
   onChange: (value: number) => void;
-  /** Fires once the wheel settles after a drag or a snap. */
+  /** Fires once the wheel settles after a drag or a flick. */
   onRest: () => void;
   accessibilityLabel: string;
 }
@@ -113,6 +128,14 @@ function WheelColumn({ options, initialIndex, scrollViewRef, onChange, onRest, a
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(initialIndex);
   const lastIndex = useSharedValue(initialIndex);
+  // A drag let go without a flick sends no momentum events, so the end of the drag also counts as rest.
+  const restTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const cancelRest = () => clearTimeout(restTimer.current);
+  const restSoon = () => {
+    cancelRest();
+    restTimer.current = setTimeout(onRest, REST_AFTER_DRAG_MS);
+  };
+  useEffect(() => () => clearTimeout(restTimer.current), []);
   const tick = (value: number) => {
     setIndex(indexOfOption(options, value));
     void Haptics.selectionAsync();
@@ -127,11 +150,11 @@ function WheelColumn({ options, initialIndex, scrollViewRef, onChange, onRest, a
   });
   // Android ignores the opening `contentOffset`; land on it directly.
   useEffect(() => {
-    scrollTo(scrollViewRef, 0, initialIndex * ROW_HEIGHT, false);
+    scrollDial(scrollViewRef, { index: initialIndex, animated: false });
   }, [initialIndex, scrollViewRef]);
   const step = (delta: number) => {
     const next = Math.min(Math.max(index + delta, 0), options.length - 1);
-    if (next !== index) scrollTo(scrollViewRef, 0, next * ROW_HEIGHT, !reduceMotion);
+    if (next !== index) scrollDial(scrollViewRef, { index: next, animated: !reduceMotion });
   };
   return (
     <View
@@ -152,6 +175,9 @@ function WheelColumn({ options, initialIndex, scrollViewRef, onChange, onRest, a
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled
         contentOffset={{ x: 0, y: initialIndex * ROW_HEIGHT }}
+        onScrollBeginDrag={cancelRest}
+        onScrollEndDrag={restSoon}
+        onMomentumScrollBegin={cancelRest}
         onMomentumScrollEnd={onRest}
         style={{ height: WHEEL_HEIGHT, flex: 1 }}
         contentContainerStyle={{ paddingVertical: (WHEEL_HEIGHT - ROW_HEIGHT) / 2 }}

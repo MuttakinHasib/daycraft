@@ -55,6 +55,7 @@ src/app/
     page.tsx                 # Plan (default, ?date=YYYY-MM-DD)
     habits/page.tsx
     goals/page.tsx
+    goals/[goalId]/page.tsx  # Goal detail
     inbox/page.tsx
     upcoming/page.tsx
     tasks/page.tsx           # All tasks
@@ -110,6 +111,7 @@ src/app/
 
 Use the phone content and behavior with these adaptations:
 
+- **Goals:** the web screens are not built. Follow the phone's [Goals, Goal detail and goal sheet](../../../mobile/docs/product/navigation-and-modules.md#goals): Active goals (with a target date) and Someday goals (without one), a detail view for each, and one sheet to create and edit. What a picked day in the phone's date header should do on desktop is not designed.
 - Lists and cards sit in the main column (max 1360), in a single column up to ~720 wide or a 2-column grid of cards when items are peers (goals, projects, habits).
 - Phone **sheets** become:
   - the **right panel** when the flow starts from a selected item (detail, edit);

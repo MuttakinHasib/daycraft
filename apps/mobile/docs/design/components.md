@@ -7,6 +7,7 @@ Conventions for primitives:
 - Named exports and a typed props interface (`interface ButtonProps`); variants and sizes are const objects plus union types (`ButtonVariant`, `ChipSize`).
 - Each primitive owns all of its classes (there is no CSS component layer); conditional classes go through `cn` in object notation.
 - Accessibility role, state and label on every pressable.
+- iOS 26 draws a form sheet (the picker drawers) at about 96% of its size, so a 44pt control lands as about 42 on screen. In a drawer, give a React Native control 46pt of reach, with `hitSlop` where the visual must not change. `Chip` takes a `hitSlop` that replaces its size's own.
 
 ## Existing primitives
 
@@ -25,11 +26,11 @@ Build these as primitives in `src/components/ui/` when the first screen needs th
 
 Small controls are the platform's own buttons, so they look and press like the system's (added 2026-11-19):
 
-- **IconButton** (×, ✓, ⋯, ‹ ›, + / −). On iOS 26 it is a plain SwiftUI button. Its label is the matching SF Symbol on a fixed-size circle of interactive glass, so SwiftUI takes the touch and the glass shows the press. Before iOS 26 it uses the `bordered` style. A 32pt button has a 44pt touch area. `touchOnTop` puts a React Native tap target over drawn glass, with no native press effect. The habit, goal and event sheets use it. `menu` opens a native menu, with destructive items in their own group. iOS 26 morphs the button into the menu, and Android shows a Material 3 dropdown. The task sheet uses it for ⋯ and for × with unsaved changes. `prominent` is the header's confirm check, `accent` glass with an `on-accent` symbol. `disabled` drops the accent and turns the symbol `ink-subtle`. Android draws the glass recipe (`DrawnGlass`, accent veil when prominent) holding the app's own icon. 32pt (`sm`) or 44pt (`lg`). An icon without an SF Symbol mapping falls back to the drawn button (`DrawnIconButton`), which web always uses.
+- **IconButton** (×, ✓, ⋯, ‹ ›, + / −). On iOS 26 it is a plain SwiftUI button. Its label is the matching SF Symbol on a fixed-size circle of interactive glass, so SwiftUI takes the touch and the glass shows the press. Before iOS 26 it uses the `bordered` style. A 32pt button has a 44pt touch area. `touchOnTop` puts a React Native tap target over drawn glass, with no native press effect. The habit and event sheets use it. `menu` opens a native menu, with destructive items in their own group. iOS 26 morphs the button into the menu, and Android shows a Material 3 dropdown. The task and goal sheets use it for ⋯ and for × with unsaved changes, and Goal detail for its ⋯. `prominent` is the header's confirm check, `accent` glass with an `on-accent` symbol. `disabled` drops the accent and turns the symbol `ink-subtle`. Android draws the glass recipe (`DrawnGlass`, accent veil when prominent) holding the app's own icon. 32pt (`sm`) or 44pt (`lg`). An icon without an SF Symbol mapping falls back to the drawn button (`DrawnIconButton`), which web always uses.
 - **TextButton** (Today): iOS glass capsule in Onest semibold 15; Android `FilledTonalButton`; web the small `Chip`.
 - **ButtonGroup** (Today ×, ‹ › ×): on iOS 26 the buttons are one connected piece of Liquid Glass (`GlassEffectContainer`, 2pt apart), as in the system's own sheet headers. The glass only draws; same-size React Native tap targets sit on top, because native taps inside a form sheet can fall through to the content below. Android and older iOS show the separate native buttons.
 - The activity sheet's ⋯ is a native menu: a 44pt glass circle opening the iOS menu, or the Android dropdown.
-- **ScrollEdgeFade** (`scroll-edge-fade.tsx`). The activity sheet's header has no bar, line or grabber. It floats over the scroll with 44pt × and confirm circles, and content fades out beneath it. iOS draws a blur masked by a top-down ramp (`@react-native-masked-view/masked-view` over `expo-blur`) under a `surface` ramp. Android draws the ramp alone. Pulling the header down still dismisses the sheet.
+- **ScrollEdgeFade** (`scroll-edge-fade.tsx`). The task and goal sheets' header has no bar, line or grabber. It floats over the scroll with 44pt × and confirm circles, and content softens beneath it. At rest the effect ends at the header's bottom edge; over the first 24 of scroll it slides to reach 24 below. iOS stacks four `expo-blur` layers, each shorter and masked by its own top-down ramp (`@react-native-masked-view/masked-view`), so the blur grows toward the top, under a light `surface` ramp. Android draws a near-opaque `surface` ramp and no blur. Android and iOS before 26 are untested. Pulling the header down still dismisses the sheet.
 - `accessibilityLabel` is **required** for IconButton (TypeScript-enforced).
 
 ### TextField
@@ -57,7 +58,7 @@ Small controls are the platform's own buttons, so they look and press like the s
   - Icons: Plan `timeline`, Habits `flame`, Goals `target`, More `grid`.
   - Active: a quiet pill (`glass.selection`) that glides between tabs with `springs.snap`, and `text-ink` (`accessibilityState={{ selected: true }}`). Inactive: `text-ink-subtle`.
   - More carries the Inbox badge: 16pt `clay` pill, 10pt count in `on-hue`, 2pt `surface` ring, at the icon's top right. Its label reads "More, 4 in Inbox".
-- **+:** a 56 circle, `bg-accent`, white 26pt plus (stroke 2.4), inset top highlight and a soft accent glow (`glass.plus`). It is the bar's only colored element. Its action and label follow the screen (New task / New habit / New routine); see [navigation](../product/navigation-and-modules.md#navigation-model).
+- **+:** a 56 circle, `bg-accent`, white 26pt plus (stroke 2.4), inset top highlight and a soft accent glow (`glass.plus`). It is the bar's only colored element. Its action and label follow the screen (New task / New habit / New goal / New routine); see [navigation](../product/navigation-and-modules.md#navigation-model).
 - Hidden on Focus.
 
 ### Toast
@@ -68,12 +69,31 @@ Small controls are the platform's own buttons, so they look and press like the s
 ### ProgressRing
 
 - Sizes:
-  - 44 (Plan header: 4 stroke on a `line-strong` track; number without "%" in 13 semibold; check icon at 100%; no progress arc at 0);
-  - 56 (goals: 4 stroke);
+  - 44 (`ProgressRing` in `features/plan/progress-ring.tsx`, for the Plan and Goals headers: 4 stroke on a `line-strong` track; number without "%" in 13 semibold; check icon at 100%; no progress arc at 0). The caller passes the accessibility label; Goals reads "N percent complete";
+  - 52 (`GoalRing` on Goal detail: 4 stroke on a `sunken` track in the goal's color, with the percentage and "%" inside);
   - 72 (desktop daily progress);
   - 250 (focus: 10 stroke, hue color).
 - Track `line-strong` or `sunken`, progress `accent` or hue, round caps, starting at 12 o'clock.
 - Use `react-native-svg` only if it is already installed or approved. Otherwise raise it as a dependency decision.
+
+### Goal progress bar
+
+`GoalProgressBar` (`features/goals/goal-progress.tsx`) is 4pt tall and `rounded-full`, with a `sunken` track filled in the goal's color. It has the progressbar role and reads "N percent complete". Inside a card that is one button, the card's label carries the percentage instead. `useGoalInks` gives the bar, ring and flag a 3:1 shade of the color on `card`, and the card's percentage a 4.5:1 one.
+
+### Shared sheet and header parts
+
+These are composed parts that one module built and another reuses, so each stays in the folder of the feature that built it first. Import it from there. [Project structure](../development/project-structure.md#target-structure-grow-into-it-do-not-scaffold-empty-folders) says why, and which shared code moves instead.
+
+| Part | File (under `src/features/`) | Used by |
+|---|---|---|
+| `SpineSheet`: scrim, slide-up, pull-to-dismiss, glass panel, floating header, keyboard handling, unsaved-changes guard | `activity-sheet/spine-sheet.tsx` | Task and goal sheets |
+| `IdentityRow` (the caller sets the placeholder), `IconRow` (the caller sets the icons; `IconRowSize.LARGE` is 38pt), `ColourRow`, `ValueRow` | `activity-sheet/spine-*.tsx` | Task and goal sheets |
+| `ChecklistSection` (subtasks or milestones: round marks, inline titles, add row) and `NotesSection` | `activity-sheet/spine-checklist-notes.tsx` | Task and goal sheets |
+| Date, color and icon drawers, which answer through `pick-channel.ts` (the newest subscriber gets the result). `clearable` adds **Clear** to the date drawer | `activity-sheet/` | Task and goal sheets |
+| `DateHeader` and `WeekStrip` (`onBrowse` for paging, `onSelectDate` for a day tap) | `plan/` | Plan and Goals headers |
+| `RingArcs`: the track and arc that `ProgressRing` and `GoalRing` both draw | `plan/progress-ring.tsx` | Plan and Goals headers, Goal detail |
+| `useKeyboardInset` | `activity-sheet/use-keyboard-inset.ts` | `SpineSheet`, Goal detail |
+| `DashedAddRow` | `goals/dashed-add-row.tsx` | New goal on the tab, Add milestone on detail |
 
 ### EmptyState
 

@@ -1,246 +1,171 @@
 import {
   ActivityHue,
-  formatShortDateWithYear,
+  DEFAULT_GOAL_ICON,
+  formatTargetDate,
+  goalDraftChanged,
+  savedGoalDraft,
   todayISO,
   validateGoalName,
   type Goal,
-  type ISODate,
+  type GoalDraft,
+  type IconName,
   type MilestoneChange,
 } from '@daycraft/domain';
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 
-import {
-  Button,
-  Chip,
-  ChipTone,
-  colorValue,
-  Icon,
-  IconButton,
-  IconButtonSize,
-  ONE_LINE_FIELD,
-  useToast,
-} from '@/components/ui';
+import { SectionLabel, useToast } from '@/components/ui';
 import { goalRepository } from '@/data/goal-store';
-import { HUE_NAMES, HueSheet } from '@/features/activity-sheet/colour-sheets';
-import { DateSheet } from '@/features/activity-sheet/option-sheets';
-import { SubSheet } from '@/features/activity-sheet/sub-sheet';
+import { openPicker, type PickResult, subscribePick } from '@/features/activity-sheet/pick-channel';
+import { ChecklistSection, NotesSection } from '@/features/activity-sheet/spine-checklist-notes';
+import { ColourRow } from '@/features/activity-sheet/spine-colour-row';
+import { IconRow, IconRowSize } from '@/features/activity-sheet/spine-icon-row';
+import { IdentityRow } from '@/features/activity-sheet/spine-identity';
+import { SpineSheet } from '@/features/activity-sheet/spine-sheet';
+import { ValueRow } from '@/features/activity-sheet/spine-value-row';
 import { useNow } from '@/lib/use-now';
-import { useThemeColors } from '@/theme/app-theme';
 
-// The goal sheet (New goal and Edit goal): the button is always enabled and a blank title toasts "Name your goal
-// first" instead of saving. Edit opens pre-filled and saves in place, keeping a kept milestone's done flag and
-// dropping a removed one. The Target date row opens the date sheet, whose Clear removes the date; the hue row
-// opens the hue-only sub-sheet; milestones are composed below in the order they are added, with no cap. They
-// are checked on the card, not here.
+import { deleteGoalMenu, useDeleteGoal } from './use-delete-goal';
 
-let nextDraftId = 0;
+// Seven icons plus ⋯. An icon picked from the full picker takes the last slot.
+const GOAL_ICON_ROW: readonly IconName[] = ['target', 'trophy', 'flag', 'mountain', 'activity', 'cap', 'rocket'];
 
-/** A fresh draft id for the next composed milestone; the composer field also carries it as its key, so Add
- * hands it to the new milestone and takes the next one, remounting the field empty. The repository gives
- * unknown ids a real id when it saves. */
-function nextMilestoneDraftId(): string {
-  nextDraftId += 1;
-  return `draft-${nextDraftId}`;
+/** A milestone row as the sheet lists it, always saying whether its mark is filled. */
+type MilestoneDraft = MilestoneChange & { done: boolean };
+
+interface SheetDraft extends GoalDraft {
+  milestones: MilestoneDraft[];
+}
+
+function draftOf(goal: Goal | undefined): SheetDraft {
+  if (!goal) {
+    return {
+      title: '',
+      icon: DEFAULT_GOAL_ICON,
+      hue: ActivityHue.SAGE,
+      targetDate: null,
+      notes: '',
+      milestones: [],
+    };
+  }
+  const { title, icon, hue, targetDate, notes, milestones } = goal;
+  return { title, icon, hue, targetDate, notes, milestones };
 }
 
 interface GoalSheetProps {
-  /** Pre-fills the sheet for Edit goal. */
+  /** The stored goal being edited; absent while creating one. */
   goal?: Goal;
 }
 
+/**
+ * Creates and edits a goal on the task sheet's layout. Pickers, milestones and notes stage into one draft.
+ * Editing shows the check only after a change; leaving with changes asks first.
+ */
 export function GoalSheet({ goal }: GoalSheetProps) {
   const toast = useToast();
-  const colors = useThemeColors();
+  const deleteGoal = useDeleteGoal();
   const today = todayISO(useNow());
-  const [title, setTitle] = useState(goal?.title ?? '');
-  const [description, setDescription] = useState(goal?.description ?? '');
-  const [hue, setHue] = useState<ActivityHue>(goal?.hue ?? ActivityHue.SAGE);
-  const [targetDate, setTargetDate] = useState<ISODate | null>(goal?.targetDate ?? null);
-  const [hueOpen, setHueOpen] = useState(false);
-  const [dateOpen, setDateOpen] = useState(false);
-  const [milestones, setMilestones] = useState<MilestoneChange[]>(
-    goal ? goal.milestones.map((milestone) => ({ id: milestone.id, title: milestone.title })) : [],
+  const isNew = goal === undefined;
+  const [saved] = useState(() => draftOf(goal));
+  const [draft, setDraft] = useState(saved);
+  // Set once saving, deleting or discarding is done, so leaving skips the unsaved-changes question.
+  const [leaving, setLeaving] = useState(false);
+  const targetDateLabel = draft.targetDate === null ? 'None' : formatTargetDate(draft.targetDate, today);
+  const change = (changes: Partial<SheetDraft>) => setDraft((current) => ({ ...current, ...changes }));
+  // Each picker sheet sends its committed value back here.
+  useEffect(
+    () =>
+      subscribePick((result: PickResult) => {
+        if (result.kind === 'date') change({ targetDate: result.date });
+        if (result.kind === 'clear-date') change({ targetDate: null });
+        if (result.kind === 'colour') change({ hue: result.color });
+        if (result.kind === 'icon') change({ icon: result.icon });
+      }),
+    // `change` only uses the stable state setter, so subscribing once is enough.
+    [],
   );
-  const [draft, setDraft] = useState('');
-  // The composer field's key and the draft id Add hands to the new milestone. Every change in the list has
-  // an id: a kept one from Edit, a draft one from Add.
-  const [draftId, setDraftId] = useState(nextMilestoneDraftId);
-
-  const addMilestone = () => {
-    const name = draft.trim();
-    if (!name) return;
-    setMilestones((current) => [...current, { id: draftId, title: name }]);
-    setDraft('');
-    setDraftId(nextMilestoneDraftId());
-  };
-
-  const removeMilestone = (index: number) => {
-    setMilestones((current) => current.filter((_, position) => position !== index));
-  };
 
   const save = () => {
-    const message = validateGoalName(title);
-    if (message) {
-      toast(message);
-      return;
-    }
-    if (goal) {
-      goalRepository.update(goal.id, {
-        title: title.trim(),
-        description: description.trim() || null,
-        hue,
-        targetDate,
-        milestones,
-      });
-      toast('Goal saved');
-    } else {
-      goalRepository.create({
-        title: title.trim(),
-        description: description.trim() || undefined,
-        hue,
-        targetDate: targetDate ?? undefined,
-        milestones,
-      });
-      toast('Goal added');
-    }
-    router.back();
+    const values = savedGoalDraft(draft);
+    if (goal) goalRepository.update(goal.id, values);
+    else goalRepository.create({ ...values, targetDate: values.targetDate ?? undefined });
+    toast(isNew ? 'Goal added' : 'Goal saved');
+    setLeaving(true);
   };
 
+  const remove = () => {
+    if (goal) deleteGoal(goal, () => setLeaving(true));
+  };
+
+  const moreMenu = isNew ? undefined : deleteGoalMenu(remove);
+  const dirty = goalDraftChanged(saved, draft);
+
   return (
-    <View className="flex-1 bg-surface">
-      <View className="flex-row items-center justify-between px-5 pt-4">
-        <Text accessibilityRole="header" className="type-heading text-ink">
-          {goal ? 'Edit goal' : 'New goal'}
-        </Text>
-        <IconButton touchOnTop icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={() => router.back()} />
-      </View>
-      {/* Native form sheets lay out a direct ScrollView child specially; wrapping it keeps the header in place.
-          The milestone list has no cap, so the fields scroll rather than growing past the save button. */}
-      <View collapsable={false} className="flex-1">
-        <ScrollView
-          className="flex-1"
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          keyboardDismissMode="interactive"
-          contentContainerClassName="pb-32"
-        >
-          <View className="px-5 pt-6">
-            <TextInput
-              accessibilityLabel="Goal title"
-              defaultValue={title}
-              onChangeText={setTitle}
-              placeholder="e.g. Run a half marathon"
-              placeholderTextColor={colors['ink-subtle']}
-              className="h-11 border-b border-line type-heading text-ink"
-            />
-          </View>
-          <View className="px-5 pt-4">
-            <TextInput
-              accessibilityLabel="Goal description"
-              defaultValue={description}
-              onChangeText={setDescription}
-              multiline
-              placeholder="Add a description"
-              placeholderTextColor={colors['ink-subtle']}
-              textAlignVertical="top"
-              className="min-h-11 border-b border-line type-body text-ink-muted"
-            />
-          </View>
-          <View className="px-5 pt-6">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Target date: ${targetDate ? formatShortDateWithYear(targetDate) : 'None'}`}
-              onPress={() => setDateOpen(true)}
-              className="h-14 flex-row items-center gap-3 rounded-card bg-card px-4 active:opacity-70"
-            >
-              <Icon name="calendar" size={18} colorClassName="text-ink-subtle" />
-              <Text className="flex-1 type-body font-sans-medium text-ink">Target date</Text>
-              <Text className="type-body text-ink-muted">
-                {targetDate ? formatShortDateWithYear(targetDate) : 'None'}
-              </Text>
-              <Icon name="chev-r" size={16} colorClassName="text-ink-subtle" />
-            </Pressable>
-          </View>
-          <View className="px-5 pt-6">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Colour: ${HUE_NAMES[hue]}`}
-              onPress={() => setHueOpen(true)}
-              className="h-14 flex-row items-center gap-3 rounded-card bg-card px-4 active:opacity-70"
-            >
-              <View style={{ backgroundColor: colorValue(hue) }} className="size-6 rounded-full" />
-              <Text className="flex-1 type-body font-sans-medium text-ink">Colour</Text>
-              <Text className="type-body text-ink-muted">{HUE_NAMES[hue]}</Text>
-              <Icon name="chev-r" size={16} colorClassName="text-ink-subtle" />
-            </Pressable>
-          </View>
-          <View className="px-5 pt-6">
+    <SpineSheet
+      title={isNew ? 'New goal' : 'Edit goal'}
+      moreMenu={moreMenu}
+      // A new goal always has the check, disabled until it has a title.
+      onConfirm={isNew || dirty ? save : undefined}
+      confirmDisabled={validateGoalName(draft.title) !== null}
+      confirmLabel={isNew ? 'Add goal' : 'Save changes'}
+      dirty={dirty}
+      discardMenu={
+        isNew
+          ? { title: 'Discard this goal?', action: 'Discard goal' }
+          : { title: 'Discard your changes?', action: 'Discard changes' }
+      }
+      leaving={leaving}
+      onLeave={() => setLeaving(true)}
+    >
+      {(onFieldFocus) => (
+        <>
+          <IdentityRow
+            hue={draft.hue}
+            icon={draft.icon}
+            title={draft.title}
+            placeholder="e.g. Run a half marathon"
+            onChangeTitle={(title) => change({ title })}
+          />
+          <IconRow
+            size={IconRowSize.LARGE}
+            choices={GOAL_ICON_ROW}
+            icon={draft.icon}
+            hue={draft.hue}
+            onPick={(icon) => change({ icon })}
+            onOpenPicker={() =>
+              openPicker('/activity/pick-icon', { color: draft.hue, icon: draft.icon, title: draft.title })
+            }
+          />
+          <View className="gap-2">
+            <SectionLabel>Target date</SectionLabel>
             <View className="overflow-hidden rounded-card bg-card">
-              <Text className="px-4 pt-3.5 pb-1 type-meta font-sans-semibold text-ink-subtle">Milestones</Text>
-              <View className="flex-row items-center gap-2 px-4 pb-3">
-                <TextInput
-                  key={draftId}
-                  accessibilityLabel="New milestone"
-                  onChangeText={setDraft}
-                  onSubmitEditing={addMilestone}
-                  returnKeyType="done"
-                  submitBehavior="submit"
-                  placeholder="Add a milestone"
-                  placeholderTextColor={colors['ink-subtle']}
-                  style={ONE_LINE_FIELD}
-                  className="h-11 flex-1 rounded-field bg-sunken px-4 type-body text-ink"
-                />
-                <Chip tone={ChipTone.ACCENT} icon="plus" onPress={addMilestone} accessibilityLabel="Add milestone">
-                  Add
-                </Chip>
-              </View>
-              {milestones.map((milestone, index) => (
-                <View key={milestone.id} className="h-12 flex-row items-center border-t border-line pl-4">
-                  <Text numberOfLines={1} className="flex-1 pr-3 type-body text-ink">
-                    {milestone.title}
-                  </Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Remove ${milestone.title}`}
-                    hitSlop={8}
-                    onPress={() => removeMilestone(index)}
-                    className="size-11 items-center justify-center"
-                  >
-                    <Icon name="x" size={15} colorClassName="text-ink-subtle" />
-                  </Pressable>
-                </View>
-              ))}
+              <ValueRow
+                first
+                icon="flag"
+                label="By"
+                value={targetDateLabel}
+                accessibilityLabel={`Target date: ${targetDateLabel}`}
+                onPress={() => openPicker('/activity/pick-date', { date: draft.targetDate, today, clearable: true })}
+              />
             </View>
           </View>
-        </ScrollView>
-      </View>
-      <View className="absolute inset-x-0 bottom-0 px-5 pb-8">
-        <Button onPress={save}>{goal ? 'Save' : 'Add goal'}</Button>
-      </View>
-      {hueOpen && (
-        <SubSheet onClose={() => setHueOpen(false)}>
-          <HueSheet hue={hue} onChange={setHue} onClose={() => setHueOpen(false)} />
-        </SubSheet>
-      )}
-      {dateOpen && (
-        <SubSheet onClose={() => setDateOpen(false)}>
-          <DateSheet
-            date={targetDate ?? today}
-            today={today}
-            onPick={(date) => {
-              setTargetDate(date);
-              setDateOpen(false);
-            }}
-            onClear={() => {
-              setTargetDate(null);
-              setDateOpen(false);
-            }}
-            onClose={() => setDateOpen(false)}
+          <ChecklistSection
+            title="Milestones"
+            itemName="Milestone"
+            addLabel="Add milestone"
+            hue={draft.hue}
+            items={draft.milestones}
+            onChangeItems={(milestones) => change({ milestones })}
+            onFieldFocus={onFieldFocus}
           />
-        </SubSheet>
+          <ColourRow
+            hue={draft.hue}
+            onSelect={(hue) => change({ hue })}
+            onOpenCustom={() => openPicker('/activity/pick-colour', { color: draft.hue, icon: draft.icon })}
+          />
+          <NotesSection notes={draft.notes} onChangeNotes={(notes) => change({ notes })} onFieldFocus={onFieldFocus} />
+        </>
       )}
-    </View>
+    </SpineSheet>
   );
 }
