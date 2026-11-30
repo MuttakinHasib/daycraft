@@ -18,9 +18,16 @@ const PRESETS: readonly { label: string; days: readonly number[] }[] = [
 // The toggles read Monday first, like the summary; weekdayOf numbers, 0 = Sunday.
 const TOGGLE_DAYS: readonly number[] = [1, 2, 3, 4, 5, 6, 0];
 
+/** What the drawer's route is opened with: the sheet's repeat, and whether the sheet needs a day. */
+export type RepeatDrawerParams = RepeatInput & {
+  /** For a habit, which is always due on some day: no Never preset, and no confirm while no day is selected. */
+  requiresDay?: boolean;
+};
+
 interface RepeatDrawerProps {
   /** The sheet's current repeat: the drawer opens with its weekday set when it has one, else with no day selected. */
   repeat: RepeatInput;
+  requiresDay?: boolean;
   onClose: () => void;
   /** The header check commits the picked weekdays (0 = Sunday); null keeps the current repeat untouched. */
   onCommit: (weekdays: number[] | null) => void;
@@ -32,7 +39,9 @@ interface RepeatDrawerProps {
  * every day means one-time. A repeat the drawer cannot represent as weekdays opens with no day selected and is
  * kept until a toggle or a preset sets a new pattern.
  */
-export function RepeatDrawer({ repeat, onClose, onCommit }: RepeatDrawerProps) {
+export function RepeatDrawer({ repeat, requiresDay = false, onClose, onCommit }: RepeatDrawerProps) {
+  // Never is the preset with no day in it.
+  const presets = requiresDay ? PRESETS.filter((preset) => preset.days.length > 0) : PRESETS;
   // Null while nothing is picked yet: a repeat without a weekday set, which a tap or preset replaces.
   const [days, setDays] = useState<readonly number[] | null>(() => weekdaysOf(repeat));
   const toggle = (day: number) =>
@@ -49,6 +58,7 @@ export function RepeatDrawer({ repeat, onClose, onCommit }: RepeatDrawerProps) {
         onClose={onClose}
         onConfirm={() => onCommit(days === null ? null : [...days])}
         confirmLabel="Set repeat"
+        confirmDisabled={requiresDay && (days ?? []).length === 0}
       />
       <View className="h-px bg-ink/8" />
       <View className="flex-row gap-1 px-4 pb-5 pt-3">
@@ -79,7 +89,7 @@ export function RepeatDrawer({ repeat, onClose, onCommit }: RepeatDrawerProps) {
         })}
       </View>
       <View className="flex-row items-center justify-between px-4 pb-2">
-        {PRESETS.map((preset) => (
+        {presets.map((preset) => (
           <Chip key={preset.label} size={ChipSize.SM} tone={ChipTone.TRANSLUCENT} onPress={() => setDays(preset.days)}>
             {preset.label}
           </Chip>

@@ -1,15 +1,14 @@
-import { addDays, daysBetween, type ISODate, weekdayOf } from './calendar';
+import { addDays, type ISODate, type MinutesOfDay, weekdayOf } from './calendar';
 import type { ActivityHue } from './activity-hue';
 import type { IconName } from './icon-name';
 import { DAYCRAFT_NAMESPACE, uuidV5 } from './ids';
+import { canonicalDays } from './repeat';
 
-/** How often a habit wants a check-in: every day, or a Target of days per week. */
-export const HabitFrequency = {
-  DAILY: 'daily',
-  WEEKLY: 'weekly',
-} as const;
+/** The weekdays of a habit that is due every day (weekdayOf numbers, 0 = Sunday): what a new one starts with. */
+export const EVERY_DAY: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
 
-export type HabitFrequency = (typeof HabitFrequency)[keyof typeof HabitFrequency];
+/** The Count of a habit that is done with one tap. */
+export const ONCE_A_DAY = 1;
 
 /** A recurring behavior with a check-in per date, never an activity and never on the timeline. */
 export interface Habit {
@@ -17,31 +16,29 @@ export interface Habit {
   name: string;
   icon: IconName;
   hue: ActivityHue;
-  frequency: HabitFrequency;
-  /** The weekly Target: 1–7 when weekly, null when daily. */
-  target: number | null;
+  /** The weekdays it is due on, its Repeat: at least one, weekdayOf numbers (0 = Sunday) in order. */
+  weekdays: readonly number[];
+  /** How many times a due day needs it done: 1 is "Once a day". */
+  count: number;
+  /** The local time of day to be reminded at, or null for no reminder. */
+  reminderTime: MinutesOfDay | null;
   /** The local date the habit was created on; nothing before it counts. */
   createdDate: ISODate;
   /** The local date the habit was deleted on (soft delete); check-ins before it are kept. */
   deletedDate: ISODate | null;
 }
 
-/** What creating a habit starts from: the sheet's fields. */
-export interface HabitInput {
-  name: string;
-  icon: IconName;
-  hue: ActivityHue;
-  frequency: HabitFrequency;
-  target: number | null;
-}
+/** What creating a habit starts from: everything but what the repository sets. */
+export type HabitInput = Pick<Habit, 'name' | 'icon' | 'hue' | 'weekdays' | 'count' | 'reminderTime'>;
 
-/** What editing a habit may change: the sheet's fields, applied from now on. */
-export interface HabitChanges {
-  name?: string;
-  icon?: IconName;
-  hue?: ActivityHue;
-  frequency?: HabitFrequency;
-  target?: number | null;
+/** What editing a habit may change; a field left out stays, and a null reminder time clears it. */
+export type HabitChanges = Partial<HabitInput>;
+
+/** A weekday set as a habit stores it: distinct days in order. A habit is always due on some day, so none throws. */
+export function habitWeekdays(days: readonly number[]): number[] {
+  const weekdays = canonicalDays(days);
+  if (weekdays.length === 0) throw new Error('A habit needs at least one weekday');
+  return weekdays;
 }
 
 /** The message when the sheet tries to save a habit with no usable name (the prototype's toast). */
@@ -52,7 +49,7 @@ export function validateHabitName(name: string): string | null {
   return name.trim() === '' ? HABIT_NAME_MESSAGE : null;
 }
 
-/** One rule for the row, the progress total and the streak: created on or before the date, deleted after it. */
+/** A habit exists on a date when it was created on or before it and deleted after it. */
 export function habitExistsOn(habit: Habit, date: ISODate): boolean {
   return habit.createdDate <= date && (habit.deletedDate === null || date < habit.deletedDate);
 }
@@ -62,70 +59,54 @@ export function checkInId(habitId: string, date: ISODate): string {
   return uuidV5(DAYCRAFT_NAMESPACE, `check-in:${habitId}:${date}`);
 }
 
-/** What a streak counts back from. */
-export interface StreakInput {
+/** A habit is due on a date when it exists then and the date's weekday is one of its weekdays. */
+export function habitDueOn(habit: Habit, date: ISODate): boolean {
+  return habitExistsOn(habit, date) && habit.weekdays.includes(weekdayOf(date));
+}
+
+/** The habits due on the date, in the order given: what Plan's row, daily progress and the summaries count. */
+export function dueHabits(habits: readonly Habit[], date: ISODate): Habit[] {
+  return habits.filter((habit) => habitDueOn(habit, date));
+}
+
+/** What a streak and the completion % read: the dates the habit was done, as of today. */
+export interface HabitHistoryInput {
+  doneDates: readonly ISODate[];
   today: ISODate;
 }
 
 /**
- * Consecutive checked days ending today (or yesterday when today is not checked in yet), stopping at the first
- * missed day or the day before the habit existed. The current day never breaks it.
+ * Consecutive done due days, counted back from today when today is done and otherwise from the previous due
+ * day. Days the habit is not due on neither count nor break it, and it stops at the first missed due day or at
+ * the creation date.
  */
-export function dailyStreak(habit: Habit, checkIns: readonly ISODate[], { today }: StreakInput): number {
-  const checked = new Set(checkIns);
-  let date = checked.has(today) ? today : addDays(today, -1);
+export function habitStreak(habit: Habit, { doneDates, today }: HabitHistoryInput): number {
+  const done = new Set(doneDates);
   let streak = 0;
-  while (habitExistsOn(habit, date) && checked.has(date)) {
-    streak += 1;
-    date = addDays(date, -1);
+  for (let date = today; date >= habit.createdDate; date = addDays(date, -1)) {
+    if (!habitDueOn(habit, date)) continue;
+    if (done.has(date)) streak += 1;
+    else if (date !== today) break;
   }
   return streak;
-}
-
-/**
- * Consecutive completed weeks (Sunday to Saturday) that met the Target, counted back from last week. The
- * current week neither adds nor breaks, the creation week counts against the full Target, and the weeks before
- * the habit existed are skipped instead of breaking it.
- */
-export function weeklyStreak(habit: Habit, checkIns: readonly ISODate[], { today }: StreakInput): number {
-  const target = habit.target ?? 0;
-  const checked = new Set(checkIns);
-  let weekStart = addDays(today, -weekdayOf(today) - 7); // Last week's Sunday.
-  let streak = 0;
-  while (true) {
-    const weekEnd = addDays(weekStart, 6);
-    if (weekEnd < habit.createdDate) break; // The habit did not exist in or before this week.
-    let met = 0;
-    for (let day = 0; day < 7; day += 1) {
-      if (checked.has(addDays(weekStart, day))) met += 1;
-    }
-    if (met < target) break;
-    streak += 1;
-    weekStart = addDays(weekStart, -7);
-  }
-  return streak;
-}
-
-/** This week's check-ins up to today, the true count even past the Target ("5 of 4"). */
-export function weeklyCount(habit: Habit, checkIns: readonly ISODate[], { today }: StreakInput): number {
-  const weekStart = addDays(today, -weekdayOf(today));
-  return checkIns.filter((date) => date >= weekStart && date <= today && date >= habit.createdDate).length;
 }
 
 /** The Sunday that starts the 5-week window the heatmap and the completion % read. */
-export function windowStartOf({ today }: StreakInput): ISODate {
+export function windowStartOf({ today }: Pick<HabitHistoryInput, 'today'>): ISODate {
   return addDays(today, -weekdayOf(today) - 28);
 }
 
-/**
- * Check-ins in the 5-week window ÷ the days from the later of the window's first Sunday and the creation date
- * through today, rounded. Days before the habit existed are left out of both numbers.
- */
-export function completionPercent(habit: Habit, checkIns: readonly ISODate[], input: StreakInput): number {
-  const { today } = input;
-  const start = windowStartOf(input) > habit.createdDate ? windowStartOf(input) : habit.createdDate;
-  let days = daysBetween(start, today);
-  if (days < 1) days = 1;
-  const count = checkIns.filter((date) => date >= start && date <= today).length;
-  return Math.round((count / days) * 100);
+/** Done due days ÷ due days from the later of the window's first Sunday and creation through today, rounded. */
+export function completionPercent(habit: Habit, { doneDates, today }: HabitHistoryInput): number {
+  const done = new Set(doneDates);
+  const windowStart = windowStartOf({ today });
+  let due = 0;
+  let doneDue = 0;
+  const start = windowStart > habit.createdDate ? windowStart : habit.createdDate;
+  for (let date = start; date <= today; date = addDays(date, 1)) {
+    if (!habitDueOn(habit, date)) continue;
+    due += 1;
+    if (done.has(date)) doneDue += 1;
+  }
+  return due === 0 ? 0 : Math.round((doneDue / due) * 100);
 }

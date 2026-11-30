@@ -78,6 +78,13 @@
       "when": 1795941803151,
       "tag": "0010_milestone_completed_date",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796031860001,
+      "tag": "0011_weekday_habits",
+      "breakpoints": true
     }
   ]
 }

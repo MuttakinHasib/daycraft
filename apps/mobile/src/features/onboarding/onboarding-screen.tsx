@@ -7,6 +7,7 @@ import {
   layoutDay,
   MAX_ONBOARDING_HABITS,
   minutesOfDay,
+  onboardingHabitInput,
   onboardingReducer,
   OnboardingScreen as Screen,
   onboardingView,
@@ -18,7 +19,6 @@ import {
   todayISO,
   type Activity,
   type DayEdges,
-  type HabitInput,
   type ISODate,
   type OnboardingEvent,
   type OnboardingOutcome,
@@ -297,13 +297,7 @@ export function OnboardingScreen() {
     try {
       // The habits join the routines' and the task's one transaction, so a failure saves none of them.
       activityRepository.inTransaction((tx) => {
-        const habits: HabitInput[] = outcome.habits.map((preset) => ({
-          name: preset.title,
-          icon: preset.icon,
-          hue: preset.hue,
-          frequency: 'daily',
-          target: null,
-        }));
+        const habits = outcome.habits.map(onboardingHabitInput);
         if (habits.length > 0) habitRepository.createOnboardingHabits({ habits, date: today, tx });
         saved.activity = activityRepository.saveOnboarding(outcome, today);
       });
@@ -336,11 +330,7 @@ export function OnboardingScreen() {
     const preset = HABIT_PRESETS.find((item) => item.title === title);
     return {
       id: title,
-      name: title,
-      icon: preset?.icon ?? 'check',
-      hue: preset?.hue ?? 'clay',
-      frequency: 'daily' as const,
-      target: null,
+      ...onboardingHabitInput(preset ?? { title, icon: 'check', hue: 'clay' }),
       createdDate: today,
       deletedDate: null,
     };
@@ -394,7 +384,6 @@ export function OnboardingScreen() {
             {stripHabits.length > 0 && (
               <HabitRow
                 habits={stripHabits}
-                date={today}
                 checkedIds={stripHabits.map((habit) => habit.id)}
                 onToggleHabit={(habit) => send({ type: 'toggleHabit', title: habit.name })}
               />

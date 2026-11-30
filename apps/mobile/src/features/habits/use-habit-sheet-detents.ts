@@ -7,7 +7,7 @@ import { scaled } from '@/lib/scale';
 // The full sheet's share of the tallest height iOS allows.
 const FULL_DETENT = 0.94;
 // New habit's content at the design size: the route opens at this height, so measuring it moves nothing.
-const NEW_HABIT_HEIGHT = 343;
+const NEW_HABIT_HEIGHT = 320;
 
 interface ScreenSpace {
   windowHeight: number;

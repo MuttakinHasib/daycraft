@@ -1,5 +1,5 @@
 import { sheetHeaderTint, withOpacity } from '@daycraft/design-tokens';
-import type { Habit, ISODate } from '@daycraft/domain';
+import type { Habit } from '@daycraft/domain';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { ActivityHueText, colorValue, Icon } from '@/components/ui';
@@ -12,7 +12,7 @@ import { useColorScheme } from '@/theme/app-theme';
 interface HabitCircleProps {
   habit: Habit;
   checked: boolean;
-  /** A habit that no longer existed on the date is shown as it was, not a button. */
+  /** A deleted habit is shown on the dates it existed as it was, not a button. */
   readOnly?: boolean;
   onToggle?: () => void;
 }
@@ -45,7 +45,12 @@ function HabitCircle({ habit, checked, readOnly = false, onToggle }: HabitCircle
   );
   if (readOnly) {
     return (
-      <View style={{ width: COLUMN_WIDTH }} className="items-center gap-1.5 opacity-60">
+      <View
+        accessible
+        accessibilityLabel={`${habit.name}${checked ? ', checked in' : ''}, deleted`}
+        style={{ width: COLUMN_WIDTH }}
+        className="items-center gap-1.5 opacity-60"
+      >
         {circle}
         <Text numberOfLines={1} className="type-micro font-sans-medium text-ink">
           {habit.name}
@@ -93,10 +98,9 @@ function AddHabitCircle({ onPress }: AddHabitCircleProps) {
 }
 
 interface HabitRowProps {
+  /** The habits to show, already picked for the date. */
   habits: readonly Habit[];
-  /** The date the row shows, for the read-only rule and the toggle. */
-  date: ISODate;
-  /** The ids checked in on `date`, from the repository. */
+  /** The ids checked in on that date, from the repository. */
   checkedIds: readonly string[];
   onToggleHabit: (habit: Habit) => void;
   /** Omitted in onboarding, where presets are the only way to pick habits (no + there). */
@@ -104,7 +108,7 @@ interface HabitRowProps {
 }
 
 /** Plan's habit row: always present, even with no habits, ending in the + circle when it can add. */
-export function HabitRow({ habits, date, checkedIds, onToggleHabit, onAddHabit }: HabitRowProps) {
+export function HabitRow({ habits, checkedIds, onToggleHabit, onAddHabit }: HabitRowProps) {
   const checked = new Set(checkedIds);
   return (
     <View className="border-b border-line">
@@ -118,7 +122,7 @@ export function HabitRow({ habits, date, checkedIds, onToggleHabit, onAddHabit }
             key={habit.id}
             habit={habit}
             checked={checked.has(habit.id)}
-            readOnly={habit.deletedDate !== null && date >= habit.deletedDate}
+            readOnly={habit.deletedDate !== null}
             onToggle={() => onToggleHabit(habit)}
           />
         ))}

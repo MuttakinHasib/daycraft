@@ -120,7 +120,7 @@ export type RepeatInput = Pick<ActivityInput, 'date' | 'repeat' | 'weekdays'>;
 const WORKDAYS_AS_DAYS = WORKDAYS.map((code) => WEEKDAY_CODES.indexOf(code));
 
 /** Sorts a weekday set into its canonical form: distinct days, 0 = Sunday first. */
-function canonicalDays(days: readonly number[]): number[] {
+export function canonicalDays(days: readonly number[]): number[] {
   return [...new Set(days)].filter((day) => Number.isInteger(day) && day >= 0 && day <= 6).sort((a, b) => a - b);
 }
 

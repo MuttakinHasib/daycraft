@@ -2,6 +2,7 @@ import {
   ActivityKind,
   changeSummary,
   dailyProgress,
+  dueHabits,
   EditScope,
   EntryPoint,
   layoutDay,
@@ -146,14 +147,13 @@ export function PlanScreen() {
       <PlanHeader
         date={date}
         today={today}
-        progress={dailyProgress(activities, { habits, checkedIds: checkedHabitIds })}
+        progress={dailyProgress(activities, { date, habits, checkedIds: checkedHabitIds })}
         onSelectDate={selectDate}
       />
       <View className="mt-2 flex-1 overflow-hidden rounded-t-sheet border-t border-line bg-surface">
         {showHabitRow && (
           <HabitRow
-            habits={habits}
-            date={date}
+            habits={dueHabits(habits, date)}
             checkedIds={checkedHabitIds}
             onToggleHabit={toggleHabit}
             onAddHabit={() => router.push('/habit/new')}

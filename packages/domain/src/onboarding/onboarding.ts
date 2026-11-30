@@ -1,6 +1,7 @@
 import type { Activity } from '../activity';
 import type { ActivityColor, ActivityHue } from '../activity-hue';
 import type { MinutesOfDay } from '../calendar';
+import { EVERY_DAY, ONCE_A_DAY, type HabitInput } from '../habit';
 import { suggestIcons } from '../icon-catalog';
 import type { IconName } from '../icon-name';
 import { clampToDay, DAY_END, DAY_START } from '../timeline/day-limits';
@@ -140,14 +141,14 @@ const SETUP_STEPS: readonly OnboardingScreen[] = [
   OnboardingScreen.PLACE_IT,
 ];
 
-/** A daily habit onboarding offers as a preset row, with its fixed icon and hue. */
+/** An every-day habit onboarding offers as a preset row, with its fixed icon and hue. */
 export interface OnboardingHabitPreset {
   title: string;
   icon: IconName;
   hue: ActivityHue;
 }
 
-// The eight presets of the Habits step (onboarding doc), each daily. Read and Meditate are the prototype's;
+// The eight presets of the Habits step (onboarding doc), each due every day. Read and Meditate are the prototype's;
 // the rest are picked from the hue guide, one hue each (recorded in the Habits slice's ticket 06).
 export const HABIT_PRESETS: readonly OnboardingHabitPreset[] = [
   { title: 'Drink water', icon: 'drop', hue: 'sky' },
@@ -159,6 +160,11 @@ export const HABIT_PRESETS: readonly OnboardingHabitPreset[] = [
   { title: 'No phone in bed', icon: 'moon', hue: 'slate' },
   { title: 'Take vitamins', icon: 'heart', hue: 'rose' },
 ];
+
+/** The habit a picked preset is saved as: once a day, every day, with no reminder. */
+export function onboardingHabitInput({ title, icon, hue }: OnboardingHabitPreset): HabitInput {
+  return { name: title, icon, hue, weekdays: EVERY_DAY, count: ONCE_A_DAY, reminderTime: null };
+}
 
 /** At most four presets can be picked (onboarding doc). */
 export const MAX_ONBOARDING_HABITS = 4;
@@ -181,7 +187,7 @@ export interface OnboardingOutcome {
   finished: boolean;
   dayEdges: DayEdges;
   task: OnboardingTask | null;
-  /** The picked daily habit presets, minus the ones the person already has. */
+  /** The picked habit presets, minus the ones the person already has. */
   habits: readonly OnboardingHabitPreset[];
 }
 

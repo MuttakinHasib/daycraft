@@ -1,5 +1,7 @@
 import {
   checkInId,
+  habitWeekdays,
+  ONCE_A_DAY,
   todayISO,
   type Habit,
   type HabitChanges,
@@ -26,8 +28,9 @@ function toHabit(row: HabitRow): Habit {
     name: row.name,
     icon: row.icon as Habit['icon'],
     hue: row.hue as Habit['hue'],
-    frequency: row.frequency as Habit['frequency'],
-    target: row.target,
+    weekdays: JSON.parse(row.weekdays) as number[],
+    count: row.count,
+    reminderTime: row.reminderMinute,
     createdDate: row.createdDate as ISODate,
     deletedDate: (row.deletedDate as ISODate | null) ?? null,
   };
@@ -65,22 +68,27 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
   const listeners = new Set<Listener>();
   const notify = () => listeners.forEach((listener) => listener());
 
+  const newRow = (input: HabitInput, createdDate: ISODate): HabitRow => {
+    const now = deps.now().toISOString();
+    return {
+      id: deps.newId(),
+      name: input.name,
+      icon: input.icon,
+      hue: input.hue,
+      weekdays: JSON.stringify(habitWeekdays(input.weekdays)),
+      count: input.count,
+      reminderMinute: input.reminderTime,
+      createdDate,
+      deletedDate: null,
+      createdAt: now,
+      updatedAt: now,
+      deletedAt: null,
+    };
+  };
+
   return {
     create(input) {
-      const now = deps.now().toISOString();
-      const row: HabitRow = {
-        id: deps.newId(),
-        name: input.name,
-        icon: input.icon,
-        hue: input.hue,
-        frequency: input.frequency,
-        target: input.target,
-        createdDate: todayISO(deps.now()),
-        deletedDate: null,
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: null,
-      };
+      const row = newRow(input, todayISO(deps.now()));
       db.insert(habit).values(row).run();
       notify();
       return toHabit(row);
@@ -117,8 +125,9 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
       if (changes.name !== undefined) values.name = changes.name;
       if (changes.icon !== undefined) values.icon = changes.icon;
       if (changes.hue !== undefined) values.hue = changes.hue;
-      if (changes.frequency !== undefined) values.frequency = changes.frequency;
-      if (changes.target !== undefined) values.target = changes.target;
+      if (changes.weekdays !== undefined) values.weekdays = JSON.stringify(habitWeekdays(changes.weekdays));
+      if (changes.count !== undefined) values.count = changes.count;
+      if (changes.reminderTime !== undefined) values.reminderMinute = changes.reminderTime;
       db.update(habit).set(values).where(eq(habit.id, id)).run();
       notify();
       return this.readHabit(id) as Habit;
@@ -136,7 +145,16 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
     checkIn(habitId, date) {
       const now = deps.now().toISOString();
       db.insert(habitCheckIn)
-        .values({ id: checkInId(habitId, date), habitId, checkInDate: date, createdAt: now, updatedAt: now, deletedAt: null })
+        .values({
+          id: checkInId(habitId, date),
+          habitId,
+          checkInDate: date,
+          timesDone: ONCE_A_DAY,
+          requiredCount: ONCE_A_DAY,
+          createdAt: now,
+          updatedAt: now,
+          deletedAt: null,
+        })
         .onConflictDoNothing()
         .run();
       notify();
@@ -167,23 +185,8 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
     },
 
     createOnboardingHabits({ habits, date, tx }) {
-      const now = deps.now().toISOString();
       for (const input of habits) {
-        tx.insert(habit)
-          .values({
-            id: deps.newId(),
-            name: input.name,
-            icon: input.icon,
-            hue: input.hue,
-            frequency: input.frequency,
-            target: input.target,
-            createdDate: date,
-            deletedDate: null,
-            createdAt: now,
-            updatedAt: now,
-            deletedAt: null,
-          })
-          .run();
+        tx.insert(habit).values(newRow(input, date)).run();
       }
       notify();
     },

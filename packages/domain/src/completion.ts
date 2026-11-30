@@ -1,5 +1,6 @@
 import type { Activity } from './activity';
-import type { Habit } from './habit';
+import type { ISODate } from './calendar';
+import { dueHabits, type Habit } from './habit';
 
 /**
  * The activity after its check ring is tapped. Completing it completes every subtask;
@@ -14,7 +15,7 @@ export function completionToggled(activity: Activity): Activity {
   };
 }
 
-/** Completed scheduled activities plus checked-in habits over all of them for the date, as the design counts them. */
+/** Completed scheduled activities plus done habits over the scheduled activities plus the habits due on the date. */
 export interface DailyProgress {
   done: number;
   total: number;
@@ -22,15 +23,17 @@ export interface DailyProgress {
   percent: number;
 }
 
-/** The habits that existed on the date, and which of them are checked in (one rule for both numbers). */
+/** The date, the habits to pick the due ones from, and the ids of those done on it. */
 export interface DailyProgressHabits {
+  date: ISODate;
   habits: readonly Habit[];
   checkedIds: readonly string[];
 }
 
-export function dailyProgress(activities: readonly Activity[], { habits, checkedIds }: DailyProgressHabits): DailyProgress {
+export function dailyProgress(activities: readonly Activity[], { date, habits, checkedIds }: DailyProgressHabits): DailyProgress {
   const scheduled = activities.filter((activity) => activity.start !== null);
-  const total = scheduled.length + habits.length;
-  const done = scheduled.filter((activity) => activity.done).length + checkedIds.filter((id) => habits.some((habit) => habit.id === id)).length;
+  const due = dueHabits(habits, date);
+  const total = scheduled.length + due.length;
+  const done = scheduled.filter((activity) => activity.done).length + due.filter((habit) => checkedIds.includes(habit.id)).length;
   return { done, total, percent: total === 0 ? 0 : Math.round((done / total) * 100) };
 }

@@ -1,11 +1,10 @@
 import {
   addDays,
   completionPercent,
-  dailyStreak,
-  HabitFrequency,
+  habitDueOn,
+  habitStreak,
   weekdayOf,
-  weeklyCount,
-  weeklyStreak,
+  weekdaySetSummary,
   windowStartOf,
   type Habit,
   type ISODate,
@@ -17,9 +16,9 @@ import { ActivityHueBackground, ActivityHueText, colorValue, Icon, inkClassOn, s
 import { habitRepository, toggleCheckIn, useCheckInDates } from '@/data/habit-store';
 import { cn } from '@/lib/cn';
 
-// The Habits tab card (navigation-and-modules): hue icon, name, frequency and streak, the 44pt check button
-// for today, the last 7 days as bars ending today, "This week · N of Target" for a weekly habit, and, when
-// the name is tapped, the 5-week heatmap with its completion %. Only today's button checks in.
+// The Habits tab card (navigation-and-modules): hue icon, name, Repeat and streak, the 44pt check button for
+// today when the habit is due, the last 7 days as bars ending today, and, when the name is tapped, the 5-week
+// heatmap with its completion %. Only today's button checks in, and a check-in on a day off is not drawn.
 
 interface HabitCardProps {
   habit: Habit;
@@ -30,10 +29,8 @@ interface HabitCardProps {
 export function HabitCard({ habit, checked, today }: HabitCardProps) {
   const checkIns = useCheckInDates(habit.id);
   const [open, setOpen] = useState(false);
-  const weekly = habit.frequency === HabitFrequency.WEEKLY;
-  const streak = weekly ? weeklyStreak(habit, checkIns, { today }) : dailyStreak(habit, checkIns, { today });
-  const streakLine = streak === 0 ? 'Start a streak' : `${streak}-${weekly ? 'week' : 'day'} streak`;
-  const frequencyLine = weekly ? `${habit.target}× a week` : 'Every day';
+  const streak = habitStreak(habit, { doneDates: checkIns, today });
+  const streakLine = streak === 0 ? 'Start a streak' : `${streak} day streak`;
   return (
     <View className="gap-3 rounded-card bg-card p-4">
       <View className="flex-row items-center gap-3">
@@ -53,24 +50,21 @@ export function HabitCard({ habit, checked, today }: HabitCardProps) {
           <Text numberOfLines={1} className="type-activity font-sans-semibold text-ink">
             {habit.name}
           </Text>
-          <View className="flex-row items-center gap-1.5">
-            <Text className="type-body-sm text-ink-muted">{frequencyLine}</Text>
-            <Text className="type-body-sm text-ink-muted">·</Text>
-            <Icon name="flame" size={14} colorClassName="text-amber" />
-            <Text className="type-body-sm text-ink-muted">{streakLine}</Text>
+          {/* When the day list is long, the streak moves to its own line instead of squeezing the words. */}
+          <View className="flex-row flex-wrap items-center gap-x-1.5">
+            <View className="shrink flex-row items-center gap-1.5">
+              <Text className="shrink type-body-sm text-ink-muted">{weekdaySetSummary(habit.weekdays)}</Text>
+              <Text className="type-body-sm text-ink-muted">·</Text>
+            </View>
+            <View className="flex-row items-center gap-1.5">
+              <Icon name="flame" size={14} colorClassName="text-amber" />
+              <Text className="type-body-sm text-ink-muted">{streakLine}</Text>
+            </View>
           </View>
         </Pressable>
-        <HabitCheckButton habit={habit} checked={checked} today={today} />
+        {habitDueOn(habit, today) && <HabitCheckButton habit={habit} checked={checked} today={today} />}
       </View>
       <WeekBars habit={habit} today={today} />
-      {weekly && habit.target !== null && (
-        <View className="flex-row justify-between">
-          <Text className="type-meta text-ink-muted">This week</Text>
-          <Text className="type-meta font-sans-semibold text-ink">
-            {weeklyCount(habit, checkIns, { today })} of {habit.target}
-          </Text>
-        </View>
-      )}
       {open && <HabitHistory habit={habit} today={today} />}
     </View>
   );
@@ -83,7 +77,7 @@ function WeekBars({ habit, today }: { habit: Habit; today: ISODate }) {
     <View className="flex-row gap-1">
       {Array.from({ length: 7 }, (_, index) => {
         const date = addDays(today, index - 6);
-        const checkedDay = checkIns.has(date);
+        const checkedDay = checkIns.has(date) && habitDueOn(habit, date);
         const isToday = date === today;
         return (
           <View key={date} className="flex-1 items-center gap-1">
@@ -115,7 +109,7 @@ const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 function HabitHistory({ habit, today }: { habit: Habit; today: ISODate }) {
   const toast = useToast();
   const checkIns = new Set(useCheckInDates(habit.id));
-  const percent = completionPercent(habit, Array.from(checkIns), { today });
+  const percent = completionPercent(habit, { doneDates: Array.from(checkIns), today });
   const start = windowStartOf({ today });
   const deleteHabit = () => {
     Alert.alert(`Delete “${habit.name}”?`, 'This can’t be undone.', [
@@ -142,7 +136,7 @@ function HabitHistory({ habit, today }: { habit: Habit; today: ISODate }) {
             {Array.from({ length: 7 }, (_, day) => {
               const date = addDays(start, week * 7 + day);
               const future = date > today;
-              const checkedDay = checkIns.has(date);
+              const checkedDay = checkIns.has(date) && habitDueOn(habit, date);
               return (
                 <View
                   key={date}
