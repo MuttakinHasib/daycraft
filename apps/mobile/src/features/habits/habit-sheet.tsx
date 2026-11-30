@@ -1,4 +1,5 @@
 import {
+  formatClock,
   habitDraftChanged,
   habitDraftOf,
   Repeat,
@@ -11,8 +12,8 @@ import {
   type HabitDraft,
   type IconName,
 } from '@daycraft/domain';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useEffectEvent, useState } from 'react';
+import { Text, View } from 'react-native';
 
 import { useToast } from '@/components/ui';
 import { habitRepository } from '@/data/habit-store';
@@ -26,6 +27,7 @@ import { ValueRow } from '@/features/activity-sheet/spine-value-row';
 
 import { CheckInTypeSection } from './check-in-type-section';
 import { deleteHabitMenu, useDeleteHabit } from './use-delete-habit';
+import { useReminderPermission } from './use-reminder-permission';
 
 // Seven icons plus ⋯. A suggested icon, or one picked from the full picker, takes a place at the end.
 const HABIT_ICON_ROW: readonly IconName[] = ['leaf', 'drop', 'book', 'dumbbell', 'moon', 'wind', 'coffee'];
@@ -49,6 +51,12 @@ export function HabitSheet({ habit }: HabitSheetProps) {
   // Set once saving, deleting or discarding is done, so leaving skips the unsaved-changes question.
   const [leaving, setLeaving] = useState(false);
   const change = (changes: Partial<HabitDraft>) => setDraft((current) => ({ ...current, ...changes }));
+  const reminderPermission = useReminderPermission(draft.reminderTime);
+  // The permission is asked for the first time a reminder is set; after an answer, asking shows nothing.
+  const setReminder = useEffectEvent((reminderTime: HabitDraft['reminderTime']) => {
+    change({ reminderTime });
+    if (reminderTime !== null) reminderPermission.ask();
+  });
   // Each picker sheet sends its committed value back here.
   useEffect(
     () =>
@@ -57,6 +65,7 @@ export function HabitSheet({ habit }: HabitSheetProps) {
         if (result.kind === 'repeat' && result.weekdays?.length) change({ weekdays: result.weekdays });
         if (result.kind === 'colour') change({ hue: result.color });
         if (result.kind === 'icon') change({ icon: result.icon });
+        if (result.kind === 'reminder') setReminder(result.time);
       }),
     // `change` only uses the stable state setter, so subscribing once is enough.
     [],
@@ -138,7 +147,19 @@ export function HabitSheet({ habit }: HabitSheetProps) {
               value={weekdaySetSummary(draft.weekdays)}
               onPress={openRepeat}
             />
+            <ValueRow
+              stacksAtLargeText
+              icon="bell"
+              label="Reminder"
+              value={draft.reminderTime === null ? 'Off' : formatClock(draft.reminderTime)}
+              onPress={() => openPicker('/habit/pick-reminder', { time: draft.reminderTime })}
+            />
           </View>
+          {reminderPermission.notificationsOff && (
+            <Text accessibilityLiveRegion="polite" className="px-1 type-meta text-ink-muted">
+              Notifications are off. Allow them for Daycraft in Settings to get this reminder.
+            </Text>
+          )}
           <ColourRow
             hue={draft.hue}
             onSelect={(hue) => change({ hue })}
