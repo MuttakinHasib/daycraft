@@ -28,6 +28,14 @@ export interface RepositoryDeps {
 
 type Listener = () => void;
 
+/** What a new habit's row is made from. */
+interface NewRow {
+  input: HabitInput;
+  createdDate: ISODate;
+  /** An ISO instant: what the lists order habits by. */
+  createdAt: string;
+}
+
 /** A habit and date, and which way their day changes. */
 interface DayChange {
   habitId: string;
@@ -84,7 +92,7 @@ export interface HabitRepository {
   remove(id: string): void;
   /**
    * Writes onboarding's chosen habits inside the transaction the caller opened (the one that saves the routines
-   * and the task), each created on `date`. Calls the listeners after, once the caller commits.
+   * and the task), each created on `date`, in the order given. The listeners are called before the caller commits.
    */
   createOnboardingHabits(input: { habits: readonly HabitInput[]; date: ISODate; tx: AppDatabase }): void;
   /**
@@ -109,8 +117,7 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
   const listeners = new Set<Listener>();
   const notify = () => listeners.forEach((listener) => listener());
 
-  const newRow = (input: HabitInput, createdDate: ISODate): HabitRow => {
-    const now = deps.now().toISOString();
+  const newRow = ({ input, createdDate, createdAt }: NewRow): HabitRow => {
     return {
       id: deps.newId(),
       name: input.name,
@@ -121,8 +128,8 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
       reminderMinute: input.reminderTime,
       createdDate,
       deletedDate: null,
-      createdAt: now,
-      updatedAt: now,
+      createdAt,
+      updatedAt: createdAt,
       deletedAt: null,
     };
   };
@@ -169,7 +176,8 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
 
   return {
     create(input) {
-      const row = newRow(input, todayISO(deps.now()));
+      const now = deps.now();
+      const row = newRow({ input, createdDate: todayISO(now), createdAt: now.toISOString() });
       db.insert(habit).values(row).run();
       notify();
       return toHabit(row);
@@ -269,8 +277,11 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
     },
 
     createOnboardingHabits({ habits, date, tx }) {
-      for (const input of habits) {
-        tx.insert(habit).values(newRow(input, date)).run();
+      const start = deps.now().getTime();
+      // A millisecond apart: habits list by creation time, and ids made in one millisecond have no order of their own.
+      for (const [index, input] of habits.entries()) {
+        const createdAt = new Date(start + index).toISOString();
+        tx.insert(habit).values(newRow({ input, createdDate: date, createdAt })).run();
       }
       notify();
     },

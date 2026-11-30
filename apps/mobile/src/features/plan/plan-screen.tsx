@@ -22,7 +22,7 @@ import { ScrollView, View } from 'react-native';
 import { TabRoute, useToast } from '@/components/ui';
 import { activityRepository, useDayActivities } from '@/data/activity-store';
 import { habitRepository, tapCheckIn, useCheckInsOn, useHabitsOn } from '@/data/habit-store';
-import { hasOnboarded } from '@/features/onboarding/onboarding-store';
+import { useHasOnboarded } from '@/features/onboarding/onboarding-store';
 import { askScope, ScopeAction, scopeToastSuffix } from '@/features/repeat/ask-scope';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';
@@ -74,7 +74,7 @@ export function PlanScreen() {
   const habits = useHabitsOn(date);
   const checkIns = useCheckInsOn(date);
   // No habit row during onboarding: no habits exist yet, and the + is not on the sheet there (Q26).
-  const showHabitRow = hasOnboarded();
+  const showHabitRow = useHasOnboarded();
   // The row checks in the date Plan selects, on or before today (Q16); a future date is blocked.
   const tapHabit = (habit: Habit) => {
     if (date > today) {
