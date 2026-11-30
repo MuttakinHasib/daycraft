@@ -22,7 +22,7 @@ import {
   focusEndLaunchResponse,
   focusEndRoute,
 } from '@/features/focus/focus-notification';
-import { recoverInterruptedSession } from '@/features/focus/running-session-store';
+import { isSessionRunning, recoverInterruptedSession } from '@/features/focus/running-session-store';
 import {
   addHabitReminderResponseListener,
   clearHabitReminderResponse,
@@ -113,14 +113,22 @@ function RootStack() {
   // A habit reminder's tap opens the Habits tab's list on today, closing what is open over the tabs; a sheet with
   // unsaved changes asks first. `dismissTo` only works with something over the tabs: with the tabs in front it
   // reaches the tab navigator, which ignores it, so there `navigate` picks the tab, once any Habit detail left in
-  // it is closed. With something over the tabs, `dismissTo` closes the detail too.
+  // it is closed. With something over the tabs, `dismissTo` closes the detail too, and after a sheet's Discard it
+  // is sent again.
   const segments = useSegments();
   const navigationContainer = useNavigationContainerRef();
+  // Focus with its clock running is the exception: it stays in front. × drops the end alert, and closing Focus
+  // from under it would also skip saving the time of leaving, so the tap leaves leaving to the person.
+  const focusClockRunning = () => {
+    if (segments[0] !== 'focus') return false;
+    const route = navigationContainer.getCurrentRoute() as { params?: { activityId?: string } } | undefined;
+    return isSessionRunning(route?.params?.activityId ?? null);
+  };
   const openHabits = useEffectEvent(() => {
     if (segments[0] === '(tabs)') {
       popToHabitsList(navigationContainer);
       router.navigate('/habits');
-    } else {
+    } else if (!focusClockRunning()) {
       router.dismissTo('/habits');
     }
     // Needed when the tab is already in front, where nothing is left to reset it.
