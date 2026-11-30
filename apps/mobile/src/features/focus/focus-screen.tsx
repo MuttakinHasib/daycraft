@@ -55,6 +55,7 @@ import {
   recoverInterruptedSession,
   saveRunningSession,
 } from '@/features/focus/running-session-store';
+import { scaled } from '@/lib/scale';
 import { useTopInset } from '@/lib/use-top-inset';
 import { useThemeColors } from '@/theme/app-theme';
 
@@ -73,11 +74,11 @@ const SOUND_SOURCES: Record<Exclude<AmbientSound, typeof AmbientSound.NONE>, num
   [AmbientSound.BROWN_NOISE]: require('../../../assets/focus-sounds/brown-noise.m4a'),
 };
 
-// The 250pt ring (navigation-and-modules, Focus): a 10pt stroke around a 110pt-radius circle.
-const RING_SIZE = 250;
+// The ring (navigation-and-modules, Focus): 250pt at the design size, a 10pt stroke around a 110pt-radius circle.
+const RING_SIZE = scaled(250);
 const RING_CENTER = RING_SIZE / 2;
-const RING_RADIUS = 110;
-const RING_STROKE = 10;
+const RING_RADIUS = scaled(110);
+const RING_STROKE = scaled(10);
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 const TABULAR = { fontVariant: ['tabular-nums' as const] };
@@ -192,7 +193,7 @@ function StepButton({ label, accessibilityLabel, onPress }: StepButtonProps) {
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      className="size-11 items-center justify-center rounded-full bg-sunken active:opacity-70"
+      className="size-touch items-center justify-center rounded-full bg-sunken active:opacity-70"
     >
       <Text style={TABULAR} className="type-control font-sans-semibold text-ink">
         {label}
@@ -537,7 +538,7 @@ export function FocusScreen({ activityId }: FocusScreenProps) {
           onPress={leaveFocus}
         />
         <Text className="type-label text-ink-subtle">FOCUS</Text>
-        <View className="size-11" />
+        <View className="size-touch" />
       </View>
       {activity && <ActivityCard activity={activity} />}
       <View className="flex-1 items-center justify-center gap-5.5 px-6 pb-10">

@@ -3,6 +3,7 @@ import type { Habit, ISODate } from '@daycraft/domain';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { ActivityHueText, colorValue, Icon } from '@/components/ui';
+import { scaled } from '@/lib/scale';
 import { useColorScheme } from '@/theme/app-theme';
 
 // The row above the timeline (navigation-and-modules): horizontally scrolling 44pt circles 56pt apart, each
@@ -15,6 +16,8 @@ interface HabitCircleProps {
   readOnly?: boolean;
   onToggle?: () => void;
 }
+
+const COLUMN_WIDTH = scaled(56);
 
 /** One habit's circle and label: dashed in its hue until checked, solid with a check badge once checked. */
 function HabitCircle({ habit, checked, readOnly = false, onToggle }: HabitCircleProps) {
@@ -30,7 +33,7 @@ function HabitCircle({ habit, checked, readOnly = false, onToggle }: HabitCircle
               backgroundColor: withOpacity(colorValue(habit.hue), sheetHeaderTint[scheme]),
             }
       }
-      className="size-11 items-center justify-center rounded-full border-2"
+      className="size-touch items-center justify-center rounded-full border-2"
     >
       <Icon name={habit.icon} size={18} colorClassName={checked ? 'text-on-hue' : ActivityHueText[habit.hue]} />
       {checked && (
@@ -42,7 +45,7 @@ function HabitCircle({ habit, checked, readOnly = false, onToggle }: HabitCircle
   );
   if (readOnly) {
     return (
-      <View style={{ width: 56 }} className="items-center gap-1.5 opacity-60">
+      <View style={{ width: COLUMN_WIDTH }} className="items-center gap-1.5 opacity-60">
         {circle}
         <Text numberOfLines={1} className="type-micro font-sans-medium text-ink">
           {habit.name}
@@ -51,7 +54,7 @@ function HabitCircle({ habit, checked, readOnly = false, onToggle }: HabitCircle
     );
   }
   return (
-    <View style={{ width: 56 }} className="items-center gap-1.5">
+    <View style={{ width: COLUMN_WIDTH }} className="items-center gap-1.5">
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
@@ -75,12 +78,12 @@ interface AddHabitCircleProps {
 /** The dashed trailing circle that opens the New habit sheet. */
 function AddHabitCircle({ onPress }: AddHabitCircleProps) {
   return (
-    <View style={{ width: 56 }} className="items-center gap-1.5">
+    <View style={{ width: COLUMN_WIDTH }} className="items-center gap-1.5">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="New habit"
         onPress={onPress}
-        className="size-11 items-center justify-center rounded-full border-2 border-dashed border-line-strong active:opacity-80"
+        className="size-touch items-center justify-center rounded-full border-2 border-dashed border-line-strong active:opacity-80"
       >
         <Icon name="plus" size={18} colorClassName="text-ink-subtle" />
       </Pressable>

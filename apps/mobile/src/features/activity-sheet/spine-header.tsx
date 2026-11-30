@@ -3,9 +3,10 @@ import { Text, View } from 'react-native';
 import { IconButton, IconButtonSize } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import type { IconButtonMenu } from '@/components/ui/icon-button-types';
+import { scaled } from '@/lib/scale';
 
 /** The header floats over the sheet's scroll, so the content starts this far down. */
-export const SPINE_HEADER_HEIGHT = 76;
+export const SPINE_HEADER_HEIGHT = scaled(76);
 
 export interface SpineHeaderProps {
   /** What is being made or edited, such as "New task" or "Edit task". */
@@ -27,7 +28,7 @@ export interface SpineHeaderProps {
 export function SpineHeader(props: SpineHeaderProps) {
   const { title, onClose, closeMenu, moreMenu, onConfirm, confirmDisabled = false, confirmLabel } = props;
   // Both sides take the same width, room for two buttons when there is a ⋯, so the title stays centred.
-  const side = cn({ 'w-11': !moreMenu, 'w-24': Boolean(moreMenu) });
+  const side = cn({ 'w-touch': !moreMenu, 'w-touch-pair': Boolean(moreMenu) });
   return (
     <View style={{ height: SPINE_HEADER_HEIGHT }} className="flex-row items-center gap-3 px-4">
       <View className={cn('flex-row', side)}>

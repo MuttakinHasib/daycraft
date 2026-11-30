@@ -92,6 +92,12 @@
   --radius-capsule: 1.5rem;
   --radius-panel: 1.5rem;
   --radius-sheet: 1.875rem;
+  
+  /* Sizes: full at 390 wide and up, scaled down on narrower screens. Touch targets never scale */
+  --spacing: max(3.68px, min(4px, 1.02564vw));
+  --spacing-touch: 44px;
+  /* Room for two touch targets and the gap between them */
+  --spacing-touch-pair: 96px;
 }
 
 @utility shadow-float {
@@ -121,12 +127,12 @@
   }
 }
 
-/* Type presets: absolute px, because React Native has no unitless line height */
+/* Type presets: lengths, because React Native has no unitless line height */
 @layer components {
   .type-display {
-    font-size: 30px;
-    line-height: 33px;
-    letter-spacing: -0.9px;
+    font-size: calc(var(--spacing) * 7.5);
+    line-height: calc(var(--spacing) * 8.25);
+    letter-spacing: calc(var(--spacing) * -0.225);
     font-family: var(--font-sans-semibold);
     @media (width <= 375px) {
       font-size: 27px;
@@ -135,9 +141,9 @@
     }
   }
   .type-date {
-    font-size: 27px;
-    line-height: 31.05px;
-    letter-spacing: -0.81px;
+    font-size: calc(var(--spacing) * 6.75);
+    line-height: calc(var(--spacing) * 7.7625);
+    letter-spacing: calc(var(--spacing) * -0.2025);
     font-family: var(--font-sans-semibold);
     @media (width <= 375px) {
       font-size: 24px;
@@ -146,9 +152,9 @@
     }
   }
   .type-title {
-    font-size: 24px;
-    line-height: 27.6px;
-    letter-spacing: -0.6px;
+    font-size: calc(var(--spacing) * 6);
+    line-height: calc(var(--spacing) * 6.9);
+    letter-spacing: calc(var(--spacing) * -0.15);
     font-family: var(--font-sans-semibold);
     @media (width <= 375px) {
       font-size: 22px;
@@ -157,54 +163,54 @@
     }
   }
   .type-heading {
-    font-size: 20px;
-    line-height: 25px;
-    letter-spacing: -0.3px;
+    font-size: calc(var(--spacing) * 5);
+    line-height: calc(var(--spacing) * 6.25);
+    letter-spacing: calc(var(--spacing) * -0.075);
     font-family: var(--font-sans-semibold);
   }
   .type-activity {
-    font-size: 16px;
-    line-height: 21.6px;
-    letter-spacing: -0.16px;
+    font-size: calc(var(--spacing) * 4);
+    line-height: calc(var(--spacing) * 5.4);
+    letter-spacing: calc(var(--spacing) * -0.04);
     font-family: var(--font-sans-semibold);
   }
   .type-body {
-    font-size: 15px;
-    line-height: 22.5px;
+    font-size: calc(var(--spacing) * 3.75);
+    line-height: calc(var(--spacing) * 5.625);
     font-family: var(--font-sans);
   }
   .type-body-sm {
-    font-size: 14px;
-    line-height: 20.3px;
+    font-size: calc(var(--spacing) * 3.5);
+    line-height: calc(var(--spacing) * 5.075);
     font-family: var(--font-sans);
   }
   .type-control {
-    font-size: 13px;
+    font-size: calc(var(--spacing) * 3.25);
     font-family: var(--font-sans-medium);
   }
   .type-meta {
-    font-size: 12.5px;
-    line-height: 16.88px;
+    font-size: calc(var(--spacing) * 3.125);
+    line-height: calc(var(--spacing) * 4.2188);
     font-family: var(--font-sans);
   }
   .type-label {
-    font-size: 12px;
-    letter-spacing: 0.72px;
+    font-size: calc(var(--spacing) * 3);
+    letter-spacing: calc(var(--spacing) * 0.18);
     font-family: var(--font-sans-semibold);
   }
   .type-micro {
-    font-size: 11px;
+    font-size: max(11px, calc(var(--spacing) * 2.75));
     font-family: var(--font-sans-medium);
   }
   .type-clock {
-    font-size: 56px;
-    letter-spacing: -1.68px;
+    font-size: calc(var(--spacing) * 14);
+    letter-spacing: calc(var(--spacing) * -0.42);
     font-family: var(--font-sans-medium);
   }
   .type-wordmark {
-    font-size: 40px;
-    line-height: 44px;
-    letter-spacing: -1.2px;
+    font-size: calc(var(--spacing) * 10);
+    line-height: calc(var(--spacing) * 11);
+    letter-spacing: calc(var(--spacing) * -0.3);
     font-family: var(--font-sans-semibold);
   }
 }

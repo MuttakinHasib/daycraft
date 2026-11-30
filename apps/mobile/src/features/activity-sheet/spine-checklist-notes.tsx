@@ -81,7 +81,7 @@ function ChecklistRow(props: ChecklistRowProps) {
           accessibilityState={{ checked: done }}
           accessibilityLabel={item.title || `${itemName} ${index + 1}`}
           onPress={onToggle}
-          className="-mx-2 size-11 items-center justify-center"
+          className="-mx-2 size-touch items-center justify-center"
         >
           <View
             style={{
@@ -121,7 +121,7 @@ function ChecklistRow(props: ChecklistRowProps) {
         disabled={isAdd}
         hitSlop={8}
         onPress={onRemove}
-        className={cn('size-11 items-center justify-center', { 'opacity-0': isAdd })}
+        className={cn('size-touch items-center justify-center', { 'opacity-0': isAdd })}
       >
         <Icon name="x" size={15} colorClassName="text-ink-subtle" />
       </Pressable>

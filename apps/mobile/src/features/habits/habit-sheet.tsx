@@ -79,7 +79,7 @@ export function HabitSheet({ habit }: HabitSheetProps) {
           onChangeText={setName}
           placeholder="e.g. Drink water, Stretch"
           placeholderTextColor={colors['ink-subtle']}
-          className="h-11 flex-1 border-b border-line type-heading text-ink"
+          className="h-touch flex-1 border-b border-line type-heading text-ink"
         />
       </View>
       <View className="gap-2 px-page pt-6">

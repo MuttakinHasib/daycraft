@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { scaledSlop } from '@/lib/scale';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 import { DrawnGlass } from './drawn-glass';
@@ -24,7 +25,7 @@ export function IconButton(props: IconButtonProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      hitSlop={size === IconButtonSize.SM ? 6 : 0}
+      hitSlop={size === IconButtonSize.SM ? scaledSlop(32, 6) : 0}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={menu ? () => setOpen(true) : onPress}

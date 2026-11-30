@@ -4,6 +4,7 @@ import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { cn } from '@/lib/cn';
+import { scaled, scaledSlop } from '@/lib/scale';
 import { useColorScheme } from '@/theme/app-theme';
 
 interface SegmentedOption<TValue extends string> {
@@ -34,8 +35,8 @@ interface SegmentedProps<TValue extends string> {
 }
 
 // Must match the track's p-0.75 and gap-0.5.
-const TRACK_PADDING = 3;
-const SEGMENT_GAP = 2;
+const TRACK_PADDING = scaled(3);
+const SEGMENT_GAP = scaled(2);
 
 /** A segmented control: an accent pill on a sunken track (a light thumb on a hue band). It takes the options and the selected value and reports a new value through `onChange`. The selection springs between options. */
 export function Segmented<TValue extends string>({
@@ -104,7 +105,7 @@ export function Segmented<TValue extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected, disabled }}
             disabled={disabled}
-            hitSlop={{ top: 6, bottom: 6 }}
+            hitSlop={{ top: scaledSlop(36, 6), bottom: scaledSlop(36, 6) }}
             onPress={() => onChange(option.value)}
             className="h-9 flex-1 items-center justify-center"
           >

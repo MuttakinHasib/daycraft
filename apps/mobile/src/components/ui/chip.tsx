@@ -2,6 +2,7 @@ import type { IconName } from '@daycraft/domain';
 import { Pressable, Text, type Insets } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { scaledSlop } from '@/lib/scale';
 
 import { Icon } from './icon';
 
@@ -43,7 +44,7 @@ interface ChipProps {
 }
 
 // Extra touch area so each size reaches the 44pt minimum (36 and 32 tall).
-const CHIP_HIT_SLOP: Record<ChipSize, number> = { md: 4, sm: 6 };
+const CHIP_HIT_SLOP: Record<ChipSize, number> = { md: scaledSlop(36, 4), sm: scaledSlop(32, 6) };
 
 export function Chip({
   selected = false,

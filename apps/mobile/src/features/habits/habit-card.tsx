@@ -182,7 +182,7 @@ function HabitCheckButton({ habit, checked, today }: HabitCheckButtonProps) {
       accessibilityLabel={checked ? `Mark not done: ${habit.name}` : `Check in: ${habit.name}`}
       onPress={toggle}
       style={checked ? { backgroundColor: colorValue(habit.hue) } : { borderColor: strokeColor(habit.hue) }}
-      className={cn('size-11 items-center justify-center rounded-full active:opacity-80', {
+      className={cn('size-touch items-center justify-center rounded-full active:opacity-80', {
         'border-2': !checked,
         [ActivityHueBackground[habit.hue]]: checked,
       })}

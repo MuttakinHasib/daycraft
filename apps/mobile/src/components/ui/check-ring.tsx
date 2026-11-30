@@ -2,6 +2,8 @@ import { ActivityHue, type ActivityColor } from '@daycraft/domain';
 import { Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { scaledSlop } from '@/lib/scale';
+
 import { colorValue, inkClassOn, strokeColor } from './activity-color';
 import { Icon } from './icon';
 import { popIn } from './pop';
@@ -22,7 +24,7 @@ export function CheckRing({ checked = false, hue = ActivityHue.SAGE, onPress, ac
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel={accessibilityLabel}
-      hitSlop={10}
+      hitSlop={scaledSlop(24, 10)}
       onPress={onPress}
       style={{ borderColor: strokeColor(hue), backgroundColor: checked ? colorValue(hue) : undefined }}
       className="size-6 items-center justify-center rounded-full border-2 active:opacity-80"

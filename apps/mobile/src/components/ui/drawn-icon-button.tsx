@@ -1,6 +1,7 @@
 import { Pressable } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { scaledSlop } from '@/lib/scale';
 
 import { Icon } from './icon';
 import { IconButtonSize, type IconButtonProps } from './icon-button-types';
@@ -24,10 +25,10 @@ export function DrawnIconButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      hitSlop={small ? 6 : 0}
+      hitSlop={small ? scaledSlop(32, 6) : 0}
       className={cn('items-center justify-center rounded-full active:opacity-70', {
         'size-8': small,
-        'size-11': !small,
+        'size-touch': !small,
         'bg-sunken': !filled && !onSunken,
         'bg-surface': !filled && onSunken,
         'bg-accent': filled,

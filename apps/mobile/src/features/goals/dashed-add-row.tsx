@@ -23,7 +23,7 @@ export function DashedAddRow({ label, onPress }: DashedAddRowProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="min-h-11 flex-row items-center gap-2.5 px-3 active:opacity-70"
+      className="min-h-touch flex-row items-center gap-2.5 px-3 active:opacity-70"
     >
       <DashedAddMark />
       <Text className="type-body font-sans-medium text-ink-subtle">{label}</Text>

@@ -45,7 +45,7 @@ Thirteen sizes, nothing else. Mapping rules for anything not listed:
 - 17–18: use activity or heading.
 - 22–26: use heading or title.
 
-On screens 375 wide or less, `type-display`, `type-date` and `type-title` are 27, 24 and 22 ([compact phones](../../../../docs/design/design-system.md#compact-phones)). The other presets are the same on every phone.
+The sizes are for screens 390 wide and up; narrower phones [scale them](../../../../docs/design/design-system.md#small-phones), never below 11. On screens 375 wide or less, `type-display`, `type-date` and `type-title` are 27, 24 and 22 ([compact phones](../../../../docs/design/design-system.md#compact-phones)).
 
 ## Weight
 

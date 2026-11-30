@@ -4,9 +4,10 @@ import { Pressable, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, SectionLabel } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { scaledSlop } from '@/lib/scale';
 
 // The slop brings the 32pt circle to a 44pt target, and the 38pt one past it.
-const TOUCH_SLOP = 6;
+const TOUCH_SLOP = scaledSlop(32, 6);
 
 export const IconRowSize = {
   /** 32pt circles. */

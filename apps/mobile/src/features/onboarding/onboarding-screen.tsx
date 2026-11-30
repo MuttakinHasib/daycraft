@@ -38,6 +38,7 @@ import { HabitRow } from '@/features/plan/habit-row';
 import { markJustCreated, requestLanding, selectDate } from '@/features/plan/plan-state';
 import { Timeline } from '@/features/plan/timeline';
 import { useTimelineDrag } from '@/features/plan/use-timeline-drag';
+import { scaledSlop } from '@/lib/scale';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';
 
@@ -432,7 +433,7 @@ export function OnboardingScreen() {
           {canGoBack ? (
             <Pressable
               accessibilityRole="button"
-              hitSlop={8}
+              hitSlop={scaledSlop(40, 8)}
               onPress={back}
               className="h-10 flex-row items-center gap-0.5 active:opacity-70"
             >
@@ -444,7 +445,7 @@ export function OnboardingScreen() {
           )}
           <Pressable
             accessibilityRole="button"
-            hitSlop={8}
+            hitSlop={scaledSlop(40, 8)}
             onPress={() => send({ type: 'skip' })}
             className="h-10 justify-center px-1.5 active:opacity-70"
           >

@@ -19,7 +19,7 @@ export function DrawnButton(props: ButtonProps) {
         'w-full flex-row items-center justify-center gap-2 rounded-full active:opacity-90 disabled:opacity-50',
         {
           'h-13': size === ButtonSize.LG,
-          'h-11': size === ButtonSize.MD,
+          'h-touch': size === ButtonSize.MD,
           'bg-accent': isPrimary,
           'bg-sunken': !isPrimary,
         },

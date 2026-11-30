@@ -2,7 +2,15 @@ import { ColorScheme } from '@daycraft/domain';
 
 import { hueColors, semanticColors, shadowColors } from './colors';
 import { durations, easing, popScale, springs, springToCssEasing } from './motion';
-import { COMPACT_MAX_WIDTH, pagePadding } from './layout';
+import {
+  COMPACT_MAX_WIDTH,
+  DESIGN_WIDTH,
+  MIN_SCALE,
+  MIN_TEXT_SIZE,
+  pagePadding,
+  SPACING_UNIT,
+  TOUCH_TARGET,
+} from './layout';
 import { floatShadow, radii, shadows } from './shape';
 import { fontFamilies, typeScale, type TypeStyle } from './typography';
 
@@ -43,6 +51,31 @@ function sizeLines({ style, size }: SizedStyle): string[] {
   if (style.lineHeight !== undefined) lines.push(`line-height: ${round(size * style.lineHeight)}px;`);
   if (style.letterSpacing !== undefined) lines.push(`letter-spacing: ${round(size * style.letterSpacing)}px;`);
   return lines;
+}
+
+/** A design length as a multiple of `--spacing`, so it scales with the screen. */
+function scaledLength(px: number): string {
+  return `calc(var(--spacing) * ${Number((px / SPACING_UNIT).toFixed(4))})`;
+}
+
+/** Like `sizeLines`, but following the screen width. Small text stops at the minimum size. */
+function scaledSizeLines({ style, size }: SizedStyle): string[] {
+  const fontSize = size * MIN_SCALE < MIN_TEXT_SIZE ? `max(${MIN_TEXT_SIZE}px, ${scaledLength(size)})` : scaledLength(size);
+  const lines = [`font-size: ${fontSize};`];
+  if (style.lineHeight !== undefined) lines.push(`line-height: ${scaledLength(size * style.lineHeight)};`);
+  if (style.letterSpacing !== undefined) lines.push(`letter-spacing: ${scaledLength(size * style.letterSpacing)};`);
+  return lines;
+}
+
+/** `--spacing` follows the screen width, between the smallest scale and the design size. */
+function spacingVariables(): string[] {
+  const perWidth = Number(((SPACING_UNIT / DESIGN_WIDTH) * 100).toFixed(5));
+  return [
+    `--spacing: max(${round(SPACING_UNIT * MIN_SCALE)}px, min(${SPACING_UNIT}px, ${perWidth}vw));`,
+    `--spacing-touch: ${TOUCH_TARGET}px;`,
+    '/* Room for two touch targets and the gap between them */',
+    `--spacing-touch-pair: ${TOUCH_TARGET * 2 + SPACING_UNIT * 2}px;`,
+  ];
 }
 
 /** A media query nested in a class, which Uniwind resolves against the screen width. */
@@ -89,10 +122,13 @@ export function generateUniwindCss(): string {
     '',
     '/* Radii: pills use rounded-full */',
     ...radiusVariables(),
+    '',
+    `/* Sizes: full at ${DESIGN_WIDTH} wide and up, scaled down on narrower screens. Touch targets never scale */`,
+    ...spacingVariables(),
   ]);
 
   const presets = Object.entries(typeScale).map(([name, style]) => {
-    const lines = [...sizeLines({ style, size: style.size }), `font-family: ${familyVariable(style)};`];
+    const lines = [...scaledSizeLines({ style, size: style.size }), `font-family: ${familyVariable(style)};`];
     if (style.compactSize !== undefined) lines.push(...compactBlock(sizeLines({ style, size: style.compactSize })));
     return block(`.type-${name}`, lines, '  ');
   });
@@ -117,7 +153,7 @@ export function generateUniwindCss(): string {
     `/* Page inset: tighter on screens ${COMPACT_MAX_WIDTH} wide or less */`,
     ...pageUtilities(),
     '',
-    '/* Type presets: absolute px, because React Native has no unitless line height */',
+    '/* Type presets: lengths, because React Native has no unitless line height */',
     '@layer components {',
     presets.join('\n'),
     '}',

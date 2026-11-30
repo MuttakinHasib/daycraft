@@ -5,6 +5,7 @@ import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
 import { Icon, ONE_LINE_FIELD } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { scaledSlop } from '@/lib/scale';
 import { useThemeColors } from '@/theme/app-theme';
 
 const ENTER_MS = 280;
@@ -27,7 +28,7 @@ function IdeaChip({ idea, selected, index, onPress }: IdeaChipProps) {
         accessibilityRole="button"
         accessibilityState={{ selected }}
         accessibilityLabel={`${idea.title}, ${formatDuration(idea.durationMinutes)}`}
-        hitSlop={4}
+        hitSlop={scaledSlop(36, 4)}
         onPress={onPress}
         className={cn('h-9 flex-row items-center gap-1.5 rounded-full px-4 active:opacity-85', {
           'bg-sunken': !selected,

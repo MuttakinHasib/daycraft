@@ -14,7 +14,7 @@ import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { Chip, ChipTone, colorValue, Icon } from '@/components/ui';
+import { Chip, ChipTone, colorValue, DesignSize, Icon } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
 
 import { ROW_TRANSITION, TimelineRow } from './timeline-row';
@@ -137,8 +137,7 @@ function NowLine({ y, now }: NowLineProps) {
   );
 }
 
-/** The Plan timeline: renders `layoutDay`'s output and holds no layout logic of its own. */
-export function Timeline({
+function TimelineContent({
   layout,
   now,
   scrollRef,
@@ -223,5 +222,14 @@ export function Timeline({
         )}
       </View>
     </ScrollView>
+  );
+}
+
+/** The Plan timeline: renders `layoutDay`'s output and holds no layout logic of its own. */
+export function Timeline(props: TimelineProps) {
+  return (
+    <DesignSize>
+      <TimelineContent {...props} />
+    </DesignSize>
   );
 }

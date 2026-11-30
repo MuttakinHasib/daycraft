@@ -1,7 +1,9 @@
+import { TOUCH_TARGET } from '@daycraft/design-tokens';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Pressable, Text } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { scaled } from '@/lib/scale';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 import { ButtonSize, ButtonVariant, type ButtonProps } from './button-types';
@@ -9,7 +11,7 @@ import { DrawnButton } from './drawn-button';
 import { Icon } from './icon';
 
 // The GlassView sizes itself by style, not by class: class sizing left the glass unpainted here.
-const HEIGHT_PX = { lg: 52, md: 44 } as const;
+const HEIGHT_PX = { lg: scaled(52), md: TOUCH_TARGET } as const;
 
 // Read once at load. Liquid Glass needs iOS 26; below it the drawn button takes over.
 const LIQUID_GLASS = isLiquidGlassAvailable();
