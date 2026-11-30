@@ -2,7 +2,6 @@ import {
   clampEnd,
   clampStart,
   derivedDuration,
-  durationChip,
   type MinutesOfDay,
 } from '@daycraft/domain';
 import { useState } from 'react';
@@ -27,7 +26,7 @@ interface TimeDrawerProps {
 }
 
 /**
- * "Pick a time": the dual start → end wheels with a live duration chip in the header, and Anytime
+ * "Pick a time": the dual start → end wheels, and Anytime
  * for a task that keeps its date without a time. The wheels stage the schedule; nothing reaches the
  * sheet until the header check commits it (the date drawer commits on tap instead, with no check).
  */
@@ -40,7 +39,6 @@ export function TimeDrawer({ start, durationMinutes, fallbackStart, onClose, onC
     <Drawer>
       <DrawerHeader
         title="Pick a time"
-        chip={anytime ? 'Anytime' : durationChip(ticks.start, ticks.end)}
         onClose={onClose}
         onConfirm={() =>
           onCommit(anytime ? null : clampStart(ticks.start), derivedDuration(ticks.start, ticks.end))

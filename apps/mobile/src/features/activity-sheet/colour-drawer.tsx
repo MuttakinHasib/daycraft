@@ -78,7 +78,7 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
     setPicked(preset);
   };
 
-  const chipColor =
+  const hexColor =
     scheme === 'dark'
       ? hexFromHsv({ h: hsv.h, s: hsv.s === 0 ? 0 : CHIP_TINT_SATURATION, v: 1 })
       : strokeColor(picked);
@@ -87,8 +87,8 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
     <Drawer>
       <DrawerHeader
         title="Choose a color"
-        chip={hex.toUpperCase()}
-        chipColor={chipColor}
+        value={hex.toUpperCase()}
+        valueColor={hexColor}
         onClose={onClose}
         onConfirm={() => onCommit(picked)}
         confirmLabel="Set color"

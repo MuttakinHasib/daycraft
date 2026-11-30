@@ -342,7 +342,7 @@ interface TimeWheelsProps {
   initialStart: MinutesOfDay;
   /** The opening end, already clamped. */
   initialEnd: MinutesOfDay;
-  /** Fires for every wheel move with the raw dial pair, so the header chip can follow live. */
+  /** Fires for every wheel move with the raw dial pair, so the drawer can follow live. */
   onTick: (start: MinutesOfDay, end: MinutesOfDay) => void;
 }
 

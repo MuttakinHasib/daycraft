@@ -26,10 +26,9 @@ export function Drawer({ children }: DrawerProps) {
 
 interface DrawerHeaderProps {
   title: string;
-  /** The live value beside the centred title: the derived duration, the summary. */
-  chip?: string;
-  /** Renders the chip as plain text in this color instead of the soft pill — the color drawer's resolved hex. */
-  chipColor?: string;
+  /** A live value beside the centred title: the color drawer's resolved hex. */
+  value?: string;
+  valueColor?: string;
   onClose: () => void;
   /** The accent check: commits the drawer's value back to the sheet and closes the drawer. */
   onConfirm?: () => void;
@@ -38,11 +37,11 @@ interface DrawerHeaderProps {
   confirmDisabled?: boolean;
 }
 
-/** The two 44pt side slots keep the title centred. A long chip truncates before the title. */
+/** The two 44pt side slots keep the title centred. A long value truncates before the title. */
 export function DrawerHeader({
   title,
-  chip,
-  chipColor,
+  value,
+  valueColor,
   onClose,
   onConfirm,
   confirmLabel,
@@ -55,18 +54,11 @@ export function DrawerHeader({
         <Text accessibilityRole="header" numberOfLines={1} className="shrink-0 type-heading text-ink">
           {title}
         </Text>
-        {chip &&
-          (chipColor ? (
-            <Text numberOfLines={1} style={{ color: chipColor }} className="shrink type-heading">
-              {chip}
-            </Text>
-          ) : (
-            <View className="h-8 shrink items-center justify-center rounded-full bg-accent-soft px-3">
-              <Text numberOfLines={1} className="type-control text-accent-text">
-                {chip}
-              </Text>
-            </View>
-          ))}
+        {value && (
+          <Text numberOfLines={1} style={{ color: valueColor }} className="shrink type-heading">
+            {value}
+          </Text>
+        )}
       </View>
       {onConfirm ? (
         <IconButton
