@@ -10,6 +10,10 @@ export const EVERY_DAY: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
 /** The Count of a habit that is done with one tap. */
 export const ONCE_A_DAY = 1;
 
+/** The range of a count habit's Count. */
+export const MIN_COUNT = 2;
+export const MAX_COUNT = 20;
+
 /** A recurring behavior with a check-in per date, never an activity and never on the timeline. */
 export interface Habit {
   id: string;
@@ -40,6 +44,19 @@ export function habitWeekdays(days: readonly number[]): number[] {
   const weekdays = canonicalDays(days);
   if (weekdays.length === 0) throw new Error('A habit needs at least one weekday');
   return weekdays;
+}
+
+/** A Count as a habit stores it: once a day, or 2 to 20 times. Anything else throws. */
+export function habitCount(count: number): number {
+  if (!Number.isInteger(count) || count < ONCE_A_DAY || count > MAX_COUNT) {
+    throw new Error(`A habit's Count is ${ONCE_A_DAY} to ${MAX_COUNT}, not ${count}`);
+  }
+  return count;
+}
+
+/** A count habit's times per day one step up or down, kept from 2 to 20. */
+export function steppedCount(count: number, by: 1 | -1): number {
+  return Math.min(MAX_COUNT, Math.max(MIN_COUNT, count + by));
 }
 
 /** What the habit sheet edits: every field it writes. */
@@ -105,9 +122,91 @@ export function dueHabits(habits: readonly Habit[], date: ISODate): Habit[] {
   return habits.filter((habit) => habitDueOn(habit, date));
 }
 
-/** What a streak and the completion % read: the dates the habit was done, as of today. */
+/** How far a habit got on one date: the times it was done, and the count that date requires. */
+export interface HabitDay {
+  timesDone: number;
+  requiredCount: number;
+}
+
+/** A habit's stored record for one date. A date with none has not been done at all. */
+export interface CheckIn extends HabitDay {
+  habitId: string;
+  date: ISODate;
+}
+
+/** A habit's day from the date's check-in, which keeps the count it required; with none, the current Count applies. */
+export function habitDayOn(habit: Pick<Habit, 'count'>, checkIn: HabitDay | undefined): HabitDay {
+  if (!checkIn) return { timesDone: 0, requiredCount: habit.count };
+  return { timesDone: checkIn.timesDone, requiredCount: checkIn.requiredCount };
+}
+
+/** A day is done only when the full required count is reached. */
+export function isDayDone({ timesDone, requiredCount }: HabitDay): boolean {
+  return timesDone >= requiredCount;
+}
+
+/** The dates of the done check-ins, in the order given; partial ones are left out. */
+export function doneDatesOf(checkIns: readonly CheckIn[]): ISODate[] {
+  return checkIns.filter(isDayDone).map((checkIn) => checkIn.date);
+}
+
+/** The day with one more, never past the required count. */
+export function dayWithOneMore({ timesDone, requiredCount }: HabitDay): HabitDay {
+  return { timesDone: Math.min(timesDone + 1, requiredCount), requiredCount };
+}
+
+/** The day with one less, never below zero. A day at zero has no check-in. */
+export function dayWithOneLess({ timesDone, requiredCount }: HabitDay): HabitDay {
+  return { timesDone: Math.max(timesDone - 1, 0), requiredCount };
+}
+
+/** The day under a new Count, which today's check-in takes at once. Times past a lowered Count are dropped. */
+export function dayWithCount({ timesDone }: HabitDay, count: number): HabitDay {
+  return { timesDone: Math.min(timesDone, count), requiredCount: count };
+}
+
+/** What a tap on a habit's check control does. */
+export const HabitTap = {
+  ADD: 'add',
+  REMOVE: 'remove',
+  NONE: 'none',
+} as const;
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
+export type HabitTap = (typeof HabitTap)[keyof typeof HabitTap];
+
+/**
+ * A once-a-day day checks in and out. A count day gains one until it is full, and then a tap does nothing, so an
+ * extra tap cannot wipe it. The date's required count decides which of the two it is.
+ */
+export function habitTapOn(day: HabitDay): HabitTap {
+  if (!isDayDone(day)) return HabitTap.ADD;
+  return day.requiredCount === ONCE_A_DAY ? HabitTap.REMOVE : HabitTap.NONE;
+}
+
+/** What a screen reader hears on a habit's check control: the name, a count day's count, and the state. */
+export function habitControlLabel(name: string, day: HabitDay): string {
+  const count = day.requiredCount > ONCE_A_DAY ? `, ${day.timesDone} of ${day.requiredCount}` : '';
+  return `${name}${count}, ${isDayDone(day) ? 'done' : 'not done yet'}`;
+}
+
+/** What a screen reader hears a tap on the check control will do; nothing for a full count, which it leaves alone. */
+export function habitTapHint(day: HabitDay): string | undefined {
+  const tap = habitTapOn(day);
+  if (tap === HabitTap.NONE) return undefined;
+  if (tap === HabitTap.REMOVE) return 'Unchecks';
+  return day.requiredCount === ONCE_A_DAY ? 'Checks in' : 'Adds one';
+}
+
+/** The toast after a tap, from the day it left. */
+export function habitTapMessage(name: string, day: HabitDay): string {
+  if (isDayDone(day)) return `${name} · checked in`;
+  return day.timesDone === 0 ? `${name} · unchecked` : `${name} · ${day.timesDone} of ${day.requiredCount}`;
+}
+
+/** What a streak and the completion % read: the habit's check-ins, as of today. */
 export interface HabitHistoryInput {
-  doneDates: readonly ISODate[];
+  checkIns: readonly CheckIn[];
   today: ISODate;
 }
 
@@ -116,8 +215,8 @@ export interface HabitHistoryInput {
  * day. Days the habit is not due on neither count nor break it, and it stops at the first missed due day or at
  * the creation date.
  */
-export function habitStreak(habit: Habit, { doneDates, today }: HabitHistoryInput): number {
-  const done = new Set(doneDates);
+export function habitStreak(habit: Habit, { checkIns, today }: HabitHistoryInput): number {
+  const done = new Set(doneDatesOf(checkIns));
   let streak = 0;
   for (let date = today; date >= habit.createdDate; date = addDays(date, -1)) {
     if (!habitDueOn(habit, date)) continue;
@@ -133,8 +232,8 @@ export function windowStartOf({ today }: Pick<HabitHistoryInput, 'today'>): ISOD
 }
 
 /** Done due days ÷ due days from the later of the window's first Sunday and creation through today, rounded. */
-export function completionPercent(habit: Habit, { doneDates, today }: HabitHistoryInput): number {
-  const done = new Set(doneDates);
+export function completionPercent(habit: Habit, { checkIns, today }: HabitHistoryInput): number {
+  const done = new Set(doneDatesOf(checkIns));
   const windowStart = windowStartOf({ today });
   let due = 0;
   let doneDue = 0;

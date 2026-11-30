@@ -24,7 +24,7 @@ Short, past tense or state, with a middle dot `·` separating the object. No exc
 | Edit                  | `Saved · Today, 2:30 PM`                                                   |
 | Move / resize         | `Moved to 11:15 AM–12:15 PM` · `Now 1 hr 15 min · ends 12:45 PM`           |
 | Delete                | `Deleted · {title}` (Proposed: with **Undo**, see D5)                      |
-| Habit                 | `{name} · checked in` / `{name} · unchecked`                               |
+| Habit                 | `{name} · checked in` / `{name} · unchecked` · count: `{name} · 5 of 8`  |
 | Goal                  | `Goal added` · `Goal saved` · `Milestone reached · {title}`                |
 | Routine added         | `{routine} added · 7:30–8:15 PM`                                           |
 | Capture               | `Captured to Inbox`                                                        |
@@ -75,7 +75,7 @@ Toast behavior:
   - **Time sheet:** a **Starts** wheel (hour, minute in 5-minute steps, AM/PM) and a **Duration** wheel (hours 0–12, minutes in 5-minute steps), both on `card` with the selection band in `raised`; fixed preset chips 15m 30m 45m 1h 1h 30m 2h; **Done**. Tasks also get the Timeline / Anytime switch here when Anytime is available.
   - **Alert sheet:** None / At start / 5 min before / 15 min before / 1 hr before (one alert for now); picking one closes the sheet.
   - **New routine / Month picker:** plain header (title in `heading` + close). The task, habit and goal sheets use the confirm-check header below.
-  - **Habit sheet** (New habit and Edit habit, on the task sheet's parts): the name beside its hue and icon; an ICON row of seven icons and More, where an icon suggested by the name takes the last place and only a tap picks it; the Repeat row; the COLOR row with the color drawer. A new habit's check is always enabled, and a blank name toasts "Name your habit first". Editing shows the check after a change and has a ⋯ menu with **Delete habit**. Closing with changes asks first.
+  - **Habit sheet** (New habit and Edit habit, on the task sheet's parts): the name beside its hue and icon; an ICON row of seven icons and More, where an icon suggested by the name takes the last place and only a tap picks it; **Once a day** or **Count**, where Count shows a times-per-day stepper from 2 to 20 and says "Each tap adds one · the day completes at {n}"; the Repeat row; the COLOR row with the color drawer. A new habit's check is always enabled, and a blank name toasts "Name your habit first". Editing shows the check after a change and has a ⋯ menu with **Delete habit**. Closing with changes asks first.
 
 ### Activity sheet, Structured-style controls (decided 2026-11-19)
 
@@ -116,7 +116,7 @@ The current canvas replaces the bottom primary button of every form sheet and dr
 - Check rings toggle (`checkbox` role). Completing an activity **also completes all its subtasks**. Uncompleting leaves subtasks as they are.
 - Subtasks toggle individually in the activity sheet, saved at once.
 - Milestones toggle on Goal detail, saved at once, and in the goal sheet, saved with the sheet. Only checking one on Goal detail toasts "Milestone reached".
-- Habits toggle per date. Future dates are blocked (see the habit toast in [timeline-guide](timeline-guide.md#12-date-navigation)).
+- A once-a-day habit toggles per date. Each tap on a count habit adds one until its Count is reached, and a tap on a full one does nothing. Future dates are blocked (see the habit toast in [timeline-guide](timeline-guide.md#12-date-navigation)).
 - Done items: struck through, muted, and kept in place (not hidden) on the timeline. Tasks' Done filter lists them.
 
 ## Creating

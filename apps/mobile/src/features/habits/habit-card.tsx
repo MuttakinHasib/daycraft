@@ -1,12 +1,20 @@
+import { TOUCH_TARGET } from '@daycraft/design-tokens';
 import {
   addDays,
   completionPercent,
+  doneDatesOf,
+  habitControlLabel,
+  habitDayOn,
   habitDueOn,
   habitStreak,
+  habitTapHint,
+  isDayDone,
+  ONCE_A_DAY,
   weekdayOf,
   weekdaySetSummary,
   windowStartOf,
   type Habit,
+  type HabitDay,
   type ISODate,
 } from '@daycraft/domain';
 import { router } from 'expo-router';
@@ -14,25 +22,28 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, TextButton, useHueInks } from '@/components/ui';
-import { toggleCheckIn, useCheckInDates } from '@/data/habit-store';
+import { tapCheckIn, useCheckIns } from '@/data/habit-store';
+import { RING_STROKE, RingArcs } from '@/features/plan/progress-ring';
 import { cn } from '@/lib/cn';
+import { useThemeColors } from '@/theme/app-theme';
 
 import { useDeleteHabit } from './use-delete-habit';
 
 // The Habits tab card (navigation-and-modules): hue icon, name, Repeat and streak, the 44pt check button for
 // today when the habit is due, the last 7 days as bars ending today, and, when the name is tapped, the 5-week
-// heatmap with its completion %. Only today's button checks in, and a check-in on a day off is not drawn.
+// heatmap with its completion %. Only today's button checks in. The bars and the heatmap draw done days only: not
+// a partial count, and not a check-in on a day off.
 
 interface HabitCardProps {
   habit: Habit;
-  checked: boolean;
   today: ISODate;
 }
 
-export function HabitCard({ habit, checked, today }: HabitCardProps) {
-  const checkIns = useCheckInDates(habit.id);
+export function HabitCard({ habit, today }: HabitCardProps) {
+  const checkIns = useCheckIns(habit.id);
   const [open, setOpen] = useState(false);
-  const streak = habitStreak(habit, { doneDates: checkIns, today });
+  const streak = habitStreak(habit, { checkIns, today });
+  const todaysDay = habitDayOn(habit, checkIns.find((checkIn) => checkIn.date === today));
   const streakLine = streak === 0 ? 'Start a streak' : `${streak} day streak`;
   return (
     <View className="gap-3 rounded-card bg-card p-4">
@@ -65,7 +76,7 @@ export function HabitCard({ habit, checked, today }: HabitCardProps) {
             </View>
           </View>
         </Pressable>
-        {habitDueOn(habit, today) && <HabitCheckButton habit={habit} checked={checked} today={today} />}
+        {habitDueOn(habit, today) && <HabitCheckButton habit={habit} day={todaysDay} today={today} />}
       </View>
       <WeekBars habit={habit} today={today} />
       {open && <HabitHistory habit={habit} today={today} />}
@@ -75,13 +86,13 @@ export function HabitCard({ habit, checked, today }: HabitCardProps) {
 
 /** The last 7 days ending today as bars in the hue, with the weekday letter under each. */
 function WeekBars({ habit, today }: { habit: Habit; today: ISODate }) {
-  const checkIns = new Set(useCheckInDates(habit.id));
+  const done = new Set(doneDatesOf(useCheckIns(habit.id)));
   const { line } = useHueInks(habit.hue);
   return (
     <View className="flex-row gap-1">
       {Array.from({ length: 7 }, (_, index) => {
         const date = addDays(today, index - 6);
-        const checkedDay = checkIns.has(date) && habitDueOn(habit, date);
+        const checkedDay = done.has(date) && habitDueOn(habit, date);
         const isToday = date === today;
         return (
           <View key={date} className="flex-1 items-center gap-1">
@@ -110,9 +121,10 @@ const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 /** The expanded history: "Last 5 weeks" with the completion %, the heatmap, and Edit and Delete habit. */
 function HabitHistory({ habit, today }: { habit: Habit; today: ISODate }) {
   const deleteHabit = useDeleteHabit();
-  const checkIns = new Set(useCheckInDates(habit.id));
+  const checkIns = useCheckIns(habit.id);
+  const done = new Set(doneDatesOf(checkIns));
   const { line } = useHueInks(habit.hue);
-  const percent = completionPercent(habit, { doneDates: Array.from(checkIns), today });
+  const percent = completionPercent(habit, { checkIns, today });
   const start = windowStartOf({ today });
   return (
     <View className="gap-3 border-t border-line pt-3">
@@ -126,7 +138,7 @@ function HabitHistory({ habit, today }: { habit: Habit; today: ISODate }) {
             {Array.from({ length: 7 }, (_, day) => {
               const date = addDays(start, week * 7 + day);
               const future = date > today;
-              const checkedDay = checkIns.has(date) && habitDueOn(habit, date);
+              const checkedDay = done.has(date) && habitDueOn(habit, date);
               return (
                 <View
                   key={date}
@@ -148,27 +160,49 @@ function HabitHistory({ habit, today }: { habit: Habit; today: ISODate }) {
 
 interface HabitCheckButtonProps {
   habit: Habit;
-  checked: boolean;
+  /** Today's day for the habit. */
+  day: HabitDay;
   today: ISODate;
 }
 
-/** Today's check button: outlined in the hue, filled when checked in. The Habits tab checks in today only. */
-function HabitCheckButton({ habit, checked, today }: HabitCheckButtonProps) {
+/**
+ * Today's check button: outlined in the hue and filled once the day is done. A count habit's outline fills as
+ * its count rises, and a tap once it is full does nothing. The Habits tab checks in today only.
+ */
+function HabitCheckButton({ habit, day, today }: HabitCheckButtonProps) {
   const { line } = useHueInks(habit.hue);
-  const toggle = () => {
-    toggleCheckIn(habit.id, today);
+  const colors = useThemeColors();
+  const done = isDayDone(day);
+  const filling = !done && day.requiredCount > ONCE_A_DAY;
+  const hint = habitTapHint(day);
+  const tap = () => {
+    tapCheckIn(habit, today);
   };
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
-      accessibilityLabel={checked ? `Mark not done: ${habit.name}` : `Check in: ${habit.name}`}
-      onPress={toggle}
-      // The ring stays when checked in, so a fill close to the card's own color still has an edge.
-      style={{ borderColor: line, backgroundColor: checked ? colorValue(habit.hue) : undefined }}
-      className="size-touch items-center justify-center rounded-full border-2 active:opacity-80"
+      accessibilityState={{ checked: done }}
+      accessibilityLabel={habitControlLabel(habit.name, day)}
+      accessibilityHint={hint}
+      onPress={tap}
+      // The ring stays when done, so a fill close to the card's own color still has an edge. While a count
+      // fills, the arcs are the ring.
+      style={filling ? undefined : { borderColor: line, backgroundColor: done ? colorValue(habit.hue) : undefined }}
+      className={cn('size-touch items-center justify-center rounded-full', {
+        'border-2': !filling,
+        'active:opacity-80': hint !== undefined,
+      })}
     >
-      {checked ? (
+      {filling && (
+        <RingArcs
+          size={TOUCH_TARGET}
+          radius={(TOUCH_TARGET - RING_STROKE) / 2}
+          percent={(day.timesDone / day.requiredCount) * 100}
+          trackColor={colors['line-strong']}
+          arcColor={line}
+        />
+      )}
+      {done ? (
         <Icon name="check" size={20} strokeWidth={2.6} colorClassName={inkClassOn(habit.hue)} />
       ) : (
         <Icon name="check" size={20} strokeWidth={2.6} color={line} />
