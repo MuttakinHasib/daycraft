@@ -63,6 +63,13 @@ export {
 } from './focus-session';
 export { focusEndNotificationAt, type FocusEndNotificationInput } from './focus-notification';
 export {
+  HABIT_REMINDER_LIMIT,
+  pendingHabitReminders,
+  type HabitReminder,
+  type PendingHabitRemindersInput,
+  type ReminderCheckIn,
+} from './habit-reminder';
+export {
   checkInId,
   completionPercent,
   dueHabits,

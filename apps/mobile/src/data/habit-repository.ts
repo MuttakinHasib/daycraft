@@ -7,8 +7,9 @@ import {
   type HabitChanges,
   type HabitInput,
   type ISODate,
+  type ReminderCheckIn,
 } from '@daycraft/domain';
-import { and, asc, eq, gt, isNull, lte, or } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, isNull, lte, or } from 'drizzle-orm';
 
 import { type AppDatabase } from './activity-repository';
 import { habit, habitCheckIn, type HabitCheckInRow, type HabitRow } from './schema';
@@ -60,6 +61,8 @@ export interface HabitRepository {
   readCheckInDates(habitId: string): ISODate[];
   /** The habits checked in on the date, in creation order. */
   readCheckedHabitIds(date: ISODate): string[];
+  /** Every habit's check-ins on `from` and later, with how far each got: what reminders skip done days by. */
+  readCheckInsFrom(from: ISODate): ReminderCheckIn[];
   /** Calls `listener` after every write. Returns the function that stops it. */
   subscribe(listener: Listener): () => void;
 }
@@ -182,6 +185,20 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
         .where(eq(habitCheckIn.checkInDate, date))
         .all()
         .map((row) => row.habitId);
+    },
+
+    readCheckInsFrom(from) {
+      return db
+        .select()
+        .from(habitCheckIn)
+        .where(gte(habitCheckIn.checkInDate, from))
+        .all()
+        .map((row: HabitCheckInRow) => ({
+          habitId: row.habitId,
+          date: row.checkInDate as ISODate,
+          timesDone: row.timesDone,
+          requiredCount: row.requiredCount,
+        }));
     },
 
     createOnboardingHabits({ habits, date, tx }) {

@@ -8,7 +8,8 @@ type PickerPath =
   | '/activity/pick-time'
   | '/activity/pick-repeat'
   | '/activity/pick-colour'
-  | '/activity/pick-icon';
+  | '/activity/pick-icon'
+  | '/habit/pick-reminder';
 
 /** What a picker drawer hands back to the sheet that opened it. */
 export type PickResult =
@@ -17,6 +18,8 @@ export type PickResult =
   | { kind: 'clear-date' }
   | { kind: 'time'; start: MinutesOfDay | null; durationMinutes: number }
   | { kind: 'repeat'; weekdays: number[] | null }
+  /** A habit's reminder time; null turns it off. */
+  | { kind: 'reminder'; time: MinutesOfDay | null }
   | { kind: 'colour'; color: ActivityColor }
   | { kind: 'icon'; icon: IconName };
 

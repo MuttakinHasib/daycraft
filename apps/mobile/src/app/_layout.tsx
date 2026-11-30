@@ -16,10 +16,17 @@ import {
   focusEndRoute,
 } from '@/features/focus/focus-notification';
 import { recoverInterruptedSession } from '@/features/focus/running-session-store';
+import {
+  addHabitReminderResponseListener,
+  clearHabitReminderResponse,
+  hasHabitReminderLaunchResponse,
+} from '@/features/habits/habit-reminder-notification';
+import { startHabitReminderSync } from '@/features/habits/habit-reminder-sync';
 import { hasOnboarded } from '@/features/onboarding/onboarding-store';
 import { AnimatedSplash } from '@/features/splash/animated-splash';
 import { AppTheme, useScreenStatusBarStyle, useThemeColors } from '@/theme/app-theme';
 
+import '@/features/notifications/notification-handler';
 import '@/global.css';
 
 // The activity sheet opens as a native form sheet: it closes on swipe down or a tap outside.
@@ -91,6 +98,20 @@ function RootStack() {
       clearFocusEndLaunchResponse();
     });
   }, [navigationKey]);
+  // Habit reminders are rebuilt here at launch, after every write and on each return to the app. As above,
+  // MigrationsGate has the database ready.
+  useEffect(() => startHabitReminderSync(), []);
+  // A habit reminder's tap opens the Habits tab on today, closing what is open over the tabs; a sheet with
+  // unsaved changes asks first. The launch read covers a cold start, the listener a running app.
+  useEffect(() => {
+    if (!navigationKey) return;
+    const openHabits = () => {
+      router.dismissTo('/habits');
+      clearHabitReminderResponse();
+    };
+    if (hasHabitReminderLaunchResponse()) openHabits();
+    return addHabitReminderResponseListener(openHabits);
+  }, [navigationKey]);
   const colors = useThemeColors();
   // The month picker sizes to its grid; the sheet's own background fills the space under it.
   const monthPickerSheet: NativeStackNavigationOptions = {
@@ -127,6 +148,7 @@ function RootStack() {
       <Stack.Screen name="activity/pick-repeat" options={pickerSheet} />
       <Stack.Screen name="activity/pick-colour" options={pickerSheet} />
       <Stack.Screen name="activity/pick-icon" options={pickerSheet} />
+      <Stack.Screen name="habit/pick-reminder" options={pickerSheet} />
       <Stack.Screen name="focus/index" options={FOCUS_MODAL} />
       <Stack.Screen name="focus/[activityId]" options={FOCUS_MODAL} />
       <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
