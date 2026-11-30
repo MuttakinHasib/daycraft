@@ -55,6 +55,7 @@ export function CheckInTypeSection({ count, onChange }: CheckInTypeSectionProps)
             <SectionLabel muted>Times per day</SectionLabel>
             <View className="flex-row items-center gap-2">
               <IconButton
+                solid
                 icon="minus"
                 size={IconButtonSize.LG}
                 accessibilityLabel="Fewer times per day"
@@ -69,6 +70,7 @@ export function CheckInTypeSection({ count, onChange }: CheckInTypeSectionProps)
                 {count}
               </Text>
               <IconButton
+                solid
                 icon="plus"
                 size={IconButtonSize.LG}
                 accessibilityLabel="More times per day"

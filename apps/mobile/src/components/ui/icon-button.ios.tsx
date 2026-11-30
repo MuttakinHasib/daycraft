@@ -35,11 +35,11 @@ const SYMBOL_PX = { sm: scaled(15), lg: scaled(18) } as const;
  */
 export function IconButton(props: IconButtonProps) {
   const { icon, accessibilityLabel, onPress, size = IconButtonSize.SM, prominent = false, disabled = false } = props;
-  const { menu, touchOnTop = false } = props;
+  const { menu, touchOnTop = false, solid = false } = props;
   const colors = useThemeColors();
   const scheme = useColorScheme();
   const symbol = SF_SYMBOLS[icon];
-  if (!symbol) return <DrawnIconButton {...props} />;
+  if (!symbol || (solid && !menu)) return <DrawnIconButton {...props} />;
   const px = SIZE_PX[size];
   // Before the pre-26 branch: a menu button has to open its menu on every iOS version.
   if (menu) {

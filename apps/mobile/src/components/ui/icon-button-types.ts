@@ -39,6 +39,11 @@ export interface IconButtonProps {
   prominent?: boolean;
   /** Dimmed and untappable; a disabled prominent button loses its accent. */
   disabled?: boolean;
+  /**
+   * A solid fill instead of glass, for a button on a card in a glass sheet: glass on glass doesn't show in
+   * dark. Ignored with a `menu`.
+   */
+  solid?: boolean;
   /** `surface` instead of `sunken`, for a button that sits on a sunken track. */
   onSunken?: boolean;
   /** A tap opens this menu instead of calling `onPress`, except on web. iOS 26 morphs the button into it. */
