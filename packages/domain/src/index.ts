@@ -68,6 +68,7 @@ export {
   type HabitReminder,
   type PendingHabitRemindersInput,
 } from './habit-reminder';
+export { habitListDay, type HabitListDay, type HabitListDayInput } from './habit-list';
 export {
   canCheckInHabit,
   checkInId,
@@ -88,6 +89,7 @@ export {
   habitScheduleLine,
   HABIT_NAME_MESSAGE,
   habitStreak,
+  habitStreakLine,
   HabitTap,
   habitTapHint,
   habitTapMessage,

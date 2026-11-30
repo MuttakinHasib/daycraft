@@ -90,10 +90,10 @@ These are composed parts that one module built and another reuses, so each stays
 | `IdentityRow` (the caller sets the placeholder), `IconRow` (the caller sets the icons; `IconRowSize.LARGE` is 38pt), `ColourRow`, `ValueRow` | `activity-sheet/spine-*.tsx` | Task and goal sheets |
 | `ChecklistSection` (subtasks or milestones: round marks, inline titles, add row) and `NotesSection` | `activity-sheet/spine-checklist-notes.tsx` | Task and goal sheets |
 | Date, color and icon drawers, which answer through `pick-channel.ts` (the newest subscriber gets the result). `clearable` adds **Clear** to the date drawer | `activity-sheet/` | Task and goal sheets |
-| `DateHeader` and `WeekStrip` (`onBrowse` for paging, `onSelectDate` for a day tap) | `plan/` | Plan and Goals headers |
-| `RingArcs`: the track and arc that `ProgressRing` and `GoalRing` both draw | `plan/progress-ring.tsx` | Plan and Goals headers, Goal detail |
+| `DateHeader` and `WeekStrip` (`onBrowse` for paging, `onSelectDate` for a day tap, `hideDots` on Habits) | `plan/` | Plan, Habits and Goals headers |
+| `RingArcs`: the track and arc that `ProgressRing`, `GoalRing` and a count habit's check ring draw (`strokeWidth` thins it) | `plan/progress-ring.tsx` | Plan, Habits and Goals headers, Goal detail, Habits rows and detail |
 | `useKeyboardInset` | `activity-sheet/use-keyboard-inset.ts` | `SpineSheet`, Goal detail |
-| `DashedAddRow` | `goals/dashed-add-row.tsx` | New goal on the tab, Add milestone on detail |
+| `DashedAddRow` | `goals/dashed-add-row.tsx` | New goal and New habit on their tabs, Add milestone on Goal detail |
 
 ### EmptyState
 

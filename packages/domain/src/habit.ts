@@ -207,6 +207,11 @@ export function habitTapOn(day: HabitDay): HabitTap {
   return day.requiredCount === ONCE_A_DAY ? HabitTap.REMOVE : HabitTap.NONE;
 }
 
+/** A current streak in words, as the Habits tab's rows show it. */
+export function habitStreakLine(streak: number): string {
+  return streak === 0 ? 'Start a streak' : `${streak} day streak`;
+}
+
 /** What a screen reader hears on a habit's check control: the name, a count day's count, and the state. */
 export function habitControlLabel(name: string, day: HabitDay): string {
   const count = day.requiredCount > ONCE_A_DAY ? `, ${day.timesDone} of ${day.requiredCount}` : '';

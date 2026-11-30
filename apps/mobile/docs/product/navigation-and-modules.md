@@ -130,18 +130,26 @@ Prefer Expo Router modal / form-sheet presentation for sheets so they get native
 
 ### Habits
 
-- Tab root, no top switch. The + opens **New habit**; the empty state carries a New habit chip.
-- Summary line: "3 of 5 checked in today." (adds "A perfect day." when all are done).
-- **Card:**
-  - 40pt hue circle icon, name, "Every day" or "4× a week", then a flame icon with "13-day streak" (or "Start a streak" at 0). The streak counts completed days, or completed weeks that met the Target; the current day or week never breaks it, and nothing before the habit existed counts.
-  - A 44pt check button on the right: outlined in the hue, filled when checked in. It checks in today only; the bars are display-only.
-  - Below: a 7-day bar row with weekday letters, the last seven days ending today.
-- Weekly habits add a "This week" line split across the card: the label on the left, "3 of 4" on the right, with the true count past the Target.
-- Tapping the name opens **Habit detail**.
+Built from [habits.png](../../../../docs/design/reference/screens/phone/dark/habits.png). The export is dark only; light mode uses the theme tokens. The app differs from it in these ways: the panel has no grabber, the week strip has no dots, and it has no "This week" grid (the Consistency card that replaces it isn't built yet).
+
+- Tab root, no top switch. The + opens **New habit**.
+- **Header:** the same parts as Plan's header (`DateHeader`, `ProgressRing`, `WeekStrip` with `hideDots`; the dots' row keeps its height, so the header is as tall as Plan's).
+  - The title shows the tab's selected date, which is separate from Plan's.
+  - Subline: "Tuesday · Today · 3 of 5 habits done" ("1 of 1 habit done"; "No habits due" when nothing is). Ring: done ÷ due habits, 0 when none are due. A **Today** chip shows on any other date.
+  - A day in the strip, a swipe, ‹ › and the month picker all select a date and stay on the tab.
+  - Choosing another tab puts the tab back on today. Habit detail, sheets and the month picker don't. A habit reminder's tap also puts it back on today.
+- **List:** a section label ("Today · 3 of 5 done", or the date as "Thu, Nov 19 · 0 of 2 done"; only the day when nothing is due), then the habits due that day in creation order, then a dashed **New habit** row. With nothing due, "No habits due today." (or "on this day.") takes the list's place.
+- **Row:** a 44pt icon tile, the name (wraps) and a flame with "5 day streak" or "Start a streak". The streak is always the current one, counted to today. The tile is dashed and tinted until the day is done, then solid.
+  - A 28pt check ring in a 44pt target checks in for the selected date: empty until done, then filled with a check. On a count habit its arc fills with each tap, and a tap once it is full does nothing. No toast.
+  - On a future date, and for a deleted habit, the ring is dimmed and read-only.
+  - The rest of the row opens **Habit detail** with the selected date.
+- **Not today:** the habits that existed on the date but aren't due, with a plain tinted tile and no ring. They open detail too.
+- A deleted habit appears, read-only, on the dates it existed and was due, and never under Not today.
+- With no habits, the panel says "No habits yet.", what a habit is, and offers a **New habit** chip.
 
 ### Habit detail
 
-It has no design export and follows Goal detail. It is pushed over the Habits tab, keeps the tab bar, reads the habit live and takes the date to check in on (today when opened from the tab).
+It has no design export and follows Goal detail. It is pushed over the Habits tab, keeps the tab bar, reads the habit live and takes the date to check in on: the one selected on the Habits tab.
 
 - **Top bar:** 44pt back, edit (opens the **Edit habit** sheet) and ⋯ (a native menu with **Delete habit**). Delete asks first, keeps the check-ins, returns to the tab and toasts "Deleted · {name}". The habit's circles on dates it existed stay, read-only.
 - **Summary:** a 44pt icon circle, the name (`heading`, wraps) and one line with the Repeat and, when set, the reminder: "Weekdays · Reminder 8:00 AM".

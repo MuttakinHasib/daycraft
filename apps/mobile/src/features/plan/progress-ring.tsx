@@ -18,18 +18,20 @@ interface RingArcsProps {
   percent: number;
   trackColor: string;
   arcColor: string;
+  /** `RING_STROKE` unless a small ring needs a thinner one. */
+  strokeWidth?: number;
 }
 
 /**
  * The drawing every progress ring shares: a full track and a round-capped arc from 12 o'clock, with no arc at 0.
  * It fills its parent's center, under whatever the ring shows inside.
  */
-export function RingArcs({ size, radius, percent, trackColor, arcColor }: RingArcsProps) {
+export function RingArcs({ size, radius, percent, trackColor, arcColor, strokeWidth = RING_STROKE }: RingArcsProps) {
   const center = size / 2;
   const circumference = 2 * Math.PI * radius;
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ position: 'absolute' }}>
-      <Circle cx={center} cy={center} r={radius} fill="none" stroke={trackColor} strokeWidth={RING_STROKE} />
+      <Circle cx={center} cy={center} r={radius} fill="none" stroke={trackColor} strokeWidth={strokeWidth} />
       {percent > 0 && (
         <Circle
           cx={center}
@@ -37,7 +39,7 @@ export function RingArcs({ size, radius, percent, trackColor, arcColor }: RingAr
           r={radius}
           fill="none"
           stroke={arcColor}
-          strokeWidth={RING_STROKE}
+          strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={`${(Math.min(percent, 100) / 100) * circumference} ${circumference}`}
           transform={`rotate(-90 ${center} ${center})`}

@@ -29,6 +29,7 @@ import {
   hasHabitReminderLaunchResponse,
 } from '@/features/habits/habit-reminder-notification';
 import { startHabitReminderSync } from '@/features/habits/habit-reminder-sync';
+import { resetHabitsDate } from '@/features/habits/habits-date';
 import { popToHabitsList } from '@/features/habits/pop-to-habits-list';
 import { hasOnboarded } from '@/features/onboarding/onboarding-store';
 import { AnimatedSplash } from '@/features/splash/animated-splash';
@@ -122,6 +123,8 @@ function RootStack() {
     } else {
       router.dismissTo('/habits');
     }
+    // Needed when the tab is already in front, where nothing is left to reset it.
+    resetHabitsDate();
     clearHabitReminderResponse();
   });
   // The launch read covers a cold start, the listener a running app.

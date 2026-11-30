@@ -61,7 +61,7 @@ One ladder. Components that do the same job share a height.
 | 52 | `h-13` | Primary/secondary buttons (sheet footers), list rows (min) |
 | 48 | `h-12` | Inputs/fields, capsule (min, and width), subtask rows |
 | 44 | `h-11` | Medium buttons (in cards), steppers, habit check button, mood circles, icon picker grid cells, **minimum touch target** |
-| 40 | `size-10` | Icon buttons, habit card icon, project tile, back row |
+| 40 | `size-10` | Icon buttons, project tile, back row |
 | 36 | `h-9` | Chips, week-strip date circle, Inbox add button |
 | 32 | `h-8` | Small chips (in cards and on the timeline), small icon buttons, segment buttons, color swatches, activity sheet ICON row circles, More tiles, agenda icon |
 | 24 | `h-6` | Tags, check ring (`hitSlop` 10 makes a 44 target), routine step numbers |

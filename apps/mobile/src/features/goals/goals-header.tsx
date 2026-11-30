@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { DateHeader } from '@/features/plan/date-header';
+import { MonthPickerTarget } from '@/features/plan/month-picker-target';
 import { ProgressRing } from '@/features/plan/progress-ring';
 import { showOnPlan } from '@/features/plan/show-on-plan';
 import { WeekStrip } from '@/features/plan/week-strip';
@@ -25,7 +26,9 @@ export function GoalsHeader({ goals, today }: GoalsHeaderProps) {
   return (
     <DateHeader
       date={today}
-      onPressTitle={() => router.push({ pathname: '/month-picker', params: { showOnPlan: 'true' } })}
+      onPressTitle={() =>
+        router.push({ pathname: '/month-picker', params: { target: MonthPickerTarget.SHOW_ON_PLAN } })
+      }
       accessory={<ProgressRing percent={percent} accessibilityLabel={`${percent} percent complete`} />}
       subline={line}
     >

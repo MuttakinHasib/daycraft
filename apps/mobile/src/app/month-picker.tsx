@@ -2,23 +2,37 @@ import { todayISO, type ISODate } from '@daycraft/domain';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
+import { habitsDateOr, selectHabitsDate } from '@/features/habits/habits-date';
 import { MonthPicker } from '@/features/plan/month-picker';
+import { MonthPickerTarget } from '@/features/plan/month-picker-target';
 import { selectDate, selectedDateOr } from '@/features/plan/plan-state';
 import { showOnPlan } from '@/features/plan/show-on-plan';
 
-/** The month picker sheet, opened from the date title on Plan and on the Goals tab. */
+interface PickerDate {
+  /** The day the grid marks. */
+  selected: (today: ISODate) => ISODate;
+  select: (date: ISODate) => void;
+}
+
+const PLAN_DATE: PickerDate = { selected: selectedDateOr, select: selectDate };
+
+const TARGET_DATES: Record<MonthPickerTarget, PickerDate> = {
+  [MonthPickerTarget.SHOW_ON_PLAN]: { selected: (today) => today, select: showOnPlan },
+  [MonthPickerTarget.HABITS]: { selected: habitsDateOr, select: selectHabitsDate },
+};
+
+/** The month picker sheet, opened from the date title on Plan, on the Habits tab and on the Goals tab. */
 export default function MonthPickerRoute() {
   const [today] = useState(() => todayISO(new Date()));
-  // Set by a title on another tab: that title shows today, and a date picked from it opens on Plan.
-  const { showOnPlan: leadsToPlan } = useLocalSearchParams<{ showOnPlan?: string }>();
+  const { target } = useLocalSearchParams<{ target?: MonthPickerTarget }>();
+  const { selected, select } = (target && TARGET_DATES[target]) || PLAN_DATE;
   const pick = (date: ISODate) => {
     router.back();
-    if (leadsToPlan) showOnPlan(date);
-    else selectDate(date);
+    select(date);
   };
   return (
     <MonthPicker
-      selected={leadsToPlan ? today : selectedDateOr(today)}
+      selected={selected(today)}
       today={today}
       onPick={pick}
       onClose={() => router.back()}
