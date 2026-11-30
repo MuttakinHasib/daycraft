@@ -6,7 +6,7 @@ export { DesignSize } from './design-size';
 export { Chip, ChipSize, ChipTone } from './chip';
 export { bandTextOn, colorValue, inkClassOn, legibleColor, strokeColor, tintOn } from './activity-color';
 export { useHueInks } from './use-hue-inks';
-export { ActivityHueBackground, ActivityHueBorder, ActivityHueText } from './hues';
+export { ActivityHueBackground, ActivityHueBorder } from './hues';
 export { GlassPanel } from './glass-panel';
 export { Icon } from './icon';
 export { IconButton } from './icon-button';
