@@ -2,7 +2,7 @@ import { MAX_COUNT, MIN_COUNT, ONCE_A_DAY, steppedCount } from '@daycraft/domain
 import { useState } from 'react';
 import { AccessibilityInfo, Text, View } from 'react-native';
 
-import { IconButton, IconButtonSize, SectionLabel, Segmented } from '@/components/ui';
+import { IconButton, IconButtonSize, SectionLabel, Segmented, SegmentedTone } from '@/components/ui';
 import { TABULAR } from '@/lib/tabular';
 
 const CheckInType = {
@@ -43,6 +43,7 @@ export function CheckInTypeSection({ count, onChange }: CheckInTypeSectionProps)
     <View className="gap-2">
       <SectionLabel>Check-in type</SectionLabel>
       <Segmented
+        tone={SegmentedTone.CARD}
         accessibilityLabel="Check-in type"
         options={CHECK_IN_TYPES}
         value={isCount ? CheckInType.COUNT : CheckInType.ONCE}

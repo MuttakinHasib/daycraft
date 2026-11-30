@@ -9,39 +9,25 @@ import {
   type MinutesOfDay,
 } from '@daycraft/domain';
 import { glass } from '@daycraft/design-tokens';
-import * as Haptics from 'expo-haptics';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import Animated, {
-  runOnJS,
-  useAnimatedRef,
-  useAnimatedScrollHandler,
-  useReducedMotion,
-  useSharedValue,
-  type AnimatedRef,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedRef, useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { SnapWheelColumn, WHEEL_ROW_HEIGHT } from '@/components/ui/snap-wheel-column';
+import type { WheelOption } from '@/components/ui/wheel-types';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
-import { cn } from '@/lib/cn';
 
 // The wheel's rhythm: five visible rows, the shared pill a touch taller than one row.
-const ROW_HEIGHT = 44;
-const WHEEL_HEIGHT = ROW_HEIGHT * 5;
+const VISIBLE_ROWS = 5;
+const WHEEL_HEIGHT = WHEEL_ROW_HEIGHT * VISIBLE_ROWS;
 const PILL_HEIGHT = 52;
 // The fades cover the two rows above and below the picked one.
-const FADE_HEIGHT = ROW_HEIGHT * 2;
+const FADE_HEIGHT = WHEEL_ROW_HEIGHT * 2;
 const FADE_OPACITY = 0.85;
-// How long after a drag ends without momentum the wheel counts as settled: long enough for it to snap to a row.
-const REST_AFTER_DRAG_MS = 300;
 
 const range = (count: number, from = 0): number[] => Array.from({ length: count }, (_, index) => from + index);
 const pad = (value: number): string => String(value).padStart(2, '0');
-
-interface WheelOption {
-  value: number;
-  label: string;
-}
 
 const HOURS: WheelOption[] = range(12, 1).map((hour) => ({ value: hour, label: pad(hour) }));
 const MINUTES: WheelOption[] = range(60).map((minute) => ({ value: minute, label: pad(minute) }));
@@ -53,6 +39,8 @@ const PERIODS: WheelOption[] = [
 export const WheelSide = {
   START: 'start',
   END: 'end',
+  /** A time on its own, such as a reminder: any time of day, so nothing clamps it. */
+  FREE: 'free',
 } as const;
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
@@ -89,7 +77,7 @@ interface ScrollDialInput {
  * the UI thread and does nothing from here.
  */
 function scrollDial(ref: AnimatedRef<Animated.ScrollView>, { index, animated }: ScrollDialInput) {
-  ref.current?.scrollTo({ y: index * ROW_HEIGHT, animated });
+  ref.current?.scrollTo({ y: index * WHEEL_ROW_HEIGHT, animated });
 }
 
 interface LandDialsInput {
@@ -107,98 +95,11 @@ function landDials({ refs, side, minutes, animated }: LandDialsInput) {
   scrollDial(refs.period, { index: indexOfOption(PERIODS, parts.pm ? 1 : 0), animated });
 }
 
-interface WheelColumnProps {
-  options: WheelOption[];
-  /** The opening selection, as an index into `options`. */
-  initialIndex: number;
-  scrollViewRef: AnimatedRef<Animated.ScrollView>;
-  /** Fires for each option the wheel centers on, while scrolling and for accessibility steps. */
-  onChange: (value: number) => void;
-  /** Fires once the wheel settles after a drag or a flick. */
-  onRest: () => void;
-  accessibilityLabel: string;
-}
-
-/**
- * One snap-scroll dial: a 1-minute-step ScrollView that snaps to its rows, sizes the centered option
- * up, and reports each tick with a selection haptic. Reduce Motion makes programmatic steps land
- * instantly.
- */
-function WheelColumn({ options, initialIndex, scrollViewRef, onChange, onRest, accessibilityLabel }: WheelColumnProps) {
-  const reduceMotion = useReducedMotion();
-  const [index, setIndex] = useState(initialIndex);
-  const lastIndex = useSharedValue(initialIndex);
-  // A drag let go without a flick sends no momentum events, so the end of the drag also counts as rest.
-  const restTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const cancelRest = () => clearTimeout(restTimer.current);
-  const restSoon = () => {
-    cancelRest();
-    restTimer.current = setTimeout(onRest, REST_AFTER_DRAG_MS);
-  };
-  useEffect(() => () => clearTimeout(restTimer.current), []);
-  const tick = (value: number) => {
-    setIndex(indexOfOption(options, value));
-    void Haptics.selectionAsync();
-    onChange(value);
-  };
-  const scrollHandler = useAnimatedScrollHandler((event) => {
-    const next = Math.round(event.contentOffset.y / ROW_HEIGHT);
-    if (next === lastIndex.value) return;
-    if (next < 0 || next >= options.length) return;
-    lastIndex.value = next;
-    runOnJS(tick)(options[next]?.value ?? 0);
-  });
-  // Android ignores the opening `contentOffset`; land on it directly.
-  useEffect(() => {
-    scrollDial(scrollViewRef, { index: initialIndex, animated: false });
-  }, [initialIndex, scrollViewRef]);
-  const step = (delta: number) => {
-    const next = Math.min(Math.max(index + delta, 0), options.length - 1);
-    if (next !== index) scrollDial(scrollViewRef, { index: next, animated: !reduceMotion });
-  };
-  return (
-    <View
-      className="flex-1"
-      accessibilityRole="adjustable"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ text: options[index]?.label ?? '' }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={(event) => step(event.nativeEvent.actionName === 'increment' ? 1 : -1)}
-    >
-      <Animated.ScrollView
-        ref={scrollViewRef}
-        onScroll={scrollHandler}
-        scrollEventThrottle={16}
-        snapToInterval={ROW_HEIGHT}
-        snapToAlignment="start"
-        decelerationRate="fast"
-        showsVerticalScrollIndicator={false}
-        nestedScrollEnabled
-        contentOffset={{ x: 0, y: initialIndex * ROW_HEIGHT }}
-        onScrollBeginDrag={cancelRest}
-        onScrollEndDrag={restSoon}
-        onMomentumScrollBegin={cancelRest}
-        onMomentumScrollEnd={onRest}
-        style={{ height: WHEEL_HEIGHT, flex: 1 }}
-        contentContainerStyle={{ paddingVertical: (WHEEL_HEIGHT - ROW_HEIGHT) / 2 }}
-      >
-        {options.map((option, at) => (
-          <View key={option.value} style={{ height: ROW_HEIGHT }} className="items-center justify-center">
-            <Text
-              style={{ fontVariant: ['tabular-nums' as const] }}
-              className={cn('text-center', {
-                'type-title font-sans-semibold text-ink': at === index,
-                'type-activity text-ink-muted': at !== index,
-              })}
-            >
-              {option.label}
-            </Text>
-          </View>
-        ))}
-      </Animated.ScrollView>
-    </View>
-  );
-}
+const GROUP_LABEL: Record<WheelSide, string> = {
+  [WheelSide.START]: 'Start time',
+  [WheelSide.END]: 'End time',
+  [WheelSide.FREE]: 'Time',
+};
 
 interface WheelGroupProps {
   /** Which dial this group drives: the start may not cross the day's edges, the end stays after `afterStart`. */
@@ -243,10 +144,10 @@ function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupPro
     landDials({ refs, side, minutes, animated: !reduceMotion });
   };
   const rest = () => {
-    const clamped =
-      side === WheelSide.START
-        ? clampStart(minutesRef.current)
-        : clampEnd(afterStart ?? 0, minutesRef.current);
+    const minutes = minutesRef.current;
+    let clamped = minutes;
+    if (side === WheelSide.START) clamped = clampStart(minutes);
+    if (side === WheelSide.END) clamped = clampEnd(afterStart ?? 0, minutes);
     if (clamped !== minutesRef.current) snapTo(clamped);
     onRest?.(clamped);
   };
@@ -262,8 +163,9 @@ function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupPro
   }, [afterStart, refs, reduceMotion, side]);
 
   return (
-    <View className="flex-1 flex-row" accessibilityLabel={side === WheelSide.START ? 'Start time' : 'End time'}>
-      <WheelColumn
+    <View className="flex-1 flex-row" accessibilityLabel={GROUP_LABEL[side]}>
+      <SnapWheelColumn
+        visibleRows={VISIBLE_ROWS}
         options={HOURS}
         initialIndex={indexOfOption(HOURS, initial.hour)}
         scrollViewRef={hourRef}
@@ -271,7 +173,8 @@ function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupPro
         onChange={(hour) => move({ ...partsRef.current, hour })}
         onRest={rest}
       />
-      <WheelColumn
+      <SnapWheelColumn
+        visibleRows={VISIBLE_ROWS}
         options={MINUTES}
         initialIndex={indexOfOption(MINUTES, initial.minute)}
         scrollViewRef={minuteRef}
@@ -279,7 +182,8 @@ function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupPro
         onChange={(minute) => move({ ...partsRef.current, minute })}
         onRest={rest}
       />
-      <WheelColumn
+      <SnapWheelColumn
+        visibleRows={VISIBLE_ROWS}
         options={PERIODS}
         initialIndex={indexOfOption(PERIODS, initial.pm ? 1 : 0)}
         scrollViewRef={periodRef}
@@ -337,11 +241,47 @@ function WheelFade({ edge }: WheelFadeProps) {
   );
 }
 
+interface WheelStageProps {
+  children: ReactNode;
+}
+
+/** What every time wheel sits in: five rows, the selection pill behind the middle one and the fading edges. */
+function WheelStage({ children }: WheelStageProps) {
+  return (
+    <View className="relative">
+      <SelectionPill />
+      <View className="flex-row" style={{ height: WHEEL_HEIGHT }}>
+        {children}
+      </View>
+      <WheelFade edge="top" />
+      <WheelFade edge="bottom" />
+    </View>
+  );
+}
+
+interface ClockWheelsProps {
+  /** The opening time. */
+  initial: MinutesOfDay;
+  /** Fires for every wheel move. */
+  onTick: (minutes: MinutesOfDay) => void;
+}
+
+/** One time of day on the time drawer's wheels: hour, minute and AM-PM. */
+export function ClockWheels({ initial, onTick }: ClockWheelsProps) {
+  return (
+    <WheelStage>
+      <WheelGroup side={WheelSide.FREE} initial={clockParts(initial)} onTick={onTick} />
+    </WheelStage>
+  );
+}
+
 interface TimeWheelsProps {
   /** The opening start, already clamped. */
   initialStart: MinutesOfDay;
   /** The opening end, already clamped. */
   initialEnd: MinutesOfDay;
+  /** A point in time has no end, so only the start wheels show. */
+  startOnly?: boolean;
   /** Fires for every wheel move with the raw dial pair, so the drawer can follow live. */
   onTick: (start: MinutesOfDay, end: MinutesOfDay) => void;
 }
@@ -351,38 +291,35 @@ interface TimeWheelsProps {
  * shared selection pill spanning both groups, and glass edge fades — the dark sheet-time-picker
  * export. The dials scroll independently; the pill and the fades stand still.
  */
-export function TimeWheels({ initialStart, initialEnd, onTick }: TimeWheelsProps) {
+export function TimeWheels({ initialStart, initialEnd, startOnly = false, onTick }: TimeWheelsProps) {
   const [startRest, setStartRest] = useState(() => clampStart(initialStart));
   const pairRef = useRef({ start: initialStart, end: initialEnd });
   const report = (side: WheelSide, minutes: MinutesOfDay) => {
     pairRef.current =
-      side === WheelSide.START
-        ? { ...pairRef.current, start: minutes }
-        : { ...pairRef.current, end: minutes };
+      side === WheelSide.START ? { ...pairRef.current, start: minutes } : { ...pairRef.current, end: minutes };
     onTick(pairRef.current.start, pairRef.current.end);
   };
   return (
-    <View className="relative">
-      <SelectionPill />
-      <View className="flex-row" style={{ height: WHEEL_HEIGHT }}>
-        <WheelGroup
-          side={WheelSide.START}
-          initial={clockParts(initialStart)}
-          onTick={(minutes) => report(WheelSide.START, minutes)}
-          onRest={(minutes) => setStartRest(minutes)}
-        />
-        <View pointerEvents="none" className="w-10 items-center justify-center">
-          <Text className="type-title font-sans-semibold text-ink">→</Text>
-        </View>
-        <WheelGroup
-          side={WheelSide.END}
-          initial={endClockParts(initialEnd)}
-          afterStart={startRest}
-          onTick={(minutes) => report(WheelSide.END, minutes)}
-        />
-      </View>
-      <WheelFade edge="top" />
-      <WheelFade edge="bottom" />
-    </View>
+    <WheelStage>
+      <WheelGroup
+        side={WheelSide.START}
+        initial={clockParts(initialStart)}
+        onTick={(minutes) => report(WheelSide.START, minutes)}
+        onRest={(minutes) => setStartRest(minutes)}
+      />
+      {!startOnly && (
+        <>
+          <View pointerEvents="none" className="w-10 items-center justify-center">
+            <Text className="type-title font-sans-semibold text-ink">→</Text>
+          </View>
+          <WheelGroup
+            side={WheelSide.END}
+            initial={endClockParts(initialEnd)}
+            afterStart={startRest}
+            onTick={(minutes) => report(WheelSide.END, minutes)}
+          />
+        </>
+      )}
+    </WheelStage>
   );
 }

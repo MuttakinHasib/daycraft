@@ -1,9 +1,10 @@
-import { clockParts, fromClockParts, type MinutesOfDay } from '@daycraft/domain';
+import type { MinutesOfDay } from '@daycraft/domain';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Chip, ChipTone, Wheel, type WheelOption } from '@/components/ui';
+import { Chip, ChipTone } from '@/components/ui';
 import { Drawer, DrawerHeader } from '@/features/activity-sheet/drawer';
+import { ClockWheels } from '@/features/activity-sheet/time-wheels';
 import { scaledSlop } from '@/lib/scale';
 
 // Where the wheels open when the habit has no reminder yet: 9:00 AM.
@@ -17,14 +18,6 @@ const OFF_SLOP = {
   right: scaledSlop(36, 4),
 };
 
-const range = (count: number, from = 0): number[] => Array.from({ length: count }, (_, index) => from + index);
-const HOURS: WheelOption[] = range(12, 1).map((hour) => ({ value: hour, label: String(hour) }));
-const MINUTES: WheelOption[] = range(60).map((minute) => ({ value: minute, label: String(minute).padStart(2, '0') }));
-const PERIODS: WheelOption[] = [
-  { value: 0, label: 'AM' },
-  { value: 1, label: 'PM' },
-];
-
 interface ReminderDrawerProps {
   /** The draft's reminder time, or null while the habit has none. */
   time: MinutesOfDay | null;
@@ -33,45 +26,15 @@ interface ReminderDrawerProps {
   onCommit: (time: MinutesOfDay | null) => void;
 }
 
-/** "Reminder": one time of day on the native wheels. */
+/** "Reminder": one time of day on the time drawer's wheels. */
 export function ReminderDrawer({ time, onClose, onCommit }: ReminderDrawerProps) {
-  const [parts, setParts] = useState(() => clockParts(time ?? DEFAULT_REMINDER_TIME));
-  const change = (changes: Partial<typeof parts>) => setParts((current) => ({ ...current, ...changes }));
+  const [initial] = useState(() => time ?? DEFAULT_REMINDER_TIME);
+  const [picked, setPicked] = useState(initial);
   return (
     <Drawer>
-      <DrawerHeader
-        title="Reminder"
-        onClose={onClose}
-        onConfirm={() => onCommit(fromClockParts(parts))}
-        confirmLabel="Set reminder"
-      />
-      <View className="mx-4 mb-3 overflow-hidden rounded-card bg-ink/8">
-        <Wheel
-          accessibilityLabel="Reminder time"
-          columns={[
-            {
-              key: 'hour',
-              label: 'Hour',
-              options: HOURS,
-              value: parts.hour,
-              onChange: (hour) => change({ hour }),
-            },
-            {
-              key: 'minute',
-              label: 'Minutes',
-              options: MINUTES,
-              value: parts.minute,
-              onChange: (minute) => change({ minute }),
-            },
-            {
-              key: 'period',
-              label: 'AM or PM',
-              options: PERIODS,
-              value: parts.pm ? 1 : 0,
-              onChange: (period) => change({ pm: period === 1 }),
-            },
-          ]}
-        />
+      <DrawerHeader title="Reminder" onClose={onClose} onConfirm={() => onCommit(picked)} confirmLabel="Set reminder" />
+      <View className="px-3 pt-1 pb-2">
+        <ClockWheels initial={initial} onTick={setPicked} />
       </View>
       {time !== null && (
         <View className="flex-row justify-center pb-3">

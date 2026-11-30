@@ -177,8 +177,9 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, elevate
   const months = view === PickerView.MONTHS;
   const swipe = useHorizontalSwipe((direction) => setShown((month) => addMonths(month, direction)));
 
+  // No background of its own: the sheet under it has one, which on Android is glass.
   return (
-    <View className={cn('px-page pt-6 pb-2', { 'bg-surface': !elevated, 'bg-elevated': elevated })}>
+    <View className="px-page pt-6 pb-2">
       <View className="mb-4 flex-row items-center gap-2">
         <Pressable
           accessibilityRole="button"

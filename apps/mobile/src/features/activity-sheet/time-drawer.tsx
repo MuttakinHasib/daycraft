@@ -31,6 +31,8 @@ interface TimeDrawerProps {
  * sheet until the header check commits it (the date drawer commits on tap instead, with no check).
  */
 export function TimeDrawer({ start, durationMinutes, fallbackStart, onClose, onCommit }: TimeDrawerProps) {
+  // A day edge is a point in time: it takes a new start and stays without a duration.
+  const pointInTime = start !== null && durationMinutes === 0;
   const initialStart = clampStart(start ?? fallbackStart);
   const initialEnd = clampEnd(initialStart, initialStart + durationMinutes);
   const [anytime, setAnytime] = useState(start === null);
@@ -41,7 +43,10 @@ export function TimeDrawer({ start, durationMinutes, fallbackStart, onClose, onC
         title="Pick a time"
         onClose={onClose}
         onConfirm={() =>
-          onCommit(anytime ? null : clampStart(ticks.start), derivedDuration(ticks.start, ticks.end))
+          onCommit(
+            anytime ? null : clampStart(ticks.start),
+            pointInTime ? 0 : derivedDuration(ticks.start, ticks.end),
+          )
         }
         confirmLabel="Set time"
       />
@@ -52,19 +57,22 @@ export function TimeDrawer({ start, durationMinutes, fallbackStart, onClose, onC
         <TimeWheels
           initialStart={initialStart}
           initialEnd={initialEnd}
+          startOnly={pointInTime}
           onTick={(tickStart, tickEnd) => setTicks({ start: tickStart, end: tickEnd })}
         />
       </View>
-      <View className="flex-row justify-center pb-3">
-        <Chip
-          tone={ChipTone.TRANSLUCENT}
-          selected={anytime}
-          accessibilityLabel="Anytime: keep the date without a time"
-          onPress={() => setAnytime((current) => !current)}
-        >
-          Anytime
-        </Chip>
-      </View>
+      {!pointInTime && (
+        <View className="flex-row justify-center pb-3">
+          <Chip
+            tone={ChipTone.TRANSLUCENT}
+            selected={anytime}
+            accessibilityLabel="Anytime: keep the date without a time"
+            onPress={() => setAnytime((current) => !current)}
+          >
+            Anytime
+          </Chip>
+        </View>
+      )}
     </Drawer>
   );
 }

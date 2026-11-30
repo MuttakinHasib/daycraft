@@ -1,8 +1,10 @@
-import { ActionSheetIOS, Alert, Platform } from 'react-native';
+import { ActionSheetIOS, Platform } from 'react-native';
+
+import { showDialog } from '@/components/ui';
 
 /**
  * Asks before dropping unsaved changes; Discard runs `onDiscard` (the sheet's leaving flag). Any
- * dismissal that keeps the changes — Keep editing, an Android outside tap or back press — runs
+ * dismissal that keeps the changes — Keep editing, Android's back button — runs
  * `onCancelled`, so a caller that moved the UI aside can put it back.
  */
 export function confirmDiscard(onDiscard: () => void, onCancelled?: () => void) {
@@ -17,13 +19,11 @@ export function confirmDiscard(onDiscard: () => void, onCancelled?: () => void) 
     );
     return;
   }
-  Alert.alert(
-    '',
+  showDialog({
     message,
-    [
+    buttons: [
       { text: 'Keep editing', style: 'cancel', onPress: onCancelled },
       { text: 'Discard changes', style: 'destructive', onPress: onDiscard },
     ],
-    { cancelable: true, onDismiss: onCancelled },
-  );
+  });
 }

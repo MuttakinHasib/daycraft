@@ -1,5 +1,7 @@
 import { EditScope } from '@daycraft/domain';
-import { ActionSheetIOS, Alert, Platform } from 'react-native';
+import { ActionSheetIOS, Platform } from 'react-native';
+
+import { showDialog } from '@/components/ui';
 
 export const ScopeAction = {
   UPDATE: 'update',
@@ -42,17 +44,19 @@ export function askScope({ action, summary, noun }: ScopeQuestion): Promise<Edit
       );
       return;
     }
-    // Android dialogs hold three buttons; dismissing the dialog is the cancel.
-    Alert.alert(
+    // Backing out of the dialog is the same as Cancel.
+    showDialog({
       title,
-      summary,
-      labels.map((text, index) => ({
-        text,
-        style: destructive ? ('destructive' as const) : ('default' as const),
-        onPress: () => resolve(SCOPES[index] ?? null),
-      })),
-      { cancelable: true, onDismiss: () => resolve(null) },
-    );
+      message: summary,
+      buttons: [
+        ...labels.map((text, index) => ({
+          text,
+          style: destructive ? ('destructive' as const) : ('default' as const),
+          onPress: () => resolve(SCOPES[index] ?? null),
+        })),
+        { text: 'Cancel', style: 'cancel', onPress: () => resolve(null) },
+      ],
+    });
   });
 }
 

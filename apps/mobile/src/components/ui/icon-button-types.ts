@@ -48,9 +48,4 @@ export interface IconButtonProps {
   onSunken?: boolean;
   /** A tap opens this menu instead of calling `onPress`, except on web. iOS 26 morphs the button into it. */
   menu?: IconButtonMenu;
-  /**
-   * iOS only: a React Native tap target over drawn glass, with no native press effect.
-   * For older form sheets, where a native tap can fall through.
-   */
-  touchOnTop?: boolean;
 }

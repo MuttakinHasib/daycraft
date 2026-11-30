@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 import { scaledSlop } from '@/lib/scale';
 import { useThemeColors } from '@/theme/app-theme';
 
-import { colourName } from './colour-sheets';
+import { colourName } from './colour-swatch';
 import { Drawer, DrawerHeader } from './drawer';
 import { IconCell } from './icon-cell';
 

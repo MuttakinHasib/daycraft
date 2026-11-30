@@ -17,13 +17,13 @@ The v3 design direction made Liquid Glass the material of the create system: eve
 B, scoped to chrome controls and sheet CTAs.
 
 - **iOS 26+**: the system's native glass (`@expo/ui` glass button style / `glassEffect`), interactive — the system supplies the press morph. Below iOS 26 the system's `bordered` button takes over. Primary CTAs use the prominent glass, tinted `accent`.
-- **Android 12+ (API 31)**: the glass recipe drawn in React Native — `glass` veil over a real background blur (RenderEffect, via `expo-blur`'s `dimezisBlurViewSdk31Plus` experimental method), plus the 1 px rim and top highlight. Below Android 12 the same recipe without blur; the veil is opaque enough to carry it alone.
+- **Android** (revised 2026-12-01): the glass recipe drawn in React Native. Surfaces that float over other content (the tab bar, sheet and picker panels, menus, dialogs) lay the veil over a real background blur on Android 12+ (`expo-blur`'s `dimezisBlurViewSdk31Plus`). Android only blurs a view it is handed, so each layer is a `GlassTarget` (every screen, every tab, and the whole app) and a surface names the layer behind it; a surface never sits inside the layer it blurs. Without a layer to blur, or below Android 12, the surface turns solid. Buttons blur nothing: they are the veil and rim alone, and a primary button is solid `accent`. The rim is one border; its top takes the highlight in dark only.
 - **Web**: the same recipe in CSS (`backdrop-filter`, rim, highlight).
 - **Interaction without system glass**: the design system's press motion, scale 0.96 — no Material ripple, so the press feels the same on Android and web.
 
 ## Consequences
 
 - The design system's "Glass is for the phone tab bar only" rule is replaced by the Liquid Glass controls section.
-- `expo-blur`, already a dependency, supplies the Android blur for API 31+ (`experimentalBlurMethod`); no new dependency. Buttons degrade to the plain veil below Android 12.
+- `expo-blur`, already a dependency, supplies the Android blur for API 31+ (`blurMethod` with a `blurTarget`); no new dependency.
 - The drawn variants read the recipe values (veil, blur, rim, highlight) from the `glass` token pack; native variants read none of them.
 - Press feedback for glass buttons on platforms without system glass is scale 0.96, replacing the `active:opacity-70` the first iOS glass buttons used.

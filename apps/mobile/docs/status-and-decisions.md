@@ -4,6 +4,8 @@ This is the one place that records where the code, the tokens and the design dis
 
 Last reviewed 2026-11-30, after the Habits redesign: `bunx turbo run build check-types lint test --force` passes across the monorepo. Its on-device testing is pending.
 
+Android pass on 2026-12-01, on a Pixel emulator (API 37) in Expo Go: sheets, pickers, menus, dialogs, blur glass and the removal of the previous activity sheet. Checked there: the task and routine sheets and their pickers, the month picker, the new habit sheet and reminder wheel, the new goal sheet, Goal detail, More, Focus setup and the first onboarding screen; light mode only on the routine sheet, its menu and time picker. **Not checked:** an event (none in the data), a running Focus session, the rest of onboarding, Android below 12, a physical device, a development build (Expo Go does not embed Onest), and iOS (its bundle builds; nothing was run).
+
 ## Sources of truth (in priority order)
 
 1. **Design canvas, page "v2 · Current"**: decides what screens, behavior and token values _should_ be. Exported as screenshots and a runnable prototype in [design/reference/](../../../docs/design/reference/README.md).

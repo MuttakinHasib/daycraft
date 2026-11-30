@@ -3,11 +3,12 @@ import { buttonBorderShape, controlSize, font, tint } from '@expo/ui/swift-ui/mo
 
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
+import { IconButtonSize } from './icon-button-types';
 import { nativeButtonStyle } from './native-glass';
 import type { TextButtonProps } from './text-button-types';
 
 /** A small text button, such as Today: the native iOS glass capsule, in Onest. */
-export function TextButton({ label, onPress }: TextButtonProps) {
+export function TextButton({ label, onPress, size = IconButtonSize.SM }: TextButtonProps) {
   const colors = useThemeColors();
   const scheme = useColorScheme();
   return (
@@ -18,7 +19,7 @@ export function TextButton({ label, onPress }: TextButtonProps) {
         modifiers={[
           nativeButtonStyle(),
           buttonBorderShape('capsule'),
-          controlSize('regular'),
+          controlSize(size === IconButtonSize.LG ? 'large' : 'regular'),
           font({ family: 'Onest-SemiBold', size: 15 }),
           tint(colors.ink),
         ]}

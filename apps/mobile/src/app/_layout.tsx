@@ -1,4 +1,3 @@
-import { ActivityKind } from '@daycraft/domain';
 import {
   router,
   Stack,
@@ -8,13 +7,13 @@ import {
   type NativeStackNavigationOptions,
 } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
-import { ToastProvider } from '@/components/ui';
-import { activityRepository } from '@/data/activity-store';
+import { APP_GLASS_TARGET, DialogHost, GlassBehindContext, GlassTarget, ToastProvider } from '@/components/ui';
 import { MigrationsGate } from '@/data/migrations-gate';
 import {
   addFocusEndResponseListener,
@@ -38,27 +37,13 @@ import { AppTheme, useScreenStatusBarStyle, useThemeColors } from '@/theme/app-t
 import '@/features/notifications/notification-handler';
 import '@/global.css';
 
-// The activity sheet opens as a native form sheet: it closes on swipe down or a tap outside.
-const ACTIVITY_SHEET: NativeStackNavigationOptions = {
-  presentation: 'formSheet',
-  sheetAllowedDetents: [0.94],
-  // No corner radius of our own: iOS rounds the sheet to match the screen's corners.
-  sheetGrabberVisible: false,
-};
-
 // Focus is full-screen, outside the tabs: the tab bar is hidden and × returns to Plan (navigation-and-modules).
 const FOCUS_MODAL: NativeStackNavigationOptions = { presentation: 'fullScreenModal' };
-
-interface ActivityRouteParams {
-  id?: string;
-  /** Sent by the opener, so the presentation holds after the activity is deleted. */
-  kind?: ActivityKind;
-}
 
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
   const reduceMotion = useReducedMotion();
-  // The task, habit and goal sheets are transparent modals over the dimmed screen, with their own discard guard.
+  // The activity, habit and goal sheets are transparent modals over the dimmed screen, with their own discard guard.
   // The route fades so the scrim stays put while the sheet slides up.
   const createSheet: NativeStackNavigationOptions = {
     presentation: 'transparentModal',
@@ -142,33 +127,37 @@ function RootStack() {
     return addHabitReminderResponseListener(() => openHabits());
   }, [navigationKey]);
   const colors = useThemeColors();
-  // The month picker sizes to its grid; the sheet's own background fills the space under it.
-  const monthPickerSheet: NativeStackNavigationOptions = {
-    ...ACTIVITY_SHEET,
-    sheetAllowedDetents: 'fitToContents',
-    contentStyle: { backgroundColor: colors.surface },
-  };
-  // The task pickers are form sheets on `elevated`, with no grabber.
-  const pickerSheet: NativeStackNavigationOptions = {
-    presentation: 'formSheet',
-    sheetAllowedDetents: 'fitToContents',
-    sheetGrabberVisible: false,
-    contentStyle: { backgroundColor: colors.elevated },
-  };
+  // On iOS the pickers are native form sheets sized to their content, with no grabber. Android's form sheet takes
+  // vertical drags from the wheels, so there each is a transparent modal that draws its own panel (`PickerFrame`).
+  const pickerSheet: NativeStackNavigationOptions =
+    Platform.OS === 'android'
+      ? createSheet
+      : {
+          presentation: 'formSheet',
+          sheetAllowedDetents: 'fitToContents',
+          sheetGrabberVisible: false,
+          contentStyle: { backgroundColor: colors.elevated },
+        };
+  // The month picker is on `surface`; the sheet's own background fills the space under its grid.
+  const monthPickerSheet: NativeStackNavigationOptions =
+    Platform.OS === 'android' ? createSheet : { ...pickerSheet, contentStyle: { backgroundColor: colors.surface } };
   return (
-    <Stack screenOptions={{ headerShown: false, statusBarStyle }}>
+    <Stack
+      screenOptions={{ headerShown: false, statusBarStyle }}
+      // Each screen is a layer glass can blur, and knows the one under it: a sheet's panel blurs that.
+      screenLayout={({ children, route, navigation }) => {
+        const routes = navigation.getState().routes;
+        const under = routes[routes.findIndex((other: { key: string }) => other.key === route.key) - 1]?.key;
+        return (
+          <GlassBehindContext value={under}>
+            <GlassTarget id={route.key}>{children}</GlassTarget>
+          </GlassBehindContext>
+        );
+      }}
+    >
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="activity/new" options={createSheet} />
-      {/* A task draws its own sheet; other kinds still need the form sheet. */}
-      <Stack.Screen
-        name="activity/[id]/index"
-        options={({ route }) => {
-          const { id, kind } = (route.params ?? {}) as ActivityRouteParams;
-          // Only a link without the kind reads it from the store.
-          const opened = kind ?? (id ? activityRepository.readActivity(id)?.kind : undefined);
-          return opened === ActivityKind.TASK ? createSheet : ACTIVITY_SHEET;
-        }}
-      />
+      <Stack.Screen name="activity/[id]/index" options={createSheet} />
       <Stack.Screen name="habit/new" options={createSheet} />
       <Stack.Screen name="goal/new" options={createSheet} />
       <Stack.Screen name="month-picker" options={monthPickerSheet} />
@@ -194,9 +183,12 @@ export default function RootLayout() {
           <AppTheme>
             <MigrationsGate onSettled={() => setDataReady(true)}>
               <ToastProvider>
-                <RootStack />
+                <GlassTarget id={APP_GLASS_TARGET}>
+                  <RootStack />
+                </GlassTarget>
               </ToastProvider>
             </MigrationsGate>
+            <DialogHost />
             <AnimatedSplash ready={dataReady} />
           </AppTheme>
         </SafeAreaListener>

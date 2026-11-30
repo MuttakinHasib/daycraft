@@ -3,6 +3,8 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { IconButton, IconButtonSize } from '@/components/ui';
 
+import { PickerFrame } from './picker-frame';
+
 interface DrawerProps {
   children: ReactNode;
 }
@@ -13,14 +15,18 @@ interface DrawerProps {
  */
 export function Drawer({ children }: DrawerProps) {
   return (
-    <ScrollView
-      bounces={false}
-      keyboardShouldPersistTaps="handled"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="pb-2"
-    >
-      {children}
-    </ScrollView>
+    <PickerFrame>
+      <ScrollView
+        bounces={false}
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="pb-2"
+        // As tall as its content, and no taller: the Android frame would otherwise stretch to its cap.
+        className="grow-0"
+      >
+        {children}
+      </ScrollView>
+    </PickerFrame>
   );
 }
 
