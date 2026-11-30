@@ -1,6 +1,6 @@
 import { ActivityKind } from '@daycraft/domain';
-import { router, Stack, useRootNavigationState, type NativeStackNavigationOptions } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { router, Stack, useRootNavigationState, useSegments, type NativeStackNavigationOptions } from 'expo-router';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-context';
@@ -102,15 +102,19 @@ function RootStack() {
   // MigrationsGate has the database ready.
   useEffect(() => startHabitReminderSync(), []);
   // A habit reminder's tap opens the Habits tab on today, closing what is open over the tabs; a sheet with
-  // unsaved changes asks first. The launch read covers a cold start, the listener a running app.
+  // unsaved changes asks first. `dismissTo` only works with something over the tabs: with the tabs in front it
+  // reaches the tab navigator, which ignores it, so there `navigate` picks the tab.
+  const segments = useSegments();
+  const openHabits = useEffectEvent(() => {
+    if (segments[0] === '(tabs)') router.navigate('/habits');
+    else router.dismissTo('/habits');
+    clearHabitReminderResponse();
+  });
+  // The launch read covers a cold start, the listener a running app.
   useEffect(() => {
     if (!navigationKey) return;
-    const openHabits = () => {
-      router.dismissTo('/habits');
-      clearHabitReminderResponse();
-    };
     if (hasHabitReminderLaunchResponse()) openHabits();
-    return addHabitReminderResponseListener(openHabits);
+    return addHabitReminderResponseListener(() => openHabits());
   }, [navigationKey]);
   const colors = useThemeColors();
   // The month picker sizes to its grid; the sheet's own background fills the space under it.
