@@ -78,7 +78,7 @@ Small controls are the platform's own buttons, so they look and press like the s
 
 ### Goal progress bar
 
-`GoalProgressBar` (`features/goals/goal-progress.tsx`) is 4pt tall and `rounded-full`, with a `sunken` track filled in the goal's color. It has the progressbar role and reads "N percent complete". Inside a card that is one button, the card's label carries the percentage instead. `useGoalInks` gives the bar, ring and flag a 3:1 shade of the color on `card`, and the card's percentage a 4.5:1 one.
+`GoalProgressBar` (`features/goals/goal-progress.tsx`) is 4pt tall and `rounded-full`, with a `sunken` track filled in the goal's color. It has the progressbar role and reads "N percent complete". Inside a card that is one button, the card's label carries the percentage instead. `useHueInks` (`components/ui/use-hue-inks.ts`) gives the bar, ring and flag a 3:1 shade of the color on `card`, and the card's percentage a 4.5:1 one. Habits use the same hook for their rings, pending icons and filled bars; Plan's habit circle passes its own tinted background.
 
 ### Shared sheet and header parts
 

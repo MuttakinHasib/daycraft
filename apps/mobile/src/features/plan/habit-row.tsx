@@ -1,10 +1,10 @@
-import { sheetHeaderTint, withOpacity } from '@daycraft/design-tokens';
+import { hueTints, withOpacity } from '@daycraft/design-tokens';
 import type { Habit } from '@daycraft/domain';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { ActivityHueText, colorValue, Icon } from '@/components/ui';
+import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components/ui';
 import { scaled } from '@/lib/scale';
-import { useColorScheme } from '@/theme/app-theme';
+import { useThemeColors } from '@/theme/app-theme';
 
 // The row above the timeline (navigation-and-modules): horizontally scrolling 44pt circles 56pt apart, each
 // with an 11pt label below; the last one is "+ Habit". Dashed until checked, solid with a badge once checked.
@@ -21,21 +21,27 @@ const COLUMN_WIDTH = scaled(56);
 
 /** One habit's circle and label: dashed in its hue until checked, solid with a check badge once checked. */
 function HabitCircle({ habit, checked, readOnly = false, onToggle }: HabitCircleProps) {
-  const scheme = useColorScheme();
+  const colors = useThemeColors();
+  // The ring and the pending icon are shaded until they read on the tint over the row, in either theme.
+  const { line } = useHueInks(habit.hue, tintOn(habit.hue, { surface: colors.surface, share: hueTints.habitCircle }));
   const circle = (
     <View
       style={
         checked
-          ? { backgroundColor: colorValue(habit.hue) }
+          ? { backgroundColor: colorValue(habit.hue), borderColor: line }
           : {
-              borderColor: colorValue(habit.hue),
+              borderColor: line,
               borderStyle: 'dashed',
-              backgroundColor: withOpacity(colorValue(habit.hue), sheetHeaderTint[scheme]),
+              backgroundColor: withOpacity(colorValue(habit.hue), hueTints.habitCircle),
             }
       }
       className="size-touch items-center justify-center rounded-full border-2"
     >
-      <Icon name={habit.icon} size={18} colorClassName={checked ? 'text-on-hue' : ActivityHueText[habit.hue]} />
+      {checked ? (
+        <Icon name={habit.icon} size={18} colorClassName={inkClassOn(habit.hue)} />
+      ) : (
+        <Icon name={habit.icon} size={18} color={line} />
+      )}
       {checked && (
         <View className="absolute -bottom-0.5 -right-0.5 size-5 items-center justify-center rounded-full bg-ink">
           <Icon name="check" size={11} strokeWidth={3} colorClassName="text-canvas" />

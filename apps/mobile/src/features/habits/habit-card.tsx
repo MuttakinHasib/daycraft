@@ -11,10 +11,13 @@ import {
 } from '@daycraft/domain';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
-import { ActivityHueBackground, ActivityHueText, colorValue, Icon, inkClassOn, strokeColor, TextButton, useToast } from '@/components/ui';
-import { habitRepository, toggleCheckIn, useCheckInDates } from '@/data/habit-store';
+import { Pressable, Text, View } from 'react-native';
+
+import { colorValue, Icon, inkClassOn, TextButton, useHueInks } from '@/components/ui';
+import { toggleCheckIn, useCheckInDates } from '@/data/habit-store';
 import { cn } from '@/lib/cn';
+
+import { useDeleteHabit } from './use-delete-habit';
 
 // The Habits tab card (navigation-and-modules): hue icon, name, Repeat and streak, the 44pt check button for
 // today when the habit is due, the last 7 days as bars ending today, and, when the name is tapped, the 5-week
@@ -73,6 +76,7 @@ export function HabitCard({ habit, checked, today }: HabitCardProps) {
 /** The last 7 days ending today as bars in the hue, with the weekday letter under each. */
 function WeekBars({ habit, today }: { habit: Habit; today: ISODate }) {
   const checkIns = new Set(useCheckInDates(habit.id));
+  const { line } = useHueInks(habit.hue);
   return (
     <View className="flex-row gap-1">
       {Array.from({ length: 7 }, (_, index) => {
@@ -82,10 +86,8 @@ function WeekBars({ habit, today }: { habit: Habit; today: ISODate }) {
         return (
           <View key={date} className="flex-1 items-center gap-1">
             <View
-              className={cn('h-2 w-full rounded-full', {
-                [ActivityHueBackground[habit.hue]]: checkedDay,
-                'bg-sunken': !checkedDay,
-              })}
+              style={checkedDay ? { backgroundColor: line } : undefined}
+              className={cn('h-2 w-full rounded-full', { 'bg-sunken': !checkedDay })}
             />
             <Text
               className={cn('type-micro font-sans-semibold', {
@@ -107,23 +109,11 @@ const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 /** The expanded history: "Last 5 weeks" with the completion %, the heatmap, and Edit and Delete habit. */
 function HabitHistory({ habit, today }: { habit: Habit; today: ISODate }) {
-  const toast = useToast();
+  const deleteHabit = useDeleteHabit();
   const checkIns = new Set(useCheckInDates(habit.id));
+  const { line } = useHueInks(habit.hue);
   const percent = completionPercent(habit, { doneDates: Array.from(checkIns), today });
   const start = windowStartOf({ today });
-  const deleteHabit = () => {
-    Alert.alert(`Delete “${habit.name}”?`, 'This can’t be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          habitRepository.remove(habit.id);
-          toast(`Deleted · ${habit.name}`);
-        },
-      },
-    ]);
-  };
   return (
     <View className="gap-3 border-t border-line pt-3">
       <View className="flex-row justify-between">
@@ -140,10 +130,8 @@ function HabitHistory({ habit, today }: { habit: Habit; today: ISODate }) {
               return (
                 <View
                   key={date}
-                  className={cn('h-6 flex-1 rounded-check', {
-                    [ActivityHueBackground[habit.hue]]: checkedDay,
-                    'bg-sunken': !checkedDay && !future,
-                  })}
+                  style={checkedDay ? { backgroundColor: line } : undefined}
+                  className={cn('h-6 flex-1 rounded-check', { 'bg-sunken': !checkedDay && !future })}
                 />
               );
             })}
@@ -152,7 +140,7 @@ function HabitHistory({ habit, today }: { habit: Habit; today: ISODate }) {
       </View>
       <View className="flex-row gap-2">
         <TextButton label="Edit habit" onPress={() => router.push({ pathname: '/habit/new', params: { id: habit.id } })} />
-        <TextButton label="Delete habit" onPress={deleteHabit} />
+        <TextButton label="Delete habit" onPress={() => deleteHabit(habit)} />
       </View>
     </View>
   );
@@ -166,6 +154,7 @@ interface HabitCheckButtonProps {
 
 /** Today's check button: outlined in the hue, filled when checked in. The Habits tab checks in today only. */
 function HabitCheckButton({ habit, checked, today }: HabitCheckButtonProps) {
+  const { line } = useHueInks(habit.hue);
   const toggle = () => {
     toggleCheckIn(habit.id, today);
   };
@@ -175,18 +164,15 @@ function HabitCheckButton({ habit, checked, today }: HabitCheckButtonProps) {
       accessibilityState={{ checked }}
       accessibilityLabel={checked ? `Mark not done: ${habit.name}` : `Check in: ${habit.name}`}
       onPress={toggle}
-      style={checked ? { backgroundColor: colorValue(habit.hue) } : { borderColor: strokeColor(habit.hue) }}
-      className={cn('size-touch items-center justify-center rounded-full active:opacity-80', {
-        'border-2': !checked,
-        [ActivityHueBackground[habit.hue]]: checked,
-      })}
+      // The ring stays when checked in, so a fill close to the card's own color still has an edge.
+      style={{ borderColor: line, backgroundColor: checked ? colorValue(habit.hue) : undefined }}
+      className="size-touch items-center justify-center rounded-full border-2 active:opacity-80"
     >
-      <Icon
-        name="check"
-        size={20}
-        strokeWidth={2.6}
-        colorClassName={checked ? inkClassOn(habit.hue) : ActivityHueText[habit.hue]}
-      />
+      {checked ? (
+        <Icon name="check" size={20} strokeWidth={2.6} colorClassName={inkClassOn(habit.hue)} />
+      ) : (
+        <Icon name="check" size={20} strokeWidth={2.6} color={line} />
+      )}
     </Pressable>
   );
 }

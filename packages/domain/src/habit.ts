@@ -1,5 +1,5 @@
 import { addDays, type ISODate, type MinutesOfDay, weekdayOf } from './calendar';
-import type { ActivityHue } from './activity-hue';
+import { ActivityHue, type ActivityColor } from './activity-hue';
 import type { IconName } from './icon-name';
 import { DAYCRAFT_NAMESPACE, uuidV5 } from './ids';
 import { canonicalDays } from './repeat';
@@ -15,7 +15,8 @@ export interface Habit {
   id: string;
   name: string;
   icon: IconName;
-  hue: ActivityHue;
+  /** A named hue or a custom color, as on an activity. */
+  hue: ActivityColor;
   /** The weekdays it is due on, its Repeat: at least one, weekdayOf numbers (0 = Sunday) in order. */
   weekdays: readonly number[];
   /** How many times a due day needs it done: 1 is "Once a day". */
@@ -39,6 +40,41 @@ export function habitWeekdays(days: readonly number[]): number[] {
   const weekdays = canonicalDays(days);
   if (weekdays.length === 0) throw new Error('A habit needs at least one weekday');
   return weekdays;
+}
+
+/** What the habit sheet edits: every field it writes. */
+export type HabitDraft = HabitInput;
+
+/** What the sheet opens with: the habit's own values, or what a new habit starts from. */
+export function habitDraftOf(habit?: Habit): HabitDraft {
+  if (!habit) {
+    return {
+      name: '',
+      icon: 'leaf',
+      hue: ActivityHue.SAGE,
+      weekdays: EVERY_DAY,
+      count: ONCE_A_DAY,
+      reminderTime: null,
+    };
+  }
+  const { name, icon, hue, weekdays, count, reminderTime } = habit;
+  return { name, icon, hue, weekdays, count, reminderTime };
+}
+
+/** The draft as saving writes it: the name trimmed. */
+export function savedHabitDraft(draft: HabitDraft): HabitDraft {
+  return { ...draft, name: draft.name.trim() };
+}
+
+// Listed field by field, so two equal drafts always compare equal whatever order their keys are in.
+function writtenFields(draft: HabitDraft): string {
+  const { name, icon, hue, weekdays, count, reminderTime } = savedHabitDraft(draft);
+  return JSON.stringify([name, icon, hue, canonicalDays(weekdays), count, reminderTime]);
+}
+
+/** Whether the habit sheet holds changes that saving would write. */
+export function habitDraftChanged(saved: HabitDraft, draft: HabitDraft): boolean {
+  return writtenFields(saved) !== writtenFields(draft);
 }
 
 /** The message when the sheet tries to save a habit with no usable name (the prototype's toast). */

@@ -67,17 +67,21 @@ export {
   completionPercent,
   dueHabits,
   EVERY_DAY,
+  habitDraftChanged,
+  habitDraftOf,
   habitDueOn,
   habitExistsOn,
   HABIT_NAME_MESSAGE,
   habitStreak,
   habitWeekdays,
   ONCE_A_DAY,
+  savedHabitDraft,
   validateHabitName,
   windowStartOf,
   type HabitChanges,
   type HabitHistoryInput,
   type Habit,
+  type HabitDraft,
   type HabitInput,
 } from './habit';
 export {
@@ -200,7 +204,16 @@ export {
   type TimelineRow,
 } from './timeline/layout';
 export { ColorScheme, isThemePreference, resolveColorScheme, ThemePreference } from './theme';
-export { ICON_CATEGORIES, iconLabel, searchIcons, suggestIcons, type IconCategory } from './icon-catalog';
+export {
+  ICON_CATEGORIES,
+  iconLabel,
+  iconRowIcons,
+  searchIcons,
+  suggestedIcon,
+  suggestIcons,
+  type IconCategory,
+  type IconRowContents,
+} from './icon-catalog';
 export {
   changeSummary,
   EditScope,

@@ -4,7 +4,8 @@ export { Capsule, CapsuleState, type CapsuleAccessibilityProps } from './capsule
 export { CheckRing } from './check-ring';
 export { DesignSize } from './design-size';
 export { Chip, ChipSize, ChipTone } from './chip';
-export { bandTextOn, colorValue, inkClassOn, legibleColor, strokeColor } from './activity-color';
+export { bandTextOn, colorValue, inkClassOn, legibleColor, strokeColor, tintOn } from './activity-color';
+export { useHueInks } from './use-hue-inks';
 export { ActivityHueBackground, ActivityHueBorder, ActivityHueText } from './hues';
 export { GlassPanel } from './glass-panel';
 export { Icon } from './icon';

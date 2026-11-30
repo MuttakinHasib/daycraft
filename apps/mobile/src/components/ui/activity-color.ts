@@ -70,6 +70,18 @@ function mixHex({ from, to, share }: Mix): string {
   return `#${parts.join('')}`;
 }
 
+interface Tint {
+  /** The background the tint lies on. */
+  surface: string;
+  /** How much of the color the tint takes, 0 to 1. */
+  share: number;
+}
+
+/** The solid color a hue tint shows as on a background, for judging what reads on top of it. */
+export function tintOn(color: ActivityColor, { surface, share }: Tint): string {
+  return mixHex({ from: surface, to: colorValue(color), share });
+}
+
 /**
  * The color as it reads on a background in either theme: itself when it has the contrast, otherwise mixed toward
  * the theme's ink until it does. A pale color is darkened in light and left alone in dark; a deep one the reverse.

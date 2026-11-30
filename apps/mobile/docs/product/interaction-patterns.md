@@ -47,12 +47,11 @@ Toast behavior:
 - **Closing:** tap the scrim or × (top-left), or swipe down (native sheet).
 - **Height of the creation sheets (New task, New goal, New habit, and their edit forms on the same sheet):**
   - It opens at the height of its content, up to 94%.
-  - Pulling it up makes it full height. On the task and goal sheets the header is what you pull.
+  - Pulling it up makes it full height. The header is what you pull.
   - While the keyboard is open it is full height; when the keyboard closes it goes back to what it was before.
-  - Closing by ×, a tap outside, a pull-down or the check slides the sheet down as it slid up, while the dimmed screen clears. The task and goal sheets take no touches while closing. Android's back button with nothing to lose only fades.
-  - On the task and goal sheets, a sheet pulled up before typing stays full when a pull-down closes the keyboard.
+  - Closing by ×, a tap outside, a pull-down or the check slides the sheet down as it slid up, while the dimmed screen clears. These sheets take no touches while closing. Android's back button with nothing to lose only fades.
+  - A sheet pulled up before typing stays full when a pull-down closes the keyboard.
   - Pulling down steps back one level first: a full sheet closes the keyboard or returns to its content's height, and the next pull closes the sheet.
-  - New habit is a native sheet with two heights (`useHabitSheetDetents`); it is also full while its color and icon picker is open.
 - **Sheet types:**
   - **Activity sheet** (one sheet to open, edit and create tasks and events; canvas row "Activity sheet" on the v3 page):
     - **Opens editable.** Tapping a capsule, a list row or a search result opens the sheet with every field live. There is no read-only view, no pencil and no separate edit screen.
@@ -75,7 +74,8 @@ Toast behavior:
   - **Date sheet:** Plan's month picker: month title (tap for the year's months), **Today** and × joined in one glass group; a Sunday-to-Saturday grid with activity dots; the selected day is an `accent` circle, today is `accent` text. It is the same picker as Plan's month picker. Picking a day sets it and closes the sheet.
   - **Time sheet:** a **Starts** wheel (hour, minute in 5-minute steps, AM/PM) and a **Duration** wheel (hours 0–12, minutes in 5-minute steps), both on `card` with the selection band in `raised`; fixed preset chips 15m 30m 45m 1h 1h 30m 2h; **Done**. Tasks also get the Timeline / Anytime switch here when Anytime is available.
   - **Alert sheet:** None / At start / 5 min before / 15 min before / 1 hr before (one alert for now); picking one closes the sheet.
-  - **New habit / New routine / Month picker:** plain header (title in `heading` + close). The goal sheet uses the confirm-check header below.
+  - **New routine / Month picker:** plain header (title in `heading` + close). The task, habit and goal sheets use the confirm-check header below.
+  - **Habit sheet** (New habit and Edit habit, on the task sheet's parts): the name beside its hue and icon; an ICON row of seven icons and More, where an icon suggested by the name takes the last place and only a tap picks it; the Repeat row; the COLOR row with the color drawer. A new habit's check is always enabled, and a blank name toasts "Name your habit first". Editing shows the check after a change and has a ⋯ menu with **Delete habit**. Closing with changes asks first.
 
 ### Activity sheet, Structured-style controls (decided 2026-11-19)
 

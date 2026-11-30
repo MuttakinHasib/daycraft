@@ -2,7 +2,7 @@ import type { Activity } from '../activity';
 import type { ActivityColor, ActivityHue } from '../activity-hue';
 import type { MinutesOfDay } from '../calendar';
 import { EVERY_DAY, ONCE_A_DAY, type HabitInput } from '../habit';
-import { suggestIcons } from '../icon-catalog';
+import { suggestedIcon } from '../icon-catalog';
 import type { IconName } from '../icon-name';
 import { clampToDay, DAY_END, DAY_START } from '../timeline/day-limits';
 
@@ -278,16 +278,6 @@ export function onboardingView({ screen, draft }: OnboardingState): OnboardingVi
   };
 }
 
-/** The icon for a typed title, the last word that names one winning ("Morning run" runs rather than wakes). */
-function iconForTitle(title: string): IconName {
-  const words = title.split(/\s+/).filter(Boolean).reverse();
-  for (const word of words) {
-    const icon = suggestIcons(word)[0];
-    if (icon) return icon;
-  }
-  return 'check';
-}
-
 /** A typed title: the idea it names, or the default length with an icon that fits the words. */
 function typedTask(task: OnboardingTask, title: string): OnboardingTask {
   const idea = IDEAS.find((item) => item.title === title.trim());
@@ -295,7 +285,7 @@ function typedTask(task: OnboardingTask, title: string): OnboardingTask {
   return {
     ...task,
     title,
-    icon: iconForTitle(title),
+    icon: suggestedIcon(title) ?? 'check',
     hue: TYPED_TASK_HUE,
     durationMinutes: DEFAULT_TASK_MINUTES,
   };

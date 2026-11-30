@@ -10,11 +10,14 @@ interface IdentityRowProps {
   title: string;
   /** What the empty title field asks for. */
   placeholder: string;
+  /** What VoiceOver calls the field. */
+  fieldLabel?: string;
   onChangeTitle: (title: string) => void;
 }
 
 /** The identity row on the spine: the hue tile and icon beside the name — the live preview of what is being made. */
-export function IdentityRow({ hue, icon, title, placeholder, onChangeTitle }: IdentityRowProps) {
+export function IdentityRow(props: IdentityRowProps) {
+  const { hue, icon, title, placeholder, fieldLabel = 'Title', onChangeTitle } = props;
   const colors = useThemeColors();
   return (
     <View className="min-h-14 flex-row items-center gap-3 rounded-field bg-sunken pl-2 pr-4">
@@ -22,7 +25,7 @@ export function IdentityRow({ hue, icon, title, placeholder, onChangeTitle }: Id
         <Icon name={icon} size={22} colorClassName={inkClassOn(hue)} />
       </View>
       <TextInput
-        accessibilityLabel="Title"
+        accessibilityLabel={fieldLabel}
         value={title}
         onChangeText={(text) => onChangeTitle(asOneParagraph(text))}
         // Wraps instead of crowding a long title into the tile, and grows the tile with it.

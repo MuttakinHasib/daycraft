@@ -1,0 +1,30 @@
+import type { Habit } from '@daycraft/domain';
+import { Alert } from 'react-native';
+
+import { useToast } from '@/components/ui';
+import type { IconButtonMenu } from '@/components/ui/icon-button-types';
+import { habitRepository } from '@/data/habit-store';
+
+/** The ⋯ menu of a saved habit. */
+export function deleteHabitMenu(onPress: () => void): IconButtonMenu {
+  return { items: [{ label: 'Delete habit', icon: 'trash', destructive: true, onPress }] };
+}
+
+/** Asks before deleting a habit; its check-ins are kept. `onDeleted` runs only after a confirmed delete. */
+export function useDeleteHabit(): (habit: Habit, onDeleted?: () => void) => void {
+  const toast = useToast();
+  return (habit, onDeleted) => {
+    Alert.alert(`Delete “${habit.name}”?`, 'This can’t be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          habitRepository.remove(habit.id);
+          toast(`Deleted · ${habit.name}`);
+          onDeleted?.();
+        },
+      },
+    ]);
+  };
+}
