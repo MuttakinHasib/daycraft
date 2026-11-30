@@ -95,14 +95,12 @@ function WeekColumn({ week, cell, color }: WeekColumnProps) {
     <View style={{ gap: CELL_GAP, paddingLeft: CELL_GAP }}>
       {week.map((day) => {
         const share = SHARES[day.cell];
+        // A style that names backgroundColor, even as undefined, replaces the class's color.
+        const fill = share === undefined ? null : { backgroundColor: withOpacity(color, share) };
         return (
           <View
             key={day.date}
-            style={{
-              width: cell,
-              height: cell,
-              backgroundColor: share === undefined ? undefined : withOpacity(color, share),
-            }}
+            style={[{ width: cell, height: cell }, fill]}
             className={cn('rounded-check', {
               'bg-line': day.cell === HeatmapCell.MISSED,
               'border border-line-strong': day.cell === HeatmapCell.DAY_OFF,
