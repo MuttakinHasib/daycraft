@@ -77,8 +77,15 @@ export function SpineSheet(props: SpineSheetProps) {
   const navigation = useNavigation();
   const { key: routeKey } = useRoute();
 
-  // Android's back button removes the route itself, so the guard asks about unsaved changes before it may.
-  usePreventRemove(dirty && !leaving, () => confirmDiscard(onLeave));
+  // Android's back button and a habit reminder's tap remove the route themselves, so the guard asks about unsaved
+  // changes before they may. After Discard, what was stopped still happens, such as the tap reaching the Habits tab.
+  const blockedRemoval = useRef<(() => void) | null>(null);
+  usePreventRemove(dirty && !leaving, ({ repeat }) =>
+    confirmDiscard(() => {
+      blockedRemoval.current = repeat;
+      onLeave();
+    }),
+  );
 
   // Closing through the drag runs the same guard: Discard leaves (the slide-down starts from the dragged
   // offset); when the guard cancels ("Keep editing"), its callback eases the
@@ -149,10 +156,15 @@ export function SpineSheet(props: SpineSheetProps) {
   useEffect(() => {
     if (!leaving) return;
     // Pops this sheet by its own key, never whatever is on top: Android's back button may have removed it during
-    // the slide, and a plain back would then take the screen under it too.
+    // the slide, and a plain back would then take the screen under it too. A removal the guard stopped goes in its
+    // place, since it removes this sheet and goes on to where it was headed.
     const popSheet = () => {
       const state = navigation.getState();
       if (!state?.routes.some((route) => route.key === routeKey)) return;
+      if (blockedRemoval.current) {
+        blockedRemoval.current();
+        return;
+      }
       navigation.dispatch({ ...StackActions.pop(), source: routeKey, target: state.key });
     };
     Keyboard.dismiss();

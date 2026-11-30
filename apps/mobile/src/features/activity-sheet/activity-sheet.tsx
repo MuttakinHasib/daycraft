@@ -18,7 +18,7 @@ import {
   type ISODate,
 } from '@daycraft/domain';
 import { router, usePreventRemove } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, {
   SlideInDown,
@@ -131,10 +131,18 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
   const change = (changes: Partial<ActivityInput>) => setDraft((current) => ({ ...current, ...changes }));
   const closePanel = () => setPanels((open) => open.slice(0, -1));
 
-  // Discard drops the guard and leaves; re-dispatching the blocked action would only ask again.
-  usePreventRemove(dirty && !leaving, () => confirmDiscard(() => setLeaving(true)));
+  // Discard drops the guard, then does what the guard stopped, so a habit reminder's tap still reaches the Habits tab.
+  const blockedRemoval = useRef<(() => void) | null>(null);
+  usePreventRemove(dirty && !leaving, ({ repeat }) =>
+    confirmDiscard(() => {
+      blockedRemoval.current = repeat;
+      setLeaving(true);
+    }),
+  );
   useEffect(() => {
-    if (leaving) router.back();
+    if (!leaving) return;
+    if (blockedRemoval.current) blockedRemoval.current();
+    else router.back();
   }, [leaving]);
 
   const noun = isEvent ? 'event' : 'task';
