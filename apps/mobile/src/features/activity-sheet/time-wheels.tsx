@@ -9,7 +9,7 @@ import {
   type MinutesOfDay,
 } from '@daycraft/domain';
 import { glass } from '@daycraft/design-tokens';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { useAnimatedRef, useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -39,6 +39,8 @@ const PERIODS: WheelOption[] = [
 export const WheelSide = {
   START: 'start',
   END: 'end',
+  /** A time on its own, such as a reminder: any time of day, so nothing clamps it. */
+  FREE: 'free',
 } as const;
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
@@ -93,6 +95,12 @@ function landDials({ refs, side, minutes, animated }: LandDialsInput) {
   scrollDial(refs.period, { index: indexOfOption(PERIODS, parts.pm ? 1 : 0), animated });
 }
 
+const GROUP_LABEL: Record<WheelSide, string> = {
+  [WheelSide.START]: 'Start time',
+  [WheelSide.END]: 'End time',
+  [WheelSide.FREE]: 'Time',
+};
+
 interface WheelGroupProps {
   /** Which dial this group drives: the start may not cross the day's edges, the end stays after `afterStart`. */
   side: WheelSide;
@@ -136,10 +144,10 @@ function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupPro
     landDials({ refs, side, minutes, animated: !reduceMotion });
   };
   const rest = () => {
-    const clamped =
-      side === WheelSide.START
-        ? clampStart(minutesRef.current)
-        : clampEnd(afterStart ?? 0, minutesRef.current);
+    const minutes = minutesRef.current;
+    let clamped = minutes;
+    if (side === WheelSide.START) clamped = clampStart(minutes);
+    if (side === WheelSide.END) clamped = clampEnd(afterStart ?? 0, minutes);
     if (clamped !== minutesRef.current) snapTo(clamped);
     onRest?.(clamped);
   };
@@ -155,7 +163,7 @@ function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupPro
   }, [afterStart, refs, reduceMotion, side]);
 
   return (
-    <View className="flex-1 flex-row" accessibilityLabel={side === WheelSide.START ? 'Start time' : 'End time'}>
+    <View className="flex-1 flex-row" accessibilityLabel={GROUP_LABEL[side]}>
       <SnapWheelColumn
         visibleRows={VISIBLE_ROWS}
         options={HOURS}
@@ -233,6 +241,40 @@ function WheelFade({ edge }: WheelFadeProps) {
   );
 }
 
+interface WheelStageProps {
+  children: ReactNode;
+}
+
+/** What every time wheel sits in: five rows, the selection pill behind the middle one and the fading edges. */
+function WheelStage({ children }: WheelStageProps) {
+  return (
+    <View className="relative">
+      <SelectionPill />
+      <View className="flex-row" style={{ height: WHEEL_HEIGHT }}>
+        {children}
+      </View>
+      <WheelFade edge="top" />
+      <WheelFade edge="bottom" />
+    </View>
+  );
+}
+
+interface ClockWheelsProps {
+  /** The opening time. */
+  initial: MinutesOfDay;
+  /** Fires for every wheel move. */
+  onTick: (minutes: MinutesOfDay) => void;
+}
+
+/** One time of day on the time drawer's wheels: hour, minute and AM-PM. */
+export function ClockWheels({ initial, onTick }: ClockWheelsProps) {
+  return (
+    <WheelStage>
+      <WheelGroup side={WheelSide.FREE} initial={clockParts(initial)} onTick={onTick} />
+    </WheelStage>
+  );
+}
+
 interface TimeWheelsProps {
   /** The opening start, already clamped. */
   initialStart: MinutesOfDay;
@@ -254,37 +296,30 @@ export function TimeWheels({ initialStart, initialEnd, startOnly = false, onTick
   const pairRef = useRef({ start: initialStart, end: initialEnd });
   const report = (side: WheelSide, minutes: MinutesOfDay) => {
     pairRef.current =
-      side === WheelSide.START
-        ? { ...pairRef.current, start: minutes }
-        : { ...pairRef.current, end: minutes };
+      side === WheelSide.START ? { ...pairRef.current, start: minutes } : { ...pairRef.current, end: minutes };
     onTick(pairRef.current.start, pairRef.current.end);
   };
   return (
-    <View className="relative">
-      <SelectionPill />
-      <View className="flex-row" style={{ height: WHEEL_HEIGHT }}>
-        <WheelGroup
-          side={WheelSide.START}
-          initial={clockParts(initialStart)}
-          onTick={(minutes) => report(WheelSide.START, minutes)}
-          onRest={(minutes) => setStartRest(minutes)}
-        />
-        {!startOnly && (
-          <>
-            <View pointerEvents="none" className="w-10 items-center justify-center">
-              <Text className="type-title font-sans-semibold text-ink">→</Text>
-            </View>
-            <WheelGroup
-              side={WheelSide.END}
-              initial={endClockParts(initialEnd)}
-              afterStart={startRest}
-              onTick={(minutes) => report(WheelSide.END, minutes)}
-            />
-          </>
-        )}
-      </View>
-      <WheelFade edge="top" />
-      <WheelFade edge="bottom" />
-    </View>
+    <WheelStage>
+      <WheelGroup
+        side={WheelSide.START}
+        initial={clockParts(initialStart)}
+        onTick={(minutes) => report(WheelSide.START, minutes)}
+        onRest={(minutes) => setStartRest(minutes)}
+      />
+      {!startOnly && (
+        <>
+          <View pointerEvents="none" className="w-10 items-center justify-center">
+            <Text className="type-title font-sans-semibold text-ink">→</Text>
+          </View>
+          <WheelGroup
+            side={WheelSide.END}
+            initial={endClockParts(initialEnd)}
+            afterStart={startRest}
+            onTick={(minutes) => report(WheelSide.END, minutes)}
+          />
+        </>
+      )}
+    </WheelStage>
   );
 }
