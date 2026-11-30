@@ -28,7 +28,7 @@ It should feel like a **personal life-management workspace**, not a task manager
 | Module | Purpose | Prototype screen |
 |---|---|---|
 | **Plan** | Date header (title opens the month picker), week strip, daily progress ring, habit check-in row, the timeline. Scheduled tasks and events both live here | Sidebar → Plan |
-| **Habits** | Daily or N×/week habits, streaks, 7-day row, 5-week history heatmap | Sidebar → Habits |
+| **Habits** | Habits due on chosen weekdays, once a day or a set number of times, with an optional reminder. A selectable day, streaks, completion % and heatmaps, a detail view for each. Web screens are not built | Sidebar → Habits |
 | **Goals** | Active goals (with a target date) and Someday goals (without one), progress from milestones, a detail screen for each. Linking tasks to goals is not in v1 | Sidebar → Goals |
 | **Inbox** | Quick capture; each item can be planned onto the timeline or cleared | Sidebar → Inbox |
 | **Upcoming** | Chronological next 14 days of scheduled items, plus due-but-unscheduled tasks | Sidebar → Upcoming |
@@ -54,7 +54,7 @@ These are the flows every release must keep working. They are the end-to-end tes
 5. **Complete.** Tap the check ring on a block, in the activity sheet, or in All tasks.
 6. **Reschedule.** Drag a block vertically (5-minute snapping). **Resize:** drag its bottom grip.
 7. **Events.** Event creation is paused — no editor offers a new event right now (the Task/Event toggle is gone). Edit an existing event by tapping its block on Plan.
-8. **Habits.** Tap a habit circle on Plan, or the check button in Habits. Add a habit from the "+ Habit" circle on Plan or the + on Habits.
+8. **Habits.** Click a habit chip on Plan, or a check ring in Habits, for today or a past day. Open a habit for its history, to fix a count, edit or delete. Add a habit from Plan or from Habits.
 9. **Routines.** Create one (name, steps with durations, color, icon). **Add to today** places it at the next free slot.
 10. **Focus.** In an activity's sheet, open ⋯ and tap Start focus, choose a length, run the session and end it, then tap "Mark task as done".
 11. **Capture and plan.** Type in Inbox and the item appears. **Plan** opens the editor pre-filled, and saving removes the item from Inbox.
@@ -98,12 +98,18 @@ interface Activity {
 }
 
 interface Habit {
-  id: string; name: string; icon: IconName; hue: ActivityHue;
-  frequency: 'daily' | 'weekly';
-  target: number | null;        // [target] 1–7 when weekly, null when daily
-  createdDate: ISODate;         // nothing before it counts
-  deletedDate: ISODate | null;  // soft delete; its check-ins are kept
-  // Check-ins are rows of (habit, date), one per date, with a v5 id of that pair.
+  id: string; name: string; icon: IconName;
+  hue: ActivityColor;                 // a named hue or a custom hex color, as on an activity
+  weekdays: number[];                 // its Repeat, 0 = Sunday; at least one
+  count: number;                      // 1 is "Once a day"; a count habit has 2 to 20
+  reminderTime: MinutesOfDay | null;  // null for no reminder
+  createdDate: ISODate;               // nothing before it counts
+  deletedDate: ISODate | null;        // soft delete; its check-ins are kept
+}
+interface CheckIn {            // one row per (habit, date), with a v5 id of that pair
+  habitId: string; date: ISODate;
+  timesDone: number;           // a day with 0 has no row; kept past a lowered Count, shown capped at requiredCount
+  requiredCount: number;       // the Count that date required: done when timesDone reaches it
 }
 
 interface Routine { id: string; name: string; icon: IconName; hue: ActivityHue;
@@ -135,12 +141,12 @@ interface InboxItem { id: string; title: string; note: string; createdAt: string
 
 Derived values are computed and never stored:
 
-- Habit streaks.
-- Weekly habit counts.
+- Whether a habit is due on a date: it exists then and the date's weekday is one of its weekdays. Check-ins on other dates are kept and ignored.
+- A habit's Streak (consecutive done due days; today never breaks it), Longest streak, completion % (the latest 16 weeks) and heatmap, and across habits the Best streak and the all-habits heatmap. All follow the habit's current weekdays.
 - Goal progress (completed milestones ÷ total, a whole percent, 0 with none).
 - Whether a goal is active or Someday (whether it has a target date), its next milestone (the first unfinished one), and the Goals tab's summary and ring (active goals only).
 - Project progress (done tasks ÷ total).
-- Daily progress (completed activities + checked-in habits ÷ total for the date).
+- Daily progress (completed scheduled activities + done habits ÷ scheduled activities + habits due on the date). A partial count isn't done.
 
 Mood labels and hues:
 

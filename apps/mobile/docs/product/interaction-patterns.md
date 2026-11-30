@@ -24,7 +24,8 @@ Short, past tense or state, with a middle dot `·` separating the object. No exc
 | Edit                  | `Saved · Today, 2:30 PM`                                                   |
 | Move / resize         | `Moved to 11:15 AM–12:15 PM` · `Now 1 hr 15 min · ends 12:45 PM`           |
 | Delete                | `Deleted · {title}` (Proposed: with **Undo**, see D5)                      |
-| Habit                 | `{name} · checked in` / `{name} · unchecked`                               |
+| Habit check-in (Plan's row only; the Habits tab and Habit detail show no toast) | `{name} · checked in` / `{name} · unchecked` · count: `{name} · 5 of 8` |
+| Habit sheet and delete | `Habit added · tap it to check in` · `Habit saved` · `Deleted · {name}`  |
 | Goal                  | `Goal added` · `Goal saved` · `Milestone reached · {title}`                |
 | Routine added         | `{routine} added · 7:30–8:15 PM`                                           |
 | Capture               | `Captured to Inbox`                                                        |
@@ -47,12 +48,11 @@ Toast behavior:
 - **Closing:** tap the scrim or × (top-left), or swipe down (native sheet).
 - **Height of the creation sheets (New task, New goal, New habit, and their edit forms on the same sheet):**
   - It opens at the height of its content, up to 94%.
-  - Pulling it up makes it full height. On the task and goal sheets the header is what you pull.
+  - Pulling it up makes it full height. The header is what you pull.
   - While the keyboard is open it is full height; when the keyboard closes it goes back to what it was before.
-  - Closing by ×, a tap outside, a pull-down or the check slides the sheet down as it slid up, while the dimmed screen clears. The task and goal sheets take no touches while closing. Android's back button with nothing to lose only fades.
-  - On the task and goal sheets, a sheet pulled up before typing stays full when a pull-down closes the keyboard.
+  - Closing by ×, a tap outside, a pull-down or the check slides the sheet down as it slid up, while the dimmed screen clears. These sheets take no touches while closing. Android's back button with nothing to lose only fades.
+  - A sheet pulled up before typing stays full when a pull-down closes the keyboard.
   - Pulling down steps back one level first: a full sheet closes the keyboard or returns to its content's height, and the next pull closes the sheet.
-  - New habit is a native sheet with two heights (`useHabitSheetDetents`); it is also full while its color and icon picker is open.
 - **Sheet types:**
   - **Activity sheet** (one sheet to open, edit and create tasks and events; canvas row "Activity sheet" on the v3 page):
     - **Opens editable.** Tapping a capsule, a list row or a search result opens the sheet with every field live. There is no read-only view, no pencil and no separate edit screen.
@@ -60,7 +60,7 @@ Toast behavior:
     - **Rows card** (`card`, 22 radius, 56pt rows, 22pt icons in the activity hue, value, muted hint, chevron):
       - Date: "Tue, Nov 17" · "Today" / "Tomorrow" / "Yesterday" → the **Date sheet**;
       - Time: "9:30–11:30 AM" · "2 hr" → the **Time sheet**;
-      - Alert: "1 alert" · "At start" → the **Alert sheet**. Hidden until notifications exist: a setting that never fires would mislead.
+      - Alert: "1 alert" · "At start" → the **Alert sheet**. Hidden until activity alerts exist: a setting that never fires would mislead.
     - **Pills** (48pt, `card`): Repeat (Never / Every day / Weekdays / Every week), Priority (tasks), Colour (hue and icon). Events show Location instead of Priority. Each opens its own small sheet. Until repeating activities are built, Repeat shows its value and does not open. Labels are not in the sheet; labels already saved on an activity are kept.
     - **Subtasks and notes card:** tickable subtasks, an "Add subtask" field (Return adds the next), a hairline, then the notes field.
     - **Delete task / Delete event:** a full-width `card` button with `danger` text, existing activities only.
@@ -75,7 +75,9 @@ Toast behavior:
   - **Date sheet:** Plan's month picker: month title (tap for the year's months), **Today** and × joined in one glass group; a Sunday-to-Saturday grid with activity dots; the selected day is an `accent` circle, today is `accent` text. It is the same picker as Plan's month picker. Picking a day sets it and closes the sheet.
   - **Time sheet:** a **Starts** wheel (hour, minute in 5-minute steps, AM/PM) and a **Duration** wheel (hours 0–12, minutes in 5-minute steps), both on `card` with the selection band in `raised`; fixed preset chips 15m 30m 45m 1h 1h 30m 2h; **Done**. Tasks also get the Timeline / Anytime switch here when Anytime is available.
   - **Alert sheet:** None / At start / 5 min before / 15 min before / 1 hr before (one alert for now); picking one closes the sheet.
-  - **New habit / New routine / Month picker:** plain header (title in `heading` + close). The goal sheet uses the confirm-check header below.
+  - **New routine / Month picker:** plain header (title in `heading` + close). The task, habit and goal sheets use the confirm-check header below.
+  - **Habit sheet** (New habit and Edit habit, on the task sheet's parts): the name beside its hue and icon; an ICON row of seven icons and More, where an icon suggested by the name takes the last place and only a tap picks it; **Once a day** or **Count**, where Count shows a times-per-day stepper from 2 to 20 and says "Each tap adds one · the day completes at {n}"; the Repeat row; the Reminder row (**Off** by default), whose drawer picks one time on native wheels and offers **Turn off** once one is set; the COLOR row with the color drawer. A new habit's check is always enabled, and a blank name toasts "Name your habit first". Editing shows the check after a change and has a ⋯ menu with **Delete habit**. Closing with changes asks first.
+- **Habit reminders:** the notification permission is asked for when a reminder time is first set, and a denial is never asked over; while notifications are off, a sheet with a reminder says so under the row. A notification is titled with the habit's name, comes only on due days that aren't done yet, and also shows while the app is open. Its tap opens the Habits tab on today. Over a sheet with unsaved changes it asks first: **Discard changes** goes on to the tab, **Keep editing** stays on the sheet. While a Focus session's clock is running, the tap leaves Focus in front, so the session keeps its time and its end alert; with Focus in setup, paused or done, it closes Focus. The app keeps the soonest 63 pending (iOS allows 64, one of them Focus's), rebuilt after every habit or check-in write and each time it returns to the foreground, so reminders run out if the app stays closed past that window.
 
 ### Activity sheet, Structured-style controls (decided 2026-11-19)
 
@@ -116,7 +118,7 @@ The current canvas replaces the bottom primary button of every form sheet and dr
 - Check rings toggle (`checkbox` role). Completing an activity **also completes all its subtasks**. Uncompleting leaves subtasks as they are.
 - Subtasks toggle individually in the activity sheet, saved at once.
 - Milestones toggle on Goal detail, saved at once, and in the goal sheet, saved with the sheet. Only checking one on Goal detail toasts "Milestone reached".
-- Habits toggle per date. Future dates are blocked (see the habit toast in [timeline-guide](timeline-guide.md#12-date-navigation)).
+- A once-a-day habit toggles per date. Each tap on a count habit adds one until its Count is reached, and a tap on a full one does nothing. Lowering the Count keeps today's times done: the number shows capped at the Count (8 done reads "5 of 5"), raising it again brings them back, and removing one counts down from the shown number. Future dates are blocked (see the habit toast in [timeline-guide](timeline-guide.md#12-date-navigation)).
 - Done items: struck through, muted, and kept in place (not hidden) on the timeline. Tasks' Done filter lists them.
 
 ## Creating
@@ -151,7 +153,7 @@ The current canvas replaces the bottom primary button of every form sheet and dr
 ## Destructive actions
 
 - Delete is an icon button in `danger` color, never the primary button.
-- The activity sheet asks before deleting a single activity: "Delete “{title}”? This can't be undone." · **Delete task** · **Cancel** (decided, D5). A repeating activity asks the scope question instead. Habits and goals ask first too. A goal asks "Delete “{title}”? This can't be undone." from Goal detail and from its sheet. Other deletes outside the sheet are immediate with a toast; Undo in the toast stays a proposal for surfaces without a dialog.
+- The activity sheet asks before deleting a single activity: "Delete “{title}”? This can't be undone." · **Delete task** · **Cancel** (decided, D5). A repeating activity asks the scope question instead. Habits and goals ask first too. A habit asks "Delete “{name}”? This can't be undone." from Habit detail and from its sheet; its check-ins are kept. A goal asks "Delete “{title}”? This can't be undone." from Goal detail and from its sheet. Other deletes outside the sheet are immediate with a toast; Undo in the toast stays a proposal for surfaces without a dialog.
 
 ## Copy style
 

@@ -1,4 +1,4 @@
-import { iconLabel, type ActivityColor, type IconName } from '@daycraft/domain';
+import { iconLabel, iconRowIcons, type ActivityColor, type IconName } from '@daycraft/domain';
 import * as Haptics from 'expo-haptics';
 import { Pressable, View } from 'react-native';
 
@@ -40,6 +40,8 @@ interface IconRowProps {
   /** Opens the full icon picker drawer. */
   onOpenPicker: () => void;
   size?: IconRowSize;
+  /** An icon offered for what has been typed. It is shown in the row, and only a tap picks it. */
+  suggestion?: IconName | null;
 }
 
 interface IconCellProps {
@@ -47,15 +49,16 @@ interface IconCellProps {
   hue: ActivityColor;
   selected: boolean;
   size: IconRowSize;
+  suggested: boolean;
   onPress: () => void;
 }
 
-function IconCell({ icon, hue, selected, size, onPress }: IconCellProps) {
+function IconCell({ icon, hue, selected, size, suggested, onPress }: IconCellProps) {
   const { circle, glyph } = ICON_SIZES[size];
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={iconLabel(icon)}
+      accessibilityLabel={suggested ? `${iconLabel(icon)}, suggested` : iconLabel(icon)}
       accessibilityState={{ selected }}
       hitSlop={TOUCH_SLOP}
       onPress={() => {
@@ -74,11 +77,11 @@ function IconCell({ icon, hue, selected, size, onPress }: IconCellProps) {
   );
 }
 
-/** An icon picked outside the caller's choices takes the last slot, so it stays visible. */
+/** An icon picked or suggested outside the caller's choices takes a slot at the end, so it stays visible. */
 export function IconRow(props: IconRowProps) {
-  const { choices, icon, hue, onPick, onOpenPicker, size = IconRowSize.REGULAR } = props;
+  const { choices, icon, hue, onPick, onOpenPicker, size = IconRowSize.REGULAR, suggestion } = props;
   const { circle, glyph } = ICON_SIZES[size];
-  const shown = choices.includes(icon) ? choices : [...choices.slice(0, -1), icon];
+  const shown = iconRowIcons({ choices, icon, suggestion });
   return (
     <View className="gap-2">
       <SectionLabel>Icon</SectionLabel>
@@ -90,6 +93,7 @@ export function IconRow(props: IconRowProps) {
             hue={hue}
             selected={choice === icon}
             size={size}
+            suggested={choice === suggestion}
             onPress={() => onPick(choice)}
           />
         ))}

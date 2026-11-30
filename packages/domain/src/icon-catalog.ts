@@ -78,6 +78,43 @@ export function suggestIcons(title: string): IconName[] {
     .map(({ icon }) => icon);
 }
 
+/** The one icon to offer for a name: the last word that names one wins ("Morning run" runs rather than wakes). */
+export function suggestedIcon(name: string): IconName | null {
+  for (const word of wordsOf(name).reverse()) {
+    const icon = suggestIcons(word)[0];
+    if (icon) return icon;
+  }
+  return null;
+}
+
+/** What a sheet's icon row has to show. */
+export interface IconRowContents {
+  /** The row's own icons, in their fixed order. */
+  choices: readonly IconName[];
+  /** The picked icon, which the row always shows. */
+  icon: IconName;
+  /** An icon offered for what has been typed. */
+  suggestion?: IconName | null;
+}
+
+/**
+ * The icons of a sheet's icon row, as many as it has choices. A pick or a suggestion from outside the choices takes
+ * a place at the end, the suggestion last, so the choices before them stay where they are. The picked icon is never
+ * the one that makes room.
+ */
+export function iconRowIcons({ choices, icon, suggestion }: IconRowContents): IconName[] {
+  const offered = suggestion && !choices.includes(suggestion) ? suggestion : null;
+  const added: IconName[] = choices.includes(icon) || icon === offered ? [] : [icon];
+  if (offered) added.push(offered);
+  const kept = [...choices];
+  for (let index = kept.length - 1, room = added.length; room > 0 && index >= 0; index--) {
+    if (kept[index] === icon) continue;
+    kept.splice(index, 1);
+    room--;
+  }
+  return [...kept, ...added];
+}
+
 /** The activity icons whose name or a keyword starts with the search, in the picker's order. */
 export function searchIcons(query: string): readonly IconName[] {
   const term = query.trim().toLowerCase();

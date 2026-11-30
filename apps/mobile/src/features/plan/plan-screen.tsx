@@ -2,8 +2,10 @@ import {
   ActivityKind,
   changeSummary,
   dailyProgress,
+  dueHabits,
   EditScope,
   EntryPoint,
+  habitTapMessage,
   layoutDay,
   minutesOfDay,
   PHONE_SCALE,
@@ -19,8 +21,8 @@ import { ScrollView, View } from 'react-native';
 
 import { TabRoute, useToast } from '@/components/ui';
 import { activityRepository, useDayActivities } from '@/data/activity-store';
-import { habitRepository, toggleCheckIn, useCheckedHabitIds, useHabitsOn } from '@/data/habit-store';
-import { hasOnboarded } from '@/features/onboarding/onboarding-store';
+import { habitRepository, tapCheckIn, useCheckInsOn, useHabitsOn } from '@/data/habit-store';
+import { useHasOnboarded } from '@/features/onboarding/onboarding-store';
 import { askScope, ScopeAction, scopeToastSuffix } from '@/features/repeat/ask-scope';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';
@@ -70,17 +72,17 @@ export function PlanScreen() {
   const now = minutesOfDay(clock);
   const toast = useToast();
   const habits = useHabitsOn(date);
-  const checkedHabitIds = useCheckedHabitIds(date);
+  const checkIns = useCheckInsOn(date);
   // No habit row during onboarding: no habits exist yet, and the + is not on the sheet there (Q26).
-  const showHabitRow = hasOnboarded();
+  const showHabitRow = useHasOnboarded();
   // The row checks in the date Plan selects, on or before today (Q16); a future date is blocked.
-  const toggleHabit = (habit: Habit) => {
+  const tapHabit = (habit: Habit) => {
     if (date > today) {
       toast('Habits can be checked in on or before today');
       return;
     }
-    const checked = toggleCheckIn(habit.id, date);
-    toast(checked ? `${habit.name} · checked in` : `${habit.name} · unchecked`);
+    const day = tapCheckIn(habit, date);
+    if (day) toast(habitTapMessage(habit.name, day));
   };
   const drag = useTimelineDrag(async ({ id, timing, message }) => {
     const moved = activities.find((item) => item.id === id);
@@ -146,16 +148,16 @@ export function PlanScreen() {
       <PlanHeader
         date={date}
         today={today}
-        progress={dailyProgress(activities, { habits, checkedIds: checkedHabitIds })}
+        progress={dailyProgress(activities, { date, habits, checkIns })}
         onSelectDate={selectDate}
       />
       <View className="mt-2 flex-1 overflow-hidden rounded-t-sheet border-t border-line bg-surface">
         {showHabitRow && (
           <HabitRow
-            habits={habits}
+            habits={dueHabits(habits, date)}
             date={date}
-            checkedIds={checkedHabitIds}
-            onToggleHabit={toggleHabit}
+            checkIns={checkIns}
+            onTapHabit={tapHabit}
             onAddHabit={() => router.push('/habit/new')}
           />
         )}

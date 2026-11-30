@@ -20,6 +20,7 @@ The animated splash, then [onboarding](onboarding.md) on the first run (Plan on 
   - on Routines, the **New routine** sheet.
 - **Sub-screens** of More show a **‹ More** back control (Project detail shows **‹ Projects**).
 - **Goal detail** is pushed inside the Goals tab, so the tab bar stays. Switching tabs keeps it open; tapping the Goals tab again goes back to the list.
+- **Habit detail** is pushed inside the Habits tab the same way. A habit reminder's tap closes it and shows the list.
 - **Focus** is full-screen: the tab bar is hidden. Close (×) returns to Plan.
 - **Sheets** (detail, editor, new habit, new goal, new routine, month picker) slide up over the current screen with a scrim. Tapping the scrim closes them.
 - No screen has top tabs. Segmented controls appear only inside content (All tasks filters, Project List/Board, editor Task/Event).
@@ -32,11 +33,14 @@ Proposed; create the files as the screens are built. Keep route files thin: they
 ```text
 src/app/
   _layout.tsx                 # providers, theme, fonts, root stack, animated splash
-  onboarding.tsx              # first run: intro + setup steps (Habits joins later; see onboarding.md)
+  onboarding.tsx              # first run: intro + setup steps (see onboarding.md)
   (tabs)/
     _layout.tsx               # Plan · Habits · + · Goals · More
     index.tsx                 # Plan (timeline)
-    habits.tsx
+    habits/
+      _layout.tsx             # stack, anchored on the list
+      index.tsx               # Habits tab
+      [id].tsx                # Habit detail
     goals/
       _layout.tsx             # stack, anchored on the list
       index.tsx               # Goals tab
@@ -55,7 +59,8 @@ src/app/
   focus/[activityId].tsx      # full-screen modal, on one activity
   activity/new.tsx            # activity sheet, creating (formSheet presentation)
   activity/[activityId].tsx   # activity sheet, opened editable; no separate edit route
-  habit/new.tsx
+  habit/new.tsx               # habit sheet, creating and editing (?id=), transparent modal
+  habit/pick-reminder.tsx     # the habit sheet's reminder drawer
   goal/new.tsx                # goal sheet, creating and editing (?id=), transparent modal
   routine/new.tsx
   month-picker.tsx
@@ -80,6 +85,9 @@ Prefer Expo Router modal / form-sheet presentation for sheets so they get native
 - **Timeline panel:**
   - `surface` background, top corners `radius-sheet` (30) and a top hairline. No grabber: the panel doesn't move.
   - Inside, the **habit row** sits on top: horizontally scrolling 44pt circles 56pt apart, each with an 11pt label below; the last one is "+ Habit".
+    - It holds the habits due on Plan's date, plus habits deleted since, read-only, on dates they existed and were due. The + Habit circle stays when nothing is due. The row is hidden only until onboarding has been saved or skipped.
+    - A circle is dashed and tinted until the day is done, then solid with a check badge. A count habit shows "5/8" in place of its icon until the day is full.
+    - A tap checks a once-a-day habit in or out. On a count habit it adds one, and does nothing once full. A future date toasts instead ([timeline-guide §12](timeline-guide.md#12-date-navigation)).
   - The **timeline** sits below. See [timeline-guide](timeline-guide.md).
 
 ### Inbox
@@ -127,14 +135,43 @@ Prefer Expo Router modal / form-sheet presentation for sheets so they get native
 
 ### Habits
 
-- Tab root, no top switch. The + opens **New habit**; the empty state carries a New habit chip.
-- Summary line: "3 of 5 checked in today." (adds "A perfect day." when all are done).
-- **Card:**
-  - 40pt hue circle icon, name, "Every day" or "4× a week", then a flame icon with "13-day streak" (or "Start a streak" at 0). The streak counts completed days, or completed weeks that met the Target; the current day or week never breaks it, and nothing before the habit existed counts.
-  - A 44pt check button on the right: outlined in the hue, filled when checked in. It checks in today only; the bars are display-only.
-  - Below: a 7-day bar row with weekday letters, the last seven days ending today.
-- Weekly habits add a "This week" line split across the card: the label on the left, "3 of 4" on the right, with the true count past the Target.
-- Tapping the name expands a **5-week heatmap** (7 columns, 6pt-radius cells) with "N% completion" (check-ins ÷ the days the habit existed in the window), and **Edit habit** and **Delete habit**. Delete asks first, keeps the check-ins, and the habit's circles on dates it existed stay, read-only.
+Built from [habits.png](../../../../docs/design/reference/screens/phone/dark/habits.png). The export is dark only; light mode uses the theme tokens. The [screen flows](../../../../docs/design/reference/flows.md#4--habits-tab--check-ins-and-history) list each place the app differs from it.
+
+- Tab root, no top switch. The + opens **New habit**.
+- **Header:** the same parts as Plan's header (`DateHeader`, `ProgressRing`, `WeekStrip` with `hideDots`; the dots' row keeps its height, so the header is as tall as Plan's).
+  - The title shows the tab's selected date, which is separate from Plan's.
+  - Subline: "Tuesday · Today · 3 of 5 habits done" ("1 of 1 habit done"; "No habits due" when nothing is). Ring: done ÷ due habits, 0 when none are due. A **Today** chip shows on any other date.
+  - A day in the strip, a swipe, ‹ › and the month picker all select a date and stay on the tab. Selecting today follows today, so the tab moves on after midnight.
+  - Choosing another tab puts the tab back on today, along with the check-in of a Habit detail left open in it. Opening Habit detail, a sheet or the month picker doesn't. A habit reminder's tap also puts it back on today.
+- **List:** a section label ("Today · 3 of 5 done", or the date as "Thu, Nov 19 · 0 of 2 done"; only the day when nothing is due), then the habits due that day in creation order, then a dashed **New habit** row. With nothing due, "No habits due today." (or "on this day.") takes the list's place.
+- **Row:** a 44pt icon tile, the name (wraps) and a flame with "5 day streak" or "Start a streak". The streak is always the current one, counted to today. The tile is dashed and tinted until the day is done, then solid.
+  - A 28pt check ring in a 44pt target checks in for the selected date: empty until done, then filled with a check. On a count habit its arc fills with each tap, and a tap once it is full does nothing. No toast.
+  - On a future date, and for a deleted habit, the ring is dimmed and read-only.
+  - The rest of the row opens **Habit detail**, which checks in the selected date.
+- **Not today:** the habits that existed on the date but aren't due, with a plain tinted tile and no ring. They open detail too.
+- A deleted habit appears, read-only, on the dates it existed and was due, and never under Not today.
+- With no habits, the panel says "No habits yet.", what a habit is, and offers a **New habit** chip.
+- **Consistency:** a card that closes the panel, whatever day is selected: the all-habits [heatmap](#heatmaps) and "Best streak: {name} · 12 days". Best streak is the highest current streak among live habits, ties to the older one; the line is hidden when every streak is zero. The card is there once any habit has existed on some day, so it also stays when all have been deleted.
+
+### Habit detail
+
+It has no design export and follows Goal detail. It is pushed over the Habits tab, keeps the tab bar, reads the habit live and checks in the date selected on the Habits tab. Leaving the tab keeps detail open and puts that date back on today.
+
+- **Top bar:** 44pt back, edit (opens the **Edit habit** sheet) and ⋯ (a native menu with **Delete habit**). Delete asks first, keeps the check-ins, returns to the tab and toasts "Deleted · {name}". The habit's circles on dates it existed stay, read-only.
+- **Summary:** a 44pt icon circle, the name (`heading`, wraps) and one line with the Repeat and, when set, the reminder: "Weekdays · Reminder 8:00 AM".
+- **Check-in:** a card labelled with its date ("Check-in · Today", "Check-in · Thu, Nov 19"). Once a day is the 44pt check button beside "Done" or "Not done yet". A count day shows "5 of 8" with − and +; − takes one back from the number shown and + stops at the Count. A date the habit is not due on and a future date have no card.
+- **Progress:** tiles for **Current streak** and **Longest streak**, as "3 days", and **Completion, last 16 weeks**: done due days over due days in the latest 16 Sunday-to-Saturday weeks, from creation at the earliest, today included (0% with no due day).
+- **History:** the habit's [heatmap](#heatmaps) in its color.
+- A habit that was already deleted when opened is read-only: "Deleted Nov 30" under the summary, and no edit, ⋯ or check-in. One deleted while the screen is open sends it back to the tab.
+
+### Heatmaps
+
+One component (`features/habits/heatmap-card.tsx`) for a habit and for all habits.
+
+- Weekdays are rows, Sunday first, all seven labelled; weeks are columns. 16 weeks fill the card with the latest at the right, and a sideways swipe reaches back to the week of creation (the earliest creation for all habits). There are no month labels, and the cells can't be tapped.
+- One habit shades a day by times done over the count that date required, so a once-a-day habit is only missed or full. All habits shade it by done habits over due habits, counting habits deleted since on the dates they existed. A partial count isn't a done habit.
+- Today shows as missed until something is done. A deleted habit's own grid is empty from the day it was deleted. Shades are in the [design system](../../../../docs/design/design-system.md#hue-tints).
+- A screen reader hears one element, a sentence about the latest 16 weeks: "Run history, last 16 weeks: done on 20 of 30 due days, partly done on 3." or "All habits history, last 16 weeks: all done on 12 of 80 due days, partly done on 30." Swiping doesn't change it.
 
 ### Routines
 

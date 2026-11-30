@@ -1,5 +1,6 @@
 export {
   CAPSULE_GRIP_OPACITY,
+  heatmapShades,
   hexFromHsv,
   hsvFromHex,
   hueColors,

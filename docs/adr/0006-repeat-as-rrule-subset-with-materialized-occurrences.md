@@ -12,4 +12,4 @@ A repeating activity is an `activity_series` row whose `rrule` holds a small RFC
 - Every read is a plain date filter.
 - Deleting one occurrence leaves a tombstone, so it is not created again.
 - "This task only" detaches the occurrence. "All future tasks" rewrites occurrences from that date on, "all tasks" rewrites every occurrence; both skip occurrences that are detached or done.
-- Habit frequency ("4× a week") is a target, not a rule, and does not use this.
+- A habit is due on Repeat weekdays, but it has no series and no occurrences: whether it is due is worked out from its weekdays, and only check-ins are stored. _Amended 2026-11-30: this replaces "habit frequency is a target, not a rule"._

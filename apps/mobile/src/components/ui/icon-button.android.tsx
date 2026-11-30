@@ -8,6 +8,7 @@ import { scaled, scaledSlop } from '@/lib/scale';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 import { DrawnGlass } from './drawn-glass';
+import { DrawnIconButton } from './drawn-icon-button';
 import { Icon } from './icon';
 import { IconButtonSize, type IconButtonProps } from './icon-button-types';
 
@@ -17,12 +18,13 @@ const SIZE_DP = { sm: scaled(32), lg: TOUCH_TARGET } as const;
 /** The drawn Liquid Glass circle (ADR-0010). With a `menu`, a tap opens a Material 3 dropdown. */
 export function IconButton(props: IconButtonProps) {
   const { icon, accessibilityLabel, onPress, size = IconButtonSize.SM, prominent = false, disabled = false } = props;
-  const { menu } = props;
+  const { menu, solid = false } = props;
   const colors = useThemeColors();
   const scheme = useColorScheme();
   const [open, setOpen] = useState(false);
   const px = SIZE_DP[size];
   const filled = prominent && !disabled;
+  if (solid && !menu) return <DrawnIconButton {...props} />;
   const button = (
     <Pressable
       accessibilityRole="button"

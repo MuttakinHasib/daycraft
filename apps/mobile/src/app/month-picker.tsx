@@ -2,23 +2,37 @@ import { todayISO, type ISODate } from '@daycraft/domain';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
+import { selectHabitsDate, useHabitsDate } from '@/features/habits/habits-date';
 import { MonthPicker } from '@/features/plan/month-picker';
-import { selectDate, selectedDateOr } from '@/features/plan/plan-state';
+import { MonthPickerTarget } from '@/features/plan/month-picker-target';
+import { selectDate, useSelectedDate } from '@/features/plan/plan-state';
 import { showOnPlan } from '@/features/plan/show-on-plan';
 
-/** The month picker sheet, opened from the date title on Plan and on the Goals tab. */
+interface PickerDate {
+  /** The day the grid marks. */
+  selected: ISODate;
+  select: (date: ISODate) => void;
+}
+
+/** The month picker sheet, opened from the date title on Plan, on the Habits tab and on the Goals tab. */
 export default function MonthPickerRoute() {
   const [today] = useState(() => todayISO(new Date()));
-  // Set by a title on another tab: that title shows today, and a date picked from it opens on Plan.
-  const { showOnPlan: leadsToPlan } = useLocalSearchParams<{ showOnPlan?: string }>();
+  const { target } = useLocalSearchParams<{ target?: MonthPickerTarget }>();
+  // Both dates are subscribed to: the compiler would keep a getter's first answer.
+  const planDate = useSelectedDate(today);
+  const habitsDate = useHabitsDate(today);
+  const targetDates: Record<MonthPickerTarget, PickerDate> = {
+    [MonthPickerTarget.SHOW_ON_PLAN]: { selected: today, select: showOnPlan },
+    [MonthPickerTarget.HABITS]: { selected: habitsDate, select: selectHabitsDate },
+  };
+  const { selected, select } = (target && targetDates[target]) || { selected: planDate, select: selectDate };
   const pick = (date: ISODate) => {
     router.back();
-    if (leadsToPlan) showOnPlan(date);
-    else selectDate(date);
+    select(date);
   };
   return (
     <MonthPicker
-      selected={leadsToPlan ? today : selectedDateOr(today)}
+      selected={selected}
       today={today}
       onPick={pick}
       onClose={() => router.back()}

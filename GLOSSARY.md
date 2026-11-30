@@ -74,15 +74,15 @@ A checklist line inside an activity.
 _Avoid_: step (steps belong to routines)
 
 **Habit**:
-A recurring behavior with a daily or weekly frequency and a check-in per date.
+A recurring behavior that is due on its Repeat weekdays (at least one), with a check-in per date. A day is done after one tap, or for a count habit after its Count.
 _Avoid_: streak (the streak is derived)
 
 **Check-in**:
-A habit's completion record for one date.
+A habit's record for one date: done, or for a count habit how many times so far. Only a day that reaches the full Count is done. A past day with a check-in keeps the Count it needed then; today takes a changed Count at once. A lowered Count keeps the times done, which show no higher than the Count.
 
-**Target**:
-How many days a week a weekly habit wants a check-in: 1 to 7.
-_Avoid_: goal
+**Count**:
+How many times in one day a count habit must be done: 2 to 20.
+_Avoid_: target, goal
 
 **Inbox item**:
 A raw capture in the Inbox, not yet an activity.
@@ -97,7 +97,7 @@ A grouping name on an activity (Work, Personal, Health, Errand, Learning). Remov
 _Avoid_: category
 
 **Repeat**:
-The weekdays an activity comes back on; no weekdays means it never repeats.
+The weekdays an activity or habit comes back on. An activity with no weekdays never repeats.
 _Avoid_: recurrence rule (in UI)
 
 **Occurrence**:
@@ -105,10 +105,16 @@ One dated activity created from a repeating activity. Changing it asks whether t
 _Avoid_: instance (in code)
 
 **Streak**:
-The run of consecutive periods in which a habit met its frequency: days for a daily habit, weeks for a weekly habit. The current day or week never breaks it, and time before the habit existed does not count. Always derived, never stored.
+The run of consecutive due days on which a habit was done. A day outside its Repeat neither counts nor breaks it, today never breaks it, and time before the habit existed does not count. Always derived, never stored.
+
+**Longest streak**:
+The longest Streak one habit has ever had.
+
+**Best streak**:
+The highest current Streak among the habits that haven't been deleted.
 
 **Daily progress**:
-Completed activities plus checked-in habits, divided by the total for the date. Derived.
+Completed scheduled activities plus done habits, divided by the scheduled activities plus habits due on the date. Derived.
 
 **Focus session**:
 A timed run of attention on one activity, or on none, recorded once when it ends. Started from Focus itself.
@@ -120,7 +126,7 @@ _Avoid_: pomodoro
 Long-term direction made of milestones, known by its hue, icon and name. It never sits on the timeline.
 
 **Target date**:
-A goal's date by which it should be reached. Not the habit's **Target**.
+A goal's date by which it should be reached.
 _Avoid_: deadline (that is a project's), due date
 
 **Active goal**:

@@ -49,8 +49,8 @@ interface ColourIconSheetProps {
   /** The activity's title, for icon suggestions. */
   title: string;
   onChange: (change: AppearanceChange) => void;
-  /** Opens the custom colour sheet; habits have the nine named hues only, so it is left out there. */
-  onCustom?: () => void;
+  /** Opens the custom colour sheet. */
+  onCustom: () => void;
   onClose: () => void;
 }
 
@@ -137,9 +137,7 @@ export function ColourIconSheet({ color, icon, title, onChange, onCustom, onClos
         title="Colour & icon"
         onClose={onClose}
         aside={
-          onCustom && (
-            <IconButton touchOnTop icon="more" size={IconButtonSize.LG} accessibilityLabel="Custom colour" onPress={onCustom} />
-          )
+          <IconButton touchOnTop icon="more" size={IconButtonSize.LG} accessibilityLabel="Custom colour" onPress={onCustom} />
         }
       />
       <SwatchRow choices={choices} selected={color} onPick={(choice) => onChange({ hue: choice })} />

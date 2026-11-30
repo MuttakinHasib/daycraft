@@ -84,6 +84,7 @@ src/app/
 
 - `bg-surface`, hairline, radius 24, flex 999 1 460.
 - **Habits row** (12/20 padding, bottom hairline):
+  - It holds the habits due on the selected date, plus habits deleted since, read-only, on dates they existed and were due. A count habit's chip shows its progress ("5/8") until the day is full; a click adds one, and does nothing once full. Once a day checks in and out.
   - A `label` "HABITS", then pill chips (36 tall, 6 left padding, dashed `line-strong` border).
   - Each chip has a 26 hue circle with an icon (a check when done) and the name.
   - Done: tinted 16% hue background, no border.
@@ -111,6 +112,13 @@ src/app/
 
 Use the phone content and behavior with these adaptations:
 
+- **Habits:** the web screens are not built. Follow the phone's [Habits tab, Habit detail and heatmaps](../../../mobile/docs/product/navigation-and-modules.md#habits) and its [habit sheet](../../../mobile/docs/product/interaction-patterns.md#sheets). The shared rules:
+  - A habit has at least one weekday, a Count (1 is "Once a day", else 2 to 20), a name, an icon, any activity color and an optional reminder time.
+  - The list shows a selected day, separate from Plan's, that returns to today on leaving, detail's check-in included, and that follows today when today is picked: the habits due then in creation order, then **Not today**. Future days and deleted habits are read-only.
+  - A habit has a detail view: check-in for that day (none on a day off or a future day), with − and + for a count, current and longest Streak, completion % over the latest 16 Sunday-to-Saturday weeks (from creation at the earliest, through today), and a heatmap.
+  - Heatmaps: weekdays as rows, Sunday first. A day is empty (future or before creation), a day off, missed, under half, half or more, or full; one habit by times done over that date's count, all habits by done over due habits. The **Consistency** heatmap goes with the **Best streak**: the highest current streak among live habits, ties to the older one, hidden when all are zero.
+  - Reminders are the phone's local notifications. What the web does for them is not designed.
+  - Where a heatmap, its swipe and the list sit on desktop is not designed.
 - **Goals:** the web screens are not built. Follow the phone's [Goals, Goal detail and goal sheet](../../../mobile/docs/product/navigation-and-modules.md#goals): Active goals (with a target date) and Someday goals (without one), a detail view for each, and one sheet to create and edit. What a picked day in the phone's date header should do on desktop is not designed.
 - Lists and cards sit in the main column (max 1360), in a single column up to ~720 wide or a 2-column grid of cards when items are peers (goals, projects, habits).
 - Phone **sheets** become:

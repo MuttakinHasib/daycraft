@@ -90,9 +90,12 @@ export const habit = sqliteTable('habit', {
   name: text('name').notNull(),
   icon: text('icon').notNull(),
   hue: text('hue').notNull(),
-  frequency: text('frequency').notNull(),
-  // Null for a daily habit; 1–7 for a weekly one.
-  target: integer('target'),
+  // A JSON array of the weekdays it is due on, 0 = Sunday, never empty. The default is what a habit saved before
+  // weekdays became: every day, once a day, with no reminder.
+  weekdays: text('weekdays').notNull().default('[0,1,2,3,4,5,6]'),
+  count: integer('count').notNull().default(1),
+  // Minutes since local midnight; null for no reminder.
+  reminderMinute: integer('reminder_minute'),
   createdDate: text('created_date').notNull(),
   deletedDate: text('deleted_date'),
   ...syncColumns,
@@ -106,6 +109,10 @@ export const habitCheckIn = sqliteTable(
       .notNull()
       .references(() => habit.id),
     checkInDate: text('check_in_date').notNull(),
+    // How many times the habit was done that date, and the Count that date required: done when they are equal. A
+    // check-in saved before counts existed is 1 of 1.
+    timesDone: integer('times_done').notNull().default(1),
+    requiredCount: integer('required_count').notNull().default(1),
     ...syncColumns,
   },
   (table) => [index('habit_check_in_habit_idx').on(table.habitId, table.checkInDate)],

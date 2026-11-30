@@ -47,6 +47,12 @@ export function readRunningSession(): RunningSession | null {
   }
 }
 
+/** Whether the activity's stored session has its clock running: not paused, and not yet saved as ended. */
+export function isSessionRunning(activityId: string | null): boolean {
+  const stored = readRunningSession();
+  return stored !== null && stored.activityId === activityId && stored.timer.pausedAt === null;
+}
+
 /** Keeps the running session's state, written at start, at pause and resume, at length changes, and when the app leaves the foreground. */
 export function saveRunningSession(session: RunningSession) {
   Storage.setItemSync(RUNNING_SESSION_KEY, JSON.stringify(session));

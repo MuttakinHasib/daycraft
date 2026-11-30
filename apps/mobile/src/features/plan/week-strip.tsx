@@ -5,8 +5,8 @@ import { FlatList, Pressable, Text, View, type NativeScrollEvent, type NativeSyn
 import { colorValue, Icon } from '@/components/ui';
 import { useWeekDots } from '@/data/activity-store';
 import { cn } from '@/lib/cn';
+import { TABULAR } from '@/lib/tabular';
 
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // The strip pages through ten years of weeks either side of today's.
 const PAGE_SPAN = 520;
@@ -18,6 +18,8 @@ interface WeekStripProps {
   today: ISODate;
   /** The one day to mark. Without it, every week marks `date`'s weekday, so the mark follows a swipe. */
   markedDate?: ISODate;
+  /** Leaves out the activities' hue dots, as on the Habits tab. Their row keeps its height. */
+  hideDots?: boolean;
   /** A swipe or ‹ › moved to the same weekday of another week. */
   onBrowse: (date: ISODate) => void;
   /** A day was tapped. */
@@ -29,12 +31,21 @@ interface WeekPageProps {
   markedDate: ISODate;
   today: ISODate;
   width: number;
+  /** The hues to dot under each day; a day without any has none. */
+  dots: Partial<ReturnType<typeof useWeekDots>>;
   onSelectDate: (date: ISODate) => void;
 }
 
-/** One page of the strip: a Sunday-to-Saturday week with hue dots. */
-function WeekPage({ week, markedDate, today, width, onSelectDate }: WeekPageProps) {
-  const dots = useWeekDots(week);
+const NO_DOTS: WeekPageProps['dots'] = {};
+
+/** A week's page with its activities' dots. It is its own component so a strip without dots never reads them. */
+function DottedWeekPage(props: Omit<WeekPageProps, 'dots'>) {
+  const dots = useWeekDots(props.week);
+  return <WeekPage {...props} dots={dots} />;
+}
+
+/** One page of the strip: a Sunday-to-Saturday week. */
+function WeekPage({ week, markedDate, today, width, dots, onSelectDate }: WeekPageProps) {
   return (
     <View style={{ width }} className="flex-row">
       {week.map((day, index) => {
@@ -81,10 +92,10 @@ function WeekPage({ week, markedDate, today, width, onSelectDate }: WeekPageProp
 }
 
 /**
- * Sunday to Saturday around `date`, with hue dots. The weeks are pages of a native paged list, so a swipe drags
- * the next week in under the finger; ‹ › page the same way. Both keep the weekday.
+ * Sunday to Saturday around `date`, with hue dots unless they are hidden. The weeks are pages of a native paged
+ * list, so a swipe drags the next week in under the finger; ‹ › page the same way. Both keep the weekday.
  */
-export function WeekStrip({ date, today, markedDate, onBrowse, onSelectDate }: WeekStripProps) {
+export function WeekStrip({ date, today, markedDate, hideDots = false, onBrowse, onSelectDate }: WeekStripProps) {
   // Pages are counted from the week of `today` at mount, PAGE_SPAN weeks either way.
   const [anchor] = useState(() => weekOf(today)[0] ?? today);
   const [width, setWidth] = useState(0);
@@ -134,15 +145,14 @@ export function WeekStrip({ date, today, markedDate, onBrowse, onSelectDate }: W
             onMomentumScrollEnd={settle}
             renderItem={({ item }) => {
               const sunday = addDays(anchor, (item - PAGE_SPAN) * 7);
-              return (
-                <WeekPage
-                  week={weekOf(sunday)}
-                  markedDate={markedDate ?? (item === page ? date : addDays(sunday, weekdayOffset))}
-                  today={today}
-                  width={width}
-                  onSelectDate={onSelectDate}
-                />
-              );
+              const pageProps = {
+                week: weekOf(sunday),
+                markedDate: markedDate ?? (item === page ? date : addDays(sunday, weekdayOffset)),
+                today,
+                width,
+                onSelectDate,
+              };
+              return hideDots ? <WeekPage {...pageProps} dots={NO_DOTS} /> : <DottedWeekPage {...pageProps} />;
             }}
             extraData={`${date}|${today}|${markedDate}`}
           />

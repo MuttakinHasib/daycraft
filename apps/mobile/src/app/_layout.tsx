@@ -1,10 +1,16 @@
 import { ActivityKind } from '@daycraft/domain';
-import { router, Stack, useRootNavigationState, type NativeStackNavigationOptions } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { useWindowDimensions } from 'react-native';
+import {
+  router,
+  Stack,
+  useNavigationContainerRef,
+  useRootNavigationState,
+  useSegments,
+  type NativeStackNavigationOptions,
+} from 'expo-router';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
-import { SafeAreaListener, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
 import { ToastProvider } from '@/components/ui';
@@ -16,12 +22,20 @@ import {
   focusEndLaunchResponse,
   focusEndRoute,
 } from '@/features/focus/focus-notification';
-import { recoverInterruptedSession } from '@/features/focus/running-session-store';
-import { openingHabitDetents } from '@/features/habits/use-habit-sheet-detents';
+import { isSessionRunning, recoverInterruptedSession } from '@/features/focus/running-session-store';
+import {
+  addHabitReminderResponseListener,
+  clearHabitReminderResponse,
+  hasHabitReminderLaunchResponse,
+} from '@/features/habits/habit-reminder-notification';
+import { startHabitReminderSync } from '@/features/habits/habit-reminder-sync';
+import { resetHabitsDate } from '@/features/habits/habits-date';
+import { popToHabitsList } from '@/features/habits/pop-to-habits-list';
 import { hasOnboarded } from '@/features/onboarding/onboarding-store';
 import { AnimatedSplash } from '@/features/splash/animated-splash';
 import { AppTheme, useScreenStatusBarStyle, useThemeColors } from '@/theme/app-theme';
 
+import '@/features/notifications/notification-handler';
 import '@/global.css';
 
 // The activity sheet opens as a native form sheet: it closes on swipe down or a tap outside.
@@ -44,9 +58,7 @@ interface ActivityRouteParams {
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
   const reduceMotion = useReducedMotion();
-  const { height: windowHeight } = useWindowDimensions();
-  const { top: topInset } = useSafeAreaInsets();
-  // The task and goal sheets are transparent modals over the dimmed screen, with their own discard guard.
+  // The task, habit and goal sheets are transparent modals over the dimmed screen, with their own discard guard.
   // The route fades so the scrim stays put while the sheet slides up.
   const createSheet: NativeStackNavigationOptions = {
     presentation: 'transparentModal',
@@ -95,17 +107,45 @@ function RootStack() {
       clearFocusEndLaunchResponse();
     });
   }, [navigationKey]);
+  // Habit reminders are rebuilt here at launch, after every write and on each return to the app. As above,
+  // MigrationsGate has the database ready.
+  useEffect(() => startHabitReminderSync(), []);
+  // A habit reminder's tap opens the Habits tab's list on today, closing what is open over the tabs; a sheet with
+  // unsaved changes asks first. `dismissTo` only works with something over the tabs: with the tabs in front it
+  // reaches the tab navigator, which ignores it, so there `navigate` picks the tab, once any Habit detail left in
+  // it is closed. With something over the tabs, `dismissTo` closes the detail too, and after a sheet's Discard it
+  // is sent again.
+  const segments = useSegments();
+  const navigationContainer = useNavigationContainerRef();
+  // Focus with its clock running is the exception: it stays in front. × drops the end alert, and closing Focus
+  // from under it would also skip saving the time of leaving, so the tap leaves leaving to the person.
+  const focusClockRunning = () => {
+    if (segments[0] !== 'focus') return false;
+    const route = navigationContainer.getCurrentRoute() as { params?: { activityId?: string } } | undefined;
+    return isSessionRunning(route?.params?.activityId ?? null);
+  };
+  const openHabits = useEffectEvent(() => {
+    if (segments[0] === '(tabs)') {
+      popToHabitsList(navigationContainer);
+      router.navigate('/habits');
+    } else if (!focusClockRunning()) {
+      router.dismissTo('/habits');
+    }
+    // Needed when the tab is already in front, where nothing is left to reset it.
+    resetHabitsDate();
+    clearHabitReminderResponse();
+  });
+  // The launch read covers a cold start, the listener a running app.
+  useEffect(() => {
+    if (!navigationKey) return;
+    if (hasHabitReminderLaunchResponse()) openHabits();
+    return addHabitReminderResponseListener(() => openHabits());
+  }, [navigationKey]);
   const colors = useThemeColors();
   // The month picker sizes to its grid; the sheet's own background fills the space under it.
   const monthPickerSheet: NativeStackNavigationOptions = {
     ...ACTIVITY_SHEET,
     sheetAllowedDetents: 'fitToContents',
-    contentStyle: { backgroundColor: colors.surface },
-  };
-  // The habit sheet opens at its content's height and can be pulled up to full; the sheet sets the exact heights.
-  const habitSheet: NativeStackNavigationOptions = {
-    ...ACTIVITY_SHEET,
-    sheetAllowedDetents: openingHabitDetents({ windowHeight, topInset }),
     contentStyle: { backgroundColor: colors.surface },
   };
   // The task pickers are form sheets on `elevated`, with no grabber.
@@ -129,7 +169,7 @@ function RootStack() {
           return opened === ActivityKind.TASK ? createSheet : ACTIVITY_SHEET;
         }}
       />
-      <Stack.Screen name="habit/new" options={habitSheet} />
+      <Stack.Screen name="habit/new" options={createSheet} />
       <Stack.Screen name="goal/new" options={createSheet} />
       <Stack.Screen name="month-picker" options={monthPickerSheet} />
       <Stack.Screen name="activity/pick-date" options={pickerSheet} />
@@ -137,6 +177,7 @@ function RootStack() {
       <Stack.Screen name="activity/pick-repeat" options={pickerSheet} />
       <Stack.Screen name="activity/pick-colour" options={pickerSheet} />
       <Stack.Screen name="activity/pick-icon" options={pickerSheet} />
+      <Stack.Screen name="habit/pick-reminder" options={pickerSheet} />
       <Stack.Screen name="focus/index" options={FOCUS_MODAL} />
       <Stack.Screen name="focus/[activityId]" options={FOCUS_MODAL} />
       <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />

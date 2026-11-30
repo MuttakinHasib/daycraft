@@ -36,6 +36,7 @@ export function useSelectedDate(today: ISODate): ISODate {
   return useSyncExternalStore(subscribe, () => state.selectedDate) ?? today;
 }
 
+/** `useSelectedDate` for an event or a first value. A screen must not read it while rendering (architecture). */
 export function selectedDateOr(today: ISODate): ISODate {
   return state.selectedDate ?? today;
 }

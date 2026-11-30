@@ -14,7 +14,9 @@ Daycraft is used every day, for long periods, by people who plan carefully. Acce
 - Icon-only controls require an `accessibilityLabel` ("Close", "Previous week", "Add a habit", "New task"). Make the prop required in their TypeScript types.
 - Labels describe the result, not the shape:
   - Check rings: "Complete: Write Q4 roadmap draft" / "Mark not done: …".
-  - Habit circles: "Read, done" / "Read, not done yet".
+  - Habit circles, check rings and check buttons: "Read, done" / "Read, not done yet", with the count for a count habit ("Drink water, 5 of 8, not done yet"). The hint says what a tap does ("Checks in", "Unchecks", "Adds one"); a full count has none. A read-only one ends ", read-only" or ", deleted".
+  - Habits tab rows: "Read, 5 day streak", with the hint "Opens the habit". Detail's − and + are "Remove one: {name}" and "Add one: {name}", and announce the new count.
+  - A heatmap is one element that reads a sentence about the latest 16 weeks; its cells and weekday labels are not separate elements.
   - Capsules: see [timeline-guide](../product/timeline-guide.md#14-accessibility).
 - Decorative icons and illustrations: `accessible={false}` / `importantForAccessibility="no"`.
 - Group related text so VoiceOver reads a card as one element when that is clearer (`accessible` on the container + a combined label). Do not do this for cards that contain separate buttons.

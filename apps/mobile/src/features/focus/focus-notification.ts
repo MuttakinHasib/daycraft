@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import type { Href } from 'expo-router';
-import { AppState, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 /**
  * The session-end notification, over `expo-notifications` (~58.1.10, the version the Expo 58 docs
@@ -21,17 +21,6 @@ const END_TITLE = 'Focus session complete';
 // each use so the permission prompt and the delivery both find it. The name is the module's own.
 const CHANNEL_ID = 'focus';
 const CHANNEL_NAME = 'Focus';
-
-// While the app is in front its own screen already shows the end, so the banner and the tray entry
-// stay quiet; whenever the app is not active the system presents the notification untouched.
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldPlaySound: false,
-    shouldSetBadge: false,
-    shouldShowBanner: AppState.currentState !== 'active',
-    shouldShowList: AppState.currentState !== 'active',
-  }),
-});
 
 /** The one channel the end notification is delivered through; a no-op off Android. */
 async function ensureChannel(): Promise<void> {
@@ -125,20 +114,32 @@ export function clearFocusEndNotification(): Promise<void> {
 }
 
 /**
- * Cancels every pending end notification: a recovered session ended at its last recorded time, so
- * the announcement scheduled for its planned end must not fire after the fact. All rather than the
- * identifier because a kill between scheduling and reopening loses it.
+ * Cancels every pending end notification, and no other: a recovered session ended at its last recorded
+ * time, so the announcement scheduled for its planned end must not fire after the fact. Found by their
+ * data rather than the identifier because a kill between scheduling and reopening loses it.
  */
 export function cancelAllFocusEndNotifications(): Promise<void> {
   return oneAtATime(async () => {
     scheduledId = null;
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    const pending = await Notifications.getAllScheduledNotificationsAsync();
+    for (const request of pending.filter(isFocusEndRequest)) {
+      await Notifications.cancelScheduledNotificationAsync(request.identifier);
+    }
   });
+}
+
+function isFocusEndRequest(request: Notifications.NotificationRequest): boolean {
+  return request.content.data?.focusEnd === true;
+}
+
+/** Whether a notification is Focus's end, as the app's notification handler asks. */
+export function isFocusEndNotification(notification: Notifications.Notification): boolean {
+  return isFocusEndRequest(notification.request);
 }
 
 /** Whether a response is a tap on the end notification rather than some other one. */
 function isFocusEndResponse(response: Notifications.NotificationResponse): boolean {
-  return response.notification.request.content.data?.focusEnd === true;
+  return isFocusEndNotification(response.notification);
 }
 
 /**

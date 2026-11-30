@@ -49,7 +49,7 @@ Use `react-native-safe-area-context`. Uniwind receives insets through `Uniwind.u
 | Header (hue band) | 16 top, 20 sides, 24 bottom; 40pt translucent buttons; 56pt icon circle (detail: 56×72 capsule); title input `type-heading` in white |
 | Body | 20 sides; 16–20 top; section gap 24 (editor) or 16 (detail) |
 | Footer | 12 top, 20 sides, 32 bottom; hairline top border; delete icon button 52 + primary button |
-| Height | editor ≈ 94% of the screen (792 on 844); habit/routine 700; detail/month: content height, max ≈ 95% |
+| Height | editor ≈ 94% of the screen (792 on 844); routine 700; detail/month: content height, max ≈ 95%. The task, habit and goal sheets: content height up to 94% ([interaction patterns](../product/interaction-patterns.md#sheets)) |
 
 ## Component dimensions
 
@@ -61,7 +61,7 @@ One ladder. Components that do the same job share a height.
 | 52 | `h-13` | Primary/secondary buttons (sheet footers), list rows (min) |
 | 48 | `h-12` | Inputs/fields, capsule (min, and width), subtask rows |
 | 44 | `h-11` | Medium buttons (in cards), steppers, habit check button, mood circles, icon picker grid cells, **minimum touch target** |
-| 40 | `size-10` | Icon buttons, habit card icon, project tile, back row |
+| 40 | `size-10` | Icon buttons, project tile, back row |
 | 36 | `h-9` | Chips, week-strip date circle, Inbox add button |
 | 32 | `h-8` | Small chips (in cards and on the timeline), small icon buttons, segment buttons, color swatches, activity sheet ICON row circles, More tiles, agenda icon |
 | 24 | `h-6` | Tags, check ring (`hitSlop` 10 makes a 44 target), routine step numbers |

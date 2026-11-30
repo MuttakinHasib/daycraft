@@ -36,6 +36,7 @@ export const IconName = {
 
   // Interface icons: navigation, actions and metadata.
   ARROW_R: 'arrow-r',
+  BELL: 'bell',
   CALENDAR: 'calendar',
   CASE: 'case',
   CHECKSQ: 'checksq',

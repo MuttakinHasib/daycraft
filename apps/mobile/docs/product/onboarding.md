@@ -11,7 +11,7 @@ The first run: the animated splash, a three-beat story about the problem, then f
 - **One continuous surface.** The Plan sheet stays on screen and gains content step by step, so the last step is the real Plan.
 - **Motion follows input.** Things move because the user moved them, or to carry the task to its next place. No looping decoration, confetti, glows or word-by-word reveals.
 - **Plain copy, real numbers.** Questions say what is being set; numbers are real (hours awake, planned, open).
-- **No permission screen.** Notification permission is asked the first time something is about to start, when the reason is obvious.
+- **No permission screen.** Notification permission is asked the first time it is needed, when the reason is obvious: the first Focus start, or the first habit reminder time.
 
 ## Flow
 
@@ -58,12 +58,12 @@ The example items are fixed demo content (for example Finish the slides 2 hr, Gr
 
 "Pick a few daily habits." / "Up to four. They sit above your timeline as one-tap check-ins."
 
-- List rows with a 32pt hue tile and a check ring: Drink water, Move for 20 minutes, Read, Meditate, Journal, Stretch, No phone in bed, Take vitamins. Each preset is daily with a fixed icon and hue: drop/sky, run/clay, book/iris, wind/pine, pen/amber, leaf/sage, moon/slate, heart/rose.
+- List rows with a 32pt hue tile and a check ring: Drink water, Move for 20 minutes, Read, Meditate, Journal, Stretch, No phone in bed, Take vitamins. Each preset is saved as a once-a-day habit that is due every day, with no reminder, and has a fixed icon and hue: drop/sky, run/clay, book/iris, wind/pine, pen/amber, leaf/sage, moon/slate, heart/rose.
 - Preselected: Drink water, Read, Meditate. **At most four**; when four are picked, the others dim until one is unticked.
 - The sheet's habit strip fills as rows are ticked (items pop in). There is no + in onboarding: the presets are the only way to pick, and during the step the sheet shows the strip and the rows instead of the timeline.
 - With none picked the CTA reads "Continue without habits".
 - **Replay** marks a preset the person already has (matched by name, ignoring case and spaces) as added: ticked, inert under an "Added" note, not counted toward the four, and never saved again.
-- Done saves the picked habits with the routines and the task in **one transaction**; a failed write saves none of it. Skip saves no habits.
+- Done saves the picked habits with the routines and the task in **one transaction**; a failed write saves none of it. They list in the order they were picked. Skip saves no habits.
 
 ## 3 · One thing
 
@@ -86,14 +86,14 @@ The example items are fixed demo content (for example Finish the slides 2 hr, Gr
 
 ## Ready
 
-The real Plan screen on today: date header, progress ring, week strip, habit strip (once habits exist), and the timeline from Rise and shine through the task (which pops in) to Wind down ([timeline-guide §2](timeline-guide.md#2-time-scale-and-range)). Plan lands as [timeline-guide §11](timeline-guide.md#11-scrolling) says, so the new task is in view; onboarding covers the whole tab bar, so it asks Plan to land again rather than waiting for Plan to do so when it closes. Toast "Today is set up" with a **Replay** action (a small accent pill inside the toast) that opens onboarding again. Skip shows no toast and ends on Plan too, as Replay does from whichever tab it was opened: onboarding is dismissed down to Plan (`router.dismissTo('/')`), or replaced by Plan when it is the only screen.
+The real Plan screen on today: date header, progress ring, week strip, habit row (the picked habits and + Habit; only + Habit with none), and the timeline from Rise and shine through the task (which pops in) to Wind down ([timeline-guide §2](timeline-guide.md#2-time-scale-and-range)). Plan lands as [timeline-guide §11](timeline-guide.md#11-scrolling) says, so the new task is in view; onboarding covers the whole tab bar, so it asks Plan to land again rather than waiting for Plan to do so when it closes. Toast "Today is set up" with a **Replay** action (a small accent pill inside the toast) that opens onboarding again. Skip shows no toast and ends on Plan too, as Replay does from whichever tab it was opened: onboarding is dismissed down to Plan (`router.dismissTo('/')`), or replaced by Plan when it is the only screen.
 
 ## What it saves
 
 **Done** writes, in one transaction:
 
 - Rise and shine and Wind down as daily routines (on replay, the existing two are moved for all future days instead of added again);
-- the chosen habits (daily);
+- the chosen habits (once a day, every day, no reminder);
 - the one task on today, at its placed start and length.
 
 **Skip** goes straight to Plan with the two routines at whatever was set so far (7:00 AM and 11:00 PM by default) and no half-made task. It is the same save without the task.

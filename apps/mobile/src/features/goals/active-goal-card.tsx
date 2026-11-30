@@ -1,12 +1,11 @@
 import { goalProgress, nextMilestone, targetDateLine, type Goal, type ISODate } from '@daycraft/domain';
 import { Pressable, Text, View } from 'react-native';
 
-import { colorValue, Icon, inkClassOn } from '@/components/ui';
+import { colorValue, Icon, inkClassOn, useHueInks } from '@/components/ui';
+import { TABULAR } from '@/lib/tabular';
 
-import { GoalProgressBar, useGoalInks } from './goal-progress';
+import { GoalProgressBar } from './goal-progress';
 import { openGoal } from './open-goal';
-
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 
 interface ActiveGoalCardProps {
   goal: Goal;
@@ -15,7 +14,7 @@ interface ActiveGoalCardProps {
 
 /** An active goal on the Goals tab: what it is, how far along it is and what comes next. Opens Goal detail. */
 export function ActiveGoalCard({ goal, today }: ActiveGoalCardProps) {
-  const inks = useGoalInks(goal.hue);
+  const inks = useHueInks(goal.hue);
   const percent = goalProgress(goal.milestones);
   const next = nextMilestone(goal.milestones);
   const by = goal.targetDate === null ? null : targetDateLine(goal.targetDate, today);
