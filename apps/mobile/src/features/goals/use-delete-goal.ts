@@ -1,7 +1,6 @@
 import type { Goal } from '@daycraft/domain';
-import { Alert } from 'react-native';
 
-import { useToast } from '@/components/ui';
+import { showDialog, useToast } from '@/components/ui';
 import type { IconButtonMenu } from '@/components/ui/icon-button-types';
 import { goalRepository } from '@/data/goal-store';
 
@@ -14,17 +13,21 @@ export function deleteGoalMenu(onPress: () => void): IconButtonMenu {
 export function useDeleteGoal(): (goal: Goal, onDeleted?: () => void) => void {
   const toast = useToast();
   return (goal, onDeleted) => {
-    Alert.alert(`Delete “${goal.title}”?`, 'This can’t be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          goalRepository.softDeleteGoal(goal.id);
-          toast(`Deleted · ${goal.title}`);
-          onDeleted?.();
+    showDialog({
+      title: `Delete “${goal.title}”?`,
+      message: 'This can’t be undone.',
+      buttons: [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            goalRepository.softDeleteGoal(goal.id);
+            toast(`Deleted · ${goal.title}`);
+            onDeleted?.();
+          },
         },
-      },
-    ]);
+      ],
+    });
   };
 }

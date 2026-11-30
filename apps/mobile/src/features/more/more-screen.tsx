@@ -1,9 +1,9 @@
 import { Link } from 'expo-router';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { todayISO } from '@daycraft/domain';
 
-import { Icon } from '@/components/ui';
+import { Icon, showDialog } from '@/components/ui';
 import { TabScreen } from '@/features/navigation/tab-screen';
 
 // Development only. The import sits inside an `if (__DEV__)` block, which Metro removes from production bundles,
@@ -12,10 +12,10 @@ async function loadDemoDays() {
   if (__DEV__) {
     const demo = await import('@/data/demo-days');
     demo.loadDemoDays(todayISO(new Date()));
-    Alert.alert(
-      'Demo days loaded',
-      "The design prototype's activities now fill the week before today through two weeks after.",
-    );
+    showDialog({
+      title: 'Demo days loaded',
+      message: "The design prototype's activities now fill the week before today through two weeks after.",
+    });
   }
 }
 

@@ -15,7 +15,7 @@ import {
   shapes,
   tint,
 } from '@expo/ui/swift-ui/modifiers';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { scaled } from '@/lib/scale';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
@@ -35,7 +35,7 @@ const SYMBOL_PX = { sm: scaled(15), lg: scaled(18) } as const;
  */
 export function IconButton(props: IconButtonProps) {
   const { icon, accessibilityLabel, onPress, size = IconButtonSize.SM, prominent = false, disabled = false } = props;
-  const { menu, touchOnTop = false, solid = false } = props;
+  const { menu, solid = false } = props;
   const colors = useThemeColors();
   const scheme = useColorScheme();
   const symbol = SF_SYMBOLS[icon];
@@ -117,7 +117,7 @@ export function IconButton(props: IconButtonProps) {
   const glassCircle = [
     frame({ width: px, height: px }),
     glassEffect({
-      glass: { variant: 'regular', interactive: !disabled && !touchOnTop, tint: filled ? colors.accent : undefined },
+      glass: { variant: 'regular', interactive: !disabled, tint: filled ? colors.accent : undefined },
       shape: 'circle',
     }),
   ];
@@ -129,27 +129,6 @@ export function IconButton(props: IconButtonProps) {
       modifiers={modifiers}
     />
   );
-  if (touchOnTop) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        accessibilityState={{ disabled }}
-        disabled={disabled}
-        hitSlop={(TOUCH_TARGET - px) / 2}
-        onPress={onPress}
-        style={{ width: px, height: px }}
-        className="rounded-full active:opacity-70"
-      >
-        {/* The Pressable carries the accessibility, so the drawn symbol hides from it. */}
-        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Host matchContents colorScheme={scheme}>
-            {symbolImage(glassCircle)}
-          </Host>
-        </View>
-      </Pressable>
-    );
-  }
   // The label is the touch area: it grows past the glass, and the offset keeps the layout size.
   const reach = Math.max(px, TOUCH_TARGET);
   const outset = (reach - px) / 2;

@@ -213,7 +213,7 @@ export function NotesSection({ notes, onChangeNotes, onFieldFocus }: NotesSectio
         placeholder={NOTES_PLACEHOLDER}
         placeholderTextColor={colors['ink-subtle']}
         textAlignVertical="top"
-        className="min-h-24 rounded-field bg-sunken px-4 py-3 type-activity text-ink"
+        className="min-h-24 rounded-field bg-card px-4 py-3 type-activity text-ink"
       />
     </View>
   );

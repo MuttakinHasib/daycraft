@@ -15,6 +15,8 @@ interface SegmentedOption<TValue extends string> {
 /** Where the control sits: on a plain surface, or on a hue-tinted sheet header. */
 export const SegmentedTone = {
   DEFAULT: 'default',
+  /** Among a sheet's cards: the track takes their fill. */
+  CARD: 'card',
   /** On a sheet header band: a darker track and labels in the header's text color. */
   ON_HUE: 'onHue',
 } as const;
@@ -82,7 +84,8 @@ export function Segmented<TValue extends string>({
       accessibilityState={{ disabled }}
       onLayout={onTrackLayout}
       className={cn('flex-row gap-0.5 rounded-full p-0.75', {
-        'bg-sunken': !onHue,
+        'bg-sunken': tone === SegmentedTone.DEFAULT,
+        'bg-card': tone === SegmentedTone.CARD,
         'bg-ink/12': onHue,
         'opacity-50': disabled,
       })}

@@ -1,27 +1,33 @@
 import { TOUCH_TARGET } from '@daycraft/design-tokens';
-import { DropdownMenu, DropdownMenuItem, Host, Text } from '@expo/ui/jetpack-compose';
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { scaled, scaledSlop } from '@/lib/scale';
-import { useColorScheme, useThemeColors } from '@/theme/app-theme';
+import { useThemeColors } from '@/theme/app-theme';
 
 import { DrawnGlass } from './drawn-glass';
 import { DrawnIconButton } from './drawn-icon-button';
 import { Icon } from './icon';
 import { IconButtonSize, type IconButtonProps } from './icon-button-types';
+import { PopoverMenu, type MenuAnchor } from './popover-menu.android';
 
 // The large button is a touch target, so it keeps its size on every phone.
 const SIZE_DP = { sm: scaled(32), lg: TOUCH_TARGET } as const;
 
-/** The drawn Liquid Glass circle (ADR-0010). With a `menu`, a tap opens a Material 3 dropdown. */
+/** The drawn Liquid Glass circle (ADR-0010). With a `menu`, a tap opens Daycraft's popover menu. */
 export function IconButton(props: IconButtonProps) {
   const { icon, accessibilityLabel, onPress, size = IconButtonSize.SM, prominent = false, disabled = false } = props;
   const { menu, solid = false } = props;
   const colors = useThemeColors();
-  const scheme = useColorScheme();
-  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
+  // Set while the menu is open: where the button is, measured as it was pressed.
+  const [anchor, setAnchor] = useState<MenuAnchor | null>(null);
+  // `measure`, not `measureInWindow`: on Android the latter leaves the status bar out, and the menu draws over it.
+  const openMenu = () =>
+    anchorRef.current?.measure((_x, _y, width, height, pageX, pageY) =>
+      setAnchor({ x: pageX, y: pageY, width, height }),
+    );
   const px = SIZE_DP[size];
   const filled = prominent && !disabled;
   if (solid && !menu) return <DrawnIconButton {...props} />;
@@ -32,7 +38,7 @@ export function IconButton(props: IconButtonProps) {
       hitSlop={size === IconButtonSize.SM ? scaledSlop(32, 6) : 0}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={menu ? () => setOpen(true) : onPress}
+      onPress={menu ? openMenu : onPress}
       style={({ pressed }) => ({ width: px, height: px, transform: [{ scale: pressed ? 0.96 : 1 }] })}
     >
       <DrawnGlass
@@ -54,36 +60,10 @@ export function IconButton(props: IconButtonProps) {
   );
   if (!menu) return button;
   return (
-    <View>
+    // Kept in the view tree for `measure`, which places the menu.
+    <View ref={anchorRef} collapsable={false}>
       {button}
-      <Host colorScheme={scheme} matchContents>
-        <DropdownMenu expanded={open} onDismissRequest={() => setOpen(false)} color={colors.elevated}>
-          <DropdownMenu.Items>
-            {menu.title ? (
-              <DropdownMenuItem enabled={false}>
-                <DropdownMenuItem.Text>
-                  <Text style={{ fontFamily: 'Onest-Regular', fontSize: 13 }}>{menu.title}</Text>
-                </DropdownMenuItem.Text>
-              </DropdownMenuItem>
-            ) : null}
-            {menu.items.map((item) => (
-              <DropdownMenuItem
-                key={item.label}
-                enabled={!item.disabled}
-                onClick={() => {
-                  setOpen(false);
-                  item.onPress();
-                }}
-                elementColors={item.destructive ? { textColor: colors.danger } : undefined}
-              >
-                <DropdownMenuItem.Text>
-                  <Text style={{ fontFamily: 'Onest-Regular', fontSize: 16 }}>{item.label}</Text>
-                </DropdownMenuItem.Text>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenu.Items>
-        </DropdownMenu>
-      </Host>
+      {anchor && <PopoverMenu menu={menu} anchor={anchor} onClose={() => setAnchor(null)} />}
     </View>
   );
 }

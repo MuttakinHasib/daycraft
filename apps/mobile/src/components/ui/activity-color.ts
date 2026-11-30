@@ -36,11 +36,6 @@ export function inkClassOn(color: ActivityColor): string {
   return inkOn(colorValue(color)) === 'ink' ? 'text-ink dark:text-canvas' : 'text-on-hue';
 }
 
-/** The text on the sheet's header band: ink over the light tint, and in dark over the solid color. */
-export function bandTextOn(color: ActivityColor): string {
-  return inkOn(colorValue(color)) === 'ink' ? 'text-ink dark:text-canvas' : 'text-ink dark:text-on-hue';
-}
-
 // Lines and icons in the color sit on light surfaces; below this they fade into them.
 const STROKE_MINIMUM = 3;
 

@@ -13,6 +13,10 @@ export const glass = {
     light: { color: SemanticColor.SURFACE, opacity: 0.88 },
     dark: { color: SemanticColor.ELEVATED, opacity: 0.82 },
   },
+  /** The veil's share on Android's menus and dialogs, which are small enough to let more of the blur through. */
+  overlayVeilOpacity: { light: 0.72, dark: 0.64 },
+  /** The veil's share where dimmed text sits on the glass, such as the month grid's neighbouring days. */
+  denseVeilOpacity: 0.92,
   /** CSS: `backdrop-filter: blur(20px) saturate(160%)`. */
   blurPx: 20,
   saturate: 1.6,
@@ -45,6 +49,8 @@ export const glass = {
   fadeSolidStop: 0.3,
 } as const satisfies {
   veil: Record<ColorScheme, { color: SemanticColor; opacity: number }>;
+  overlayVeilOpacity: Record<ColorScheme, number>;
+  denseVeilOpacity: number;
   blurPx: number;
   saturate: number;
   nativeBlurIntensity: number;

@@ -93,6 +93,19 @@ These follow the person's reference app and replace the matching parts above whe
 - **Colour & Icon sheet:** colour circles wrapping over as many lines as they need (selected ringed), ⋯ for a custom colour, a "Suggestions" chip with icons matched to the title, a bar of icon categories, a search field and the icon grid.
 - **Custom colour ("Choose a colour"):** a hue slider, a shade slider, a hex field, a preview capsule, and presets: the nine named colours plus the three most recent custom colours (no Edit). A custom colour is stored as a hex code in the same field as a named colour, looks the same in both themes, and works everywhere a named colour does. Icons and text on a light colour switch from `on-hue` to `ink` when white would fall below 3:1.
 
+### One sheet for every activity (decided 2026-12-01)
+
+The previous activity sheet (the hue header band, the pills and its small floating sheets) is removed. Events and routines open on the same sheet as tasks. Where the parts above describe that sheet, this section and the next win.
+
+- **Events** read "event" in the sheet's copy, take a LOCATION field in place of subtasks, and still need a start time.
+- **Routines** read "task". A day edge ("Rise and shine", "Wind down") has no duration: its time drawer shows the start wheels alone, with no Anytime, and keeps it without a duration.
+- **Gone with the old sheet:** its check ring (completion is on the capsule) and setting Monthly repeat (a stored monthly repeat is kept).
+- **Fills:** the sheet's fields and groups are all `card`.
+
+### Android sheets, menus and dialogs (decided 2026-12-01)
+
+Android's native form sheet takes every vertical drag to move itself, so wheels inside it can't scroll and a swipe on one closes the sheet. There, each picker route is a transparent modal that draws its own bottom panel (`PickerFrame`); a tap on the dimmed screen or the back button closes it. iOS keeps its form sheets. Menus and dialogs are Daycraft's own, drawn like the iOS ones, on [Android glass](../design/components.md#iconbutton-and-textbutton-native).
+
 ### Sheet headers: confirm check (decided 2026-11-29)
 
 The current canvas replaces the bottom primary button of every form sheet and drawer — the activity sheet, New habit, New goal, Edit goal, Time, Choose a colour and Repeat — with a confirm in the header. Where this differs from the parts above, this section wins.
@@ -102,12 +115,12 @@ The current canvas replaces the bottom primary button of every form sheet and dr
 - **New activities:** the check stays disabled until the title is not blank. The **Add to timeline** / **Add task** / **Add event** labels are gone.
 - **Subtasks and notes** are labelled sections of the activity sheet: a subtask card — one row per subtask, open ring or filled check tile, hairlines between rows, then an "Add subtask" row — and a notes field below it. The done/total counter under the sheet title is dropped (Focus keeps its count).
 - **Subtask ticks in the task sheet:** ticking or unticking a saved subtask saves at once, for that date only. It never shows the save check or the repeating-task question, and Discard keeps it. A subtask added in the sheet keeps its tick in the draft until the check saves it, and so does every subtask of a new task or a copy.
-- **⋯ menu (decided 2026-11-29, replaces the Delete task row):** an existing task's header has a ⋯ glass button before the check: **Duplicate**, then **Delete task** (`danger`) in its own group. A new task has no ⋯, and the sheet has no Delete row. Events and routines keep their full-width Delete row on the previous sheet. Start focus is not in the menu.
+- **⋯ menu (decided 2026-11-29, replaces the Delete task row):** an existing task's header has a ⋯ glass button before the check: **Duplicate**, then **Delete task** (`danger`) in its own group. A new task has no ⋯, and the sheet has no Delete row. Start focus is not in the menu.
 - **Duplicate** swaps the sheet for a **New task** holding a copy: same title, color, icon, length, notes and subtasks (unticked), starting when the original ends, never repeating. Nothing is saved until the check. While there are unsaved changes it is disabled, under "Save changes to duplicate".
 - **While editing, the check shows only once something has changed.** A new task always shows it, so an untouched copy can be saved. The reference screen [sheet-edit-task.png](../../../../docs/design/reference/screens/phone/dark/sheet-edit-task.png) predates the ⋯ menu: it still shows the Delete task row and an always-visible check.
-- **How the task and goal sheets open.** Creating and editing use the same transparent modal over the dimmed screen. A form sheet would show as a second sheet behind it. Events and routines still use the previous form sheet. The goal sheet is built from the task sheet's parts, so the keyboard and unsaved-changes rules below apply to both.
+- **How the task and goal sheets open.** Creating and editing use the same transparent modal over the dimmed screen. A form sheet would show as a second sheet behind it. Events and routines use the same sheet (2026-12-01). The goal sheet is built from the task sheet's parts, so the keyboard and unsaved-changes rules below apply to both.
 - **A custom sheet (decided 2026-11-29).** We tried native sheets on iOS 26.3. Opening a picker over a native form sheet hid the task sheet, and the `@expo/ui` BottomSheet failed with the date picker and the discard prompt. Both sheets stay on `SpineSheet`. It has to work on every supported device, so anything in it that depends on iOS 26 needs a fallback.
-- **Header blur.** Content blurs progressively as it scrolls under the sheet header ([ScrollEdgeFade](../design/components.md#iconbutton-and-textbutton-native)). Android draws a near-opaque fade with no blur. Android and iOS before 26 have not been tested.
+- **Header blur.** Content blurs progressively as it scrolls under the sheet header ([ScrollEdgeFade](../design/components.md#iconbutton-and-textbutton-native)). Android draws a near-opaque fade with no blur. iOS before 26 has not been tested.
 - **Keyboard on these sheets (iOS).** They don't use `automaticallyAdjustKeyboardInsets`. We think it measured the scroll view during the slide-in, while it was still below the screen. On a phone, the content scrolled out of view, and replacing it fixed that. `useKeyboardInset` adds an inset equal to the keyboard's height and scrolls only as far as the focused field needs.
 - **Unsaved-changes guard.** On these sheets, once something has changed, × turns into a native menu. A new task shows "Discard this task?" and **Discard task**, and a new goal says "goal" in both. Editing shows "Discard your changes?" and **Discard changes**. A tap outside the menu keeps editing. A tap on the dimmed screen or a pull down on the header asks "You have unsaved changes." with **Discard changes** and **Keep editing**. Other sheets ask the same.
 

@@ -4,7 +4,7 @@ import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -15,8 +15,10 @@ import Animated, {
 import { withUniwind } from 'uniwind';
 
 import { cn } from '@/lib/cn';
+import { scaled } from '@/lib/scale';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
+import { GlassSurface } from './glass-surface';
 import { Icon } from './icon';
 
 const ThemedGlassView = withUniwind(GlassView);
@@ -53,6 +55,8 @@ interface TabBarProps extends BottomTabBarProps {
 }
 
 interface PillProps {
+  /** The glass layer of the tab in front. */
+  behind: string | undefined;
   children: ReactNode;
 }
 
@@ -142,15 +146,25 @@ function CreateButton({ action, onPress }: CreateButtonProps) {
 }
 
 const PILL_CLASS = 'h-15 flex-1 rounded-full p-1.25';
+// Half the pill's height: Android's blur clip takes a number, not `rounded-full`.
+const PILL_RADIUS = scaled(30);
 
 /**
- * Liquid Glass where the OS has it; everywhere else a frosted pill. Android blurs only through a
- * `BlurTargetView`, so there the veil sits over a translucent view instead of a live blur.
+ * Liquid Glass where the OS has it; everywhere else a frosted pill. On Android it blurs the tab in front
+ * (`behind`), the one layer it can be handed without sitting inside it.
  */
-function Pill({ children }: PillProps) {
+function Pill({ behind, children }: PillProps) {
   const scheme = useColorScheme();
   const colors = useThemeColors();
   const veil = glass.veil[scheme];
+  if (Platform.OS === 'android') {
+    return (
+      <View accessibilityRole="tablist" style={{ boxShadow: glass.shadow[scheme] }} className={PILL_CLASS}>
+        <GlassSurface behind={behind} radius={PILL_RADIUS} />
+        {children}
+      </View>
+    );
+  }
   if (LIQUID_GLASS) {
     return (
       <ThemedGlassView accessibilityRole="tablist" colorScheme={scheme} className={PILL_CLASS}>
@@ -271,7 +285,7 @@ export function TabBar({ state, emitter, navigateToTab, onCreate }: TabBarProps)
     <>
       <Fade />
       <View pointerEvents="box-none" className="absolute inset-x-4 bottom-6 flex-row items-center gap-4">
-        <Pill>
+        <Pill behind={focusedKey}>
           <View className="flex-1 flex-row items-center">
             <Selection x={selectionX} width={selectionWidth} />
             {tabs}

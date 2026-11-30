@@ -56,8 +56,9 @@ import type { Habit } from '@daycraft/domain';
 const SHEET_MS = 550;
 const SHEET_EASING = Easing.bezier(0.2, 0.8, 0.2, 1);
 const SHEET_GAP = 16;
-// The CTA tucks into the home indicator's spare space, as system bars do.
-const BOTTOM_TUCK = 12;
+// On iPhone the CTA tucks into the home indicator's spare space, as system bars do. Android's gesture area has
+// none to spare, so there the CTA stays clear above it.
+const BOTTOM_TUCK = Platform.OS === 'ios' ? 12 : -8;
 const MIN_EDGE = 16;
 const COUNT_MS = 1000;
 // Room the fitted Day edges timeline keeps clear: its top padding, the Wind down row and the CTA.

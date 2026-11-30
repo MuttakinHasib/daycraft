@@ -20,7 +20,7 @@ export function IdentityRow(props: IdentityRowProps) {
   const { hue, icon, title, placeholder, fieldLabel = 'Title', onChangeTitle } = props;
   const colors = useThemeColors();
   return (
-    <View className="min-h-14 flex-row items-center gap-3 rounded-field bg-sunken pl-2 pr-4">
+    <View className="min-h-14 flex-row items-center gap-3 rounded-field bg-card pl-2 pr-4">
       <View style={{ backgroundColor: colorValue(hue) }} className="size-11 items-center justify-center rounded-full">
         <Icon name={icon} size={22} colorClassName={inkClassOn(hue)} />
       </View>

@@ -1,151 +1,111 @@
-import { durations } from '@daycraft/design-tokens';
 import {
   ActivityKind,
   changeSummary,
+  DEFAULT_START,
   draftChanged,
   EditScope,
-  formatClock,
-  formatDuration,
-  formatRange,
-  formatRelativeDate,
-  formatShortDate,
+  newDraftChanged,
+  repeatForWeekdays,
   savedToast,
   templateChanged,
+  tickSubtask,
   validateActivity,
   VALIDATION_MESSAGES,
-  type Activity,
   type ActivityInput,
+  type IconName,
   type ISODate,
+  type MinutesOfDay,
 } from '@daycraft/domain';
-import { router, usePreventRemove } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, {
-  SlideInDown,
-  SlideOutDown,
-  useAnimatedKeyboard,
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 
-import { Button, useToast } from '@/components/ui';
+import { showDialog, useToast } from '@/components/ui';
+import type { IconButtonMenu } from '@/components/ui/icon-button-types';
 import { activityRepository } from '@/data/activity-store';
 import { markJustCreated } from '@/features/plan/plan-state';
 import { askScope, ScopeAction, scopeToastSuffix } from '@/features/repeat/ask-scope';
 
-import { ColourIconSheet, colourName, CustomColourSheet } from './colour-sheets';
-import { confirmDiscard } from './discard';
-import { DateSheet, LocationSheet, RepeatSheet } from './option-sheets';
-import { Card, Pill, Row, SubtasksNotesCard } from './sheet-body';
-import { SheetHeader } from './sheet-header';
-import { SubSheet } from './sub-sheet';
-import { TimeSheet } from './time-sheet';
+import { openPicker, type PickResult, subscribePick } from './pick-channel';
+import { ChecklistSection, NotesSection } from './spine-checklist-notes';
+import { ColourRow } from './spine-colour-row';
+import { IconRow } from './spine-icon-row';
+import { IdentityRow } from './spine-identity';
+import { LocationSection } from './spine-location';
+import { SpineSheet } from './spine-sheet';
+import { WhenCard } from './spine-when-card';
 
-const REPEAT_LABEL: Record<ActivityInput['repeat'], string> = {
-  never: 'Repeat',
-  daily: 'Daily',
-  weekdays: 'Weekdays',
-  weekly: 'Weekly',
-  monthly: 'Monthly',
-};
-
-// Save floats this far above the bottom safe area.
-const SAVE_LIFT = 30;
-
-const Panel = {
-  DATE: 'date',
-  TIME: 'time',
-  REPEAT: 'repeat',
-  COLOUR: 'colour',
-  /** "Choose a colour", stacked over Colour & icon. */
-  CUSTOM_COLOUR: 'customColour',
-  LOCATION: 'location',
-} as const;
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
-type Panel = (typeof Panel)[keyof typeof Panel];
+// Nine icons plus ⋯ match the COLOR row's ten columns.
+const TASK_ICON_ROW: readonly IconName[] = [
+  'list-plus',
+  'pen',
+  'book',
+  'briefcase',
+  'laptop',
+  'cart',
+  'phone',
+  'video',
+  'home',
+];
 
 interface ActivitySheetProps {
   initial: ActivityInput;
-  /** The activity shown, or null when creating one. */
-  activityId: string | null;
   today: ISODate;
-}
-
-function primaryLabel(draft: ActivityInput, isNew: boolean): string {
-  if (!isNew) return draft.kind === ActivityKind.EVENT ? 'Update event' : 'Update task';
-  if (draft.kind === ActivityKind.EVENT) return 'Add event';
-  return draft.start === null ? 'Add task' : 'Add to timeline';
-}
-
-interface RowText {
-  value: string;
-  hint?: string;
-}
-
-function timeRow(draft: ActivityInput): RowText {
-  if (draft.start === null) return { value: 'Anytime' };
-  if (draft.durationMinutes === 0) return { value: formatClock(draft.start) };
-  return { value: formatRange(draft.start, draft.durationMinutes), hint: formatDuration(draft.durationMinutes) };
-}
-
-// Completing an activity also ticks its subtasks; copy those ticks onto a list by subtask id.
-function withTicks(subtasks: ActivityInput['subtasks'], from: Activity['subtasks']): ActivityInput['subtasks'] {
-  const done = new Map(from.map((subtask) => [subtask.id, subtask.done]));
-  return subtasks.map((subtask) => ({
-    ...subtask,
-    done: subtask.id === undefined ? subtask.done : (done.get(subtask.id) ?? subtask.done),
-  }));
+  /** The stored activity being edited, or null while creating one. */
+  activityId: string | null;
 }
 
 /**
- * The activity sheet (interaction patterns) for an existing event or routine — tasks open the v3 task sheet
- * instead, and creation no longer runs here. Opens ready to edit and saves only what changed. Completion and
- * subtask ticks save at once; everything else waits for Save, which closes the sheet.
+ * Creates and edits an activity of any kind over a dimmed Plan; an event has a location in place of subtasks. Pickers, subtasks and notes stage into one draft, except that
+ * ticking a stored subtask saves at once. Editing shows the check only after a change; leaving with changes asks
+ * first.
  */
-export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps) {
+export function ActivitySheet({ initial, today, activityId }: ActivitySheetProps) {
   const toast = useToast();
-  const insets = useSafeAreaInsets();
-  const keyboard = useAnimatedKeyboard();
-  // While typing, Save steps aside: floating above the keyboard it would cover the field being edited.
-  // It slides back when the keyboard goes down.
-  const saveLift = useAnimatedStyle(() => {
-    const typing = keyboard.height.value > 0;
-    return {
-      paddingBottom: insets.bottom + SAVE_LIFT,
-      opacity: withTiming(typing ? 0 : 1, { duration: durations.press }),
-      transform: [{ translateY: withTiming(typing ? 24 : 0, { duration: durations.press }) }],
-    };
-  });
   const isNew = activityId === null;
-  const [saved, setSaved] = useState(initial);
-  const [draft, setDraft] = useState(initial);
-  // Small sheets stack: Colour & icon can open Choose a colour over itself.
-  const [panels, setPanels] = useState<Panel[]>([]);
-  const openPanel = (next: Panel) => setPanels((open) => [...open, next]);
-  // Set once saving or deleting is done, so leaving skips the unsaved-changes question.
-  const [leaving, setLeaving] = useState(false);
-  const dirty = draftChanged(saved, draft);
-  const isEvent = draft.kind === ActivityKind.EVENT;
-  const change = (changes: Partial<ActivityInput>) => setDraft((current) => ({ ...current, ...changes }));
-  const closePanel = () => setPanels((open) => open.slice(0, -1));
-
-  // Discard drops the guard, then does what the guard stopped, so a habit reminder's tap still reaches the Habits tab.
-  const blockedRemoval = useRef<(() => void) | null>(null);
-  usePreventRemove(dirty && !leaving, ({ repeat }) =>
-    confirmDiscard(() => {
-      blockedRemoval.current = repeat;
-      setLeaving(true);
-    }),
-  );
-  useEffect(() => {
-    if (!leaving) return;
-    if (blockedRemoval.current) blockedRemoval.current();
-    else router.back();
-  }, [leaving]);
-
+  const isEvent = initial.kind === ActivityKind.EVENT;
+  // What the sheet's copy calls the activity; a routine reads as a task.
   const noun = isEvent ? 'event' : 'task';
+  // Editing compares the draft against the values the sheet opened with. Completion stays on the capsule's check
+  // ring; a stored tick needs no write back, because the comparison ignores ticks.
+  const [saved] = useState(initial);
+  const [draft, setDraft] = useState(initial);
+  // Set once saving, deleting or discarding is done, so leaving skips the unsaved-changes question.
+  const [leaving, setLeaving] = useState(false);
+  // The last start the sheet held, so a task gone Anytime can pick its time up again.
+  const [lastStart, setLastStart] = useState<MinutesOfDay | null>(initial.start);
+  const dirty = isNew ? newDraftChanged(saved, draft) : draftChanged(saved, draft);
+  const change = (changes: Partial<ActivityInput>) => setDraft((current) => ({ ...current, ...changes }));
+  // Each picker sheet sends its committed value back here.
+  useEffect(
+    () =>
+      subscribePick((result: PickResult) => {
+        if (result.kind === 'date') change({ date: result.date });
+        if (result.kind === 'time') {
+          if (result.start !== null) setLastStart(result.start);
+          change({ start: result.start, durationMinutes: result.durationMinutes });
+        }
+        // null keeps a repeat the picker cannot represent untouched; empty means one-time.
+        if (result.kind === 'repeat' && result.weekdays) change(repeatForWeekdays(result.weekdays));
+        if (result.kind === 'colour') change({ hue: result.color });
+        if (result.kind === 'icon') change({ icon: result.icon });
+      }),
+    // `change` only uses the stable state setter, so subscribing once is enough.
+    [],
+  );
+
+  // A stored subtask ticks at once, on this date alone, so neither Discard nor a series question touches it.
+  const toggleSubtask = (index: number) => {
+    const { storedId } = tickSubtask({
+      subtasks: draft.subtasks,
+      savedSubtasks: isNew ? [] : saved.subtasks,
+      index,
+    });
+    if (storedId) activityRepository.toggleSubtask(storedId);
+    setDraft((current) => ({
+      ...current,
+      subtasks: tickSubtask({ subtasks: current.subtasks, savedSubtasks: [], index }).subtasks,
+    }));
+  };
 
   const save = async () => {
     const result = validateActivity(draft);
@@ -153,10 +113,14 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
       toast(VALIDATION_MESSAGES[result.reason]);
       return;
     }
-    // A change to what a repeating activity's dates share asks where it goes; anything else is this date only.
+    // A change to what a repeating task's dates share asks where it goes; anything else is this date only.
     let scope: EditScope = EditScope.THIS;
     if (activityId && saved.seriesId && templateChanged(saved, result.value)) {
-      const asked = await askScope({ action: ScopeAction.UPDATE, summary: changeSummary(saved, result.value), noun });
+      const asked = await askScope({
+        action: ScopeAction.UPDATE,
+        summary: changeSummary(saved, result.value),
+        noun,
+      });
       if (!asked) return;
       scope = asked;
     }
@@ -168,41 +132,6 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
     setLeaving(true);
   };
 
-  const toggleDone = () => {
-    if (!activityId) return;
-    const toggled = activityRepository.toggleDone(activityId);
-    setSaved((current) => ({
-      ...current,
-      done: toggled.done,
-      subtasks: withTicks(current.subtasks, toggled.subtasks),
-    }));
-    setDraft((current) => ({
-      ...current,
-      done: toggled.done,
-      subtasks: withTicks(current.subtasks, toggled.subtasks),
-    }));
-    toast(toggled.done ? `Done · ${toggled.title}` : 'Marked as not done');
-  };
-
-  const toggleSubtask = (index: number) => {
-    const subtask = draft.subtasks[index];
-    if (!subtask) return;
-    const flip = (list: ActivityInput['subtasks']) =>
-      list.map((item) => (item.id === subtask.id ? { ...item, done: !item.done } : item));
-    // A subtask that is already saved ticks at once; a new one waits for Save with the rest.
-    const isSaved = activityId !== null && saved.subtasks.some((item) => item.id === subtask.id);
-    if (isSaved && subtask.id) {
-      activityRepository.toggleSubtask(subtask.id);
-      setSaved((current) => ({ ...current, subtasks: flip(current.subtasks) }));
-    }
-    setDraft((current) => ({
-      ...current,
-      subtasks: isSaved
-        ? flip(current.subtasks)
-        : current.subtasks.map((item, i) => (i === index ? { ...item, done: !item.done } : item)),
-    }));
-  };
-
   const removeWith = (scope: EditScope) => {
     if (!activityId) return;
     activityRepository.remove(activityId, scope);
@@ -212,173 +141,111 @@ export function ActivitySheet({ initial, activityId, today }: ActivitySheetProps
 
   const remove = async () => {
     if (!activityId) return;
+    // Deleting a repeating activity asks which dates it takes; a one-off gets one plain question.
     if (saved.seriesId) {
       const scope = await askScope({ action: ScopeAction.DELETE, noun });
       if (scope) removeWith(scope);
       return;
     }
-    Alert.alert(`Delete “${saved.title}”?`, 'This can’t be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: `Delete ${noun}`, style: 'destructive', onPress: () => removeWith(EditScope.THIS) },
-    ]);
+    showDialog({
+      title: `Delete “${saved.title}”?`,
+      message: 'This can’t be undone.',
+      buttons: [
+        { text: 'Cancel', style: 'cancel' },
+        { text: `Delete ${noun}`, style: 'destructive', onPress: () => removeWith(EditScope.THIS) },
+      ],
+    });
   };
 
-  const relative = formatRelativeDate(draft.date, today);
-  const short = formatShortDate(draft.date);
-  const time = timeRow(draft);
-  const showSave = isNew || dirty;
+  // Replaces this sheet with an unsaved copy.
+  const duplicate = () => {
+    if (activityId) router.replace({ pathname: '/activity/new', params: { from: activityId } });
+  };
+  // Duplicate copies the stored task, so it waits for unsaved changes.
+  const moreMenu: IconButtonMenu | undefined = isNew
+    ? undefined
+    : {
+        title: dirty ? 'Save changes to duplicate' : undefined,
+        items: [
+          { label: 'Duplicate', icon: 'copy', disabled: dirty, onPress: duplicate },
+          { label: `Delete ${noun}`, icon: 'trash', destructive: true, onPress: remove },
+        ],
+      };
 
   return (
-    <View className="flex-1 bg-surface">
-      <SheetHeader
-        draft={draft}
-        isNew={isNew}
-        onClose={() => router.back()}
-        onChangeTitle={(title) => change({ title })}
-        onToggleDone={toggleDone}
-        onOpenColour={() => openPanel(Panel.COLOUR)}
-        onDelete={remove}
-      />
-      {/* Native form sheets lay out a direct ScrollView child specially; wrapping it keeps the header in place. */}
-      <View collapsable={false} className="flex-1">
-        <ScrollView
-          className="flex-1"
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          // Dragging the content down closes the keyboard, which brings Save back.
-          keyboardDismissMode="interactive"
-          contentContainerClassName="gap-3 px-page pt-5 pb-32"
-        >
-          <Card>
-            <Row
-              first
-              icon="calendar"
-              hue={draft.hue}
-              value={short}
-              hint={relative === short ? undefined : relative}
-              accessibilityLabel={`Date, ${relative === short ? short : `${relative}, ${short}`}`}
-              onPress={() => openPanel(Panel.DATE)}
-            />
-            <Row
-              icon="clock"
-              hue={draft.hue}
-              value={time.value}
-              hint={time.hint}
-              accessibilityLabel={`Time, ${time.value}${time.hint ? `, ${time.hint}` : ''}`}
-              onPress={() => draft.start !== null && openPanel(Panel.TIME)}
-            />
-          </Card>
-          <View className="flex-row flex-wrap gap-2">
-            <Pill
-              icon="repeat"
-              label={REPEAT_LABEL[draft.repeat]}
-              accessibilityLabel={`Repeat: ${draft.repeat === 'never' ? 'once' : REPEAT_LABEL[draft.repeat]}`}
-              onPress={() => openPanel(Panel.REPEAT)}
-            />
-            {isEvent && (
-              <Pill
-                icon="pin"
-                label={draft.location || 'Location'}
-                accessibilityLabel={`Location${draft.location ? `: ${draft.location}` : ''}`}
-                onPress={() => openPanel(Panel.LOCATION)}
-              />
-            )}
-            <Pill
-              icon="spark"
-              swatch={draft.hue}
-              label="Colour"
-              accessibilityLabel={`Colour and icon: ${colourName(draft.hue)}`}
-              onPress={() => openPanel(Panel.COLOUR)}
-            />
-          </View>
-          <SubtasksNotesCard
+    <SpineSheet
+      title={`${isNew ? 'New' : 'Edit'} ${noun}`}
+      moreMenu={moreMenu}
+      // A new task always has the check, so an untouched duplicate can be saved.
+      onConfirm={isNew || dirty ? save : undefined}
+      confirmDisabled={!validateActivity(draft).ok}
+      confirmLabel={isNew ? `Add ${noun}` : 'Save changes'}
+      dirty={dirty}
+      discardMenu={
+        isNew
+          ? { title: `Discard this ${noun}?`, action: `Discard ${noun}` }
+          : { title: 'Discard your changes?', action: 'Discard changes' }
+      }
+      leaving={leaving}
+      onLeave={() => setLeaving(true)}
+    >
+      {(onFieldFocus) => (
+        <>
+          <IdentityRow
             hue={draft.hue}
-            showSubtasks={!isEvent}
-            subtasks={draft.subtasks}
-            notes={draft.notes}
-            onChangeSubtasks={(subtasks) => change({ subtasks })}
-            onToggleSubtask={toggleSubtask}
-            onChangeNotes={(notes) => change({ notes })}
+            icon={draft.icon}
+            title={draft.title}
+            placeholder={isEvent ? 'Event name' : 'What do you want to do?'}
+            onChangeTitle={(title) => change({ title })}
           />
-          {!isNew && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={remove}
-              className="mt-3 h-14 items-center justify-center rounded-card bg-card active:opacity-70"
-            >
-              <Text className="type-body font-sans-semibold text-danger">
-                {isEvent ? 'Delete event' : 'Delete task'}
-              </Text>
-            </Pressable>
+          <IconRow
+            choices={TASK_ICON_ROW}
+            icon={draft.icon}
+            hue={draft.hue}
+            onPick={(icon) => change({ icon })}
+            onOpenPicker={() =>
+              openPicker('/activity/pick-icon', { color: draft.hue, icon: draft.icon, title: draft.title })
+            }
+          />
+          <WhenCard
+            draft={draft}
+            today={today}
+            onPressDate={() => openPicker('/activity/pick-date', { date: draft.date, today })}
+            onPressTime={() =>
+              openPicker('/activity/pick-time', {
+                start: draft.start,
+                durationMinutes: draft.durationMinutes,
+                fallbackStart: lastStart ?? DEFAULT_START,
+              })
+            }
+            onPressRepeat={() => openPicker('/activity/pick-repeat', draft)}
+          />
+          <ColourRow
+            hue={draft.hue}
+            onSelect={(hue) => change({ hue })}
+            onOpenCustom={() => openPicker('/activity/pick-colour', { color: draft.hue, icon: draft.icon })}
+          />
+          {isEvent ? (
+            <LocationSection
+              location={draft.location}
+              onChangeLocation={(location) => change({ location })}
+              onFieldFocus={onFieldFocus}
+            />
+          ) : (
+            <ChecklistSection
+              title="Subtasks"
+              itemName="Subtask"
+              addLabel="Add subtask"
+              hue={draft.hue}
+              items={draft.subtasks}
+              onChangeItems={(subtasks) => change({ subtasks })}
+              onToggleItem={toggleSubtask}
+              onFieldFocus={onFieldFocus}
+            />
           )}
-        </ScrollView>
-      </View>
-      {showSave && (
-        <Animated.View
-          entering={isNew ? undefined : SlideInDown}
-          exiting={SlideOutDown}
-          pointerEvents="box-none"
-          style={saveLift}
-          className="absolute inset-x-0 bottom-0 px-page"
-        >
-          <Button disabled={draft.title.trim() === ''} onPress={save}>
-            {primaryLabel(draft, isNew)}
-          </Button>
-        </Animated.View>
+          <NotesSection notes={draft.notes} onChangeNotes={(notes) => change({ notes })} onFieldFocus={onFieldFocus} />
+        </>
       )}
-      {panels.map((panel) => (
-        <SubSheet key={panel} onClose={closePanel}>
-          {panel === Panel.DATE && (
-            <DateSheet
-              date={draft.date}
-              today={today}
-              onPick={(date) => {
-                change({ date });
-                closePanel();
-              }}
-              onClose={closePanel}
-            />
-          )}
-          {panel === Panel.TIME && draft.start !== null && (
-            <TimeSheet
-              timing={{ start: draft.start, durationMinutes: draft.durationMinutes }}
-              onChange={change}
-              onClose={closePanel}
-            />
-          )}
-          {panel === Panel.REPEAT && (
-            <RepeatSheet value={draft.repeat} onChange={(repeat) => change({ repeat })} onClose={closePanel} />
-          )}
-          {panel === Panel.COLOUR && (
-            <ColourIconSheet
-              color={draft.hue}
-              icon={draft.icon}
-              title={draft.title}
-              onChange={change}
-              onCustom={() => openPanel(Panel.CUSTOM_COLOUR)}
-              onClose={closePanel}
-            />
-          )}
-          {panel === Panel.CUSTOM_COLOUR && (
-            <CustomColourSheet
-              color={draft.hue}
-              icon={draft.icon}
-              onChange={(hue) => change({ hue })}
-              onClose={closePanel}
-            />
-          )}
-          {panel === Panel.LOCATION && (
-            <LocationSheet
-              value={draft.location}
-              onDone={(location) => {
-                change({ location });
-                closePanel();
-              }}
-              onClose={closePanel}
-            />
-          )}
-        </SubSheet>
-      ))}
-    </View>
+    </SpineSheet>
   );
 }

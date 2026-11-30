@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { activityRepository } from '@/data/activity-store';
 import { selectedDateOr } from '@/features/plan/plan-state';
-import { TaskSheet } from '@/features/activity-sheet/task-sheet';
+import { ActivitySheet } from '@/features/activity-sheet/activity-sheet';
 
 const ENTRY_POINTS: ReadonlySet<string> = new Set(Object.values(EntryPoint));
 
@@ -14,7 +14,7 @@ function optionalNumber(value: string | undefined): number | undefined {
   return Number.isFinite(number) ? number : undefined;
 }
 
-/** The v3 activity sheet for a new task, pre-filled for the entry point it was opened from, or a copy (`from`). */
+/** The activity sheet for a new task, pre-filled for the entry point it was opened from, or a copy (`from`). */
 export default function NewActivityRoute() {
   const params = useLocalSearchParams<{ entry?: string; start?: string; duration?: string; from?: string }>();
   const [setup] = useState(() => {
@@ -35,5 +35,5 @@ export default function NewActivityRoute() {
     });
     return { today, initial };
   });
-  return <TaskSheet initial={setup.initial} today={setup.today} activityId={null} />;
+  return <ActivitySheet initial={setup.initial} today={setup.today} activityId={null} />;
 }

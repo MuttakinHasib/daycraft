@@ -19,7 +19,7 @@ export function DrawnButtonGroup({ buttons }: ButtonGroupProps) {
             onPress={button.onPress}
           />
         ) : (
-          <TextButton key={button.label} label={button.label} onPress={button.onPress} />
+          <TextButton key={button.label} label={button.label} size={IconButtonSize.LG} onPress={button.onPress} />
         ),
       )}
     </View>

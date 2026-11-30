@@ -1,7 +1,5 @@
 import { Pressable, Text } from 'react-native';
 
-import { withOpacity } from '@daycraft/design-tokens';
-
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
@@ -12,7 +10,10 @@ import { Icon } from './icon';
 // The motion table's press scale: the primary presses less deep (0.98) than the rest (0.96).
 const PRESS_SCALE = { primary: 0.98, secondary: 0.96 } as const;
 
-/** The sheet CTA drawn as Liquid Glass (ADR-0010): accent-tinted veil on primary, neutral on secondary. */
+/**
+ * The sheet CTA drawn as Liquid Glass (ADR-0010): solid accent on primary, a neutral veil on secondary. Nothing is
+ * blurred inside a button, so a see-through accent would only dull it beside the other accent buttons.
+ */
 export function Button(props: ButtonProps) {
   const { variant = ButtonVariant.PRIMARY, size = ButtonSize.LG, icon, disabled = false, onPress, children } = props;
   const colors = useThemeColors();
@@ -31,7 +32,7 @@ export function Button(props: ButtonProps) {
     >
       <DrawnGlass
         radius="full"
-        veilColor={isPrimary ? withOpacity(colors.accent, 0.9) : undefined}
+        veilColor={isPrimary ? colors.accent : undefined}
         className="h-full w-full flex-row items-center justify-center gap-2"
       >
         {icon && <Icon name={icon} size={18} colorClassName={textColor} />}
