@@ -44,7 +44,7 @@ Pure rules (types, calculations, no React) live in `@daycraft/domain` (`packages
   - timeline layout (`layoutDay`, `mapTimeToY`, gap detection);
   - next free slot;
   - snapping and clamping;
-  - habit streaks and weekly counts;
+  - habit due days, check-in counts, streaks, completion %, heatmap cells and the habit reminders that should be pending;
   - progress calculations;
   - recurrence expansion;
   - formatting of times, durations and relative dates.
@@ -58,6 +58,18 @@ Pure rules (types, calculations, no React) live in `@daycraft/domain` (`packages
 - **Selected date** (shared by Today, Calendar and the month picker): the one piece of cross-screen client state. Keep it in a small context or a route param. Do not adopt a state library for it alone.
 - **Persistent data** (activities, habits, routines, …): behind `src/data/` repositories, exposed through feature hooks. Until D2 is decided, an in-memory store seeded from fixtures (the prototype's sample day) is acceptable for UI work. Mark it clearly as temporary.
 - **Optimistic updates:** completing, moving and resizing must update the UI immediately and roll back with an error toast if persistence fails.
+
+## Local notifications
+
+Focus's end and habit reminders share one app-wide list of pending notifications, which iOS caps at 64.
+
+- One handler, `features/notifications/notification-handler.ts`, decides how every notification shows while the app runs. Add cases there; never call `setNotificationHandler` anywhere else.
+- Each device module (`features/focus/focus-notification.ts`, `features/habits/habit-reminder-notification.ts`) cancels only what it created, found by its data (Focus) or identifier prefix (`habit-reminder:`). Never call `cancelAllScheduledNotificationsAsync`.
+- What should be pending is a domain rule (`focusEndNotificationAt`, `pendingHabitReminders`); the habit limit leaves Focus its one slot. Habit reminders are rebuilt after every habit repository write and on each return to the foreground (`habit-reminder-sync.ts`).
+
+## Rendering and the React Compiler
+
+The compiler is on, so a value computed during render from nothing reactive is computed once for as long as the component is mounted. Read state that lives outside React (key-value storage, a module variable) through a hook that subscribes to it, as `useHasOnboarded` does, not by calling the getter in a component body.
 
 ## Dates and time
 

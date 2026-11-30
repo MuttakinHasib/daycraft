@@ -24,7 +24,8 @@ Short, past tense or state, with a middle dot `·` separating the object. No exc
 | Edit                  | `Saved · Today, 2:30 PM`                                                   |
 | Move / resize         | `Moved to 11:15 AM–12:15 PM` · `Now 1 hr 15 min · ends 12:45 PM`           |
 | Delete                | `Deleted · {title}` (Proposed: with **Undo**, see D5)                      |
-| Habit                 | `{name} · checked in` / `{name} · unchecked`                               |
+| Habit check-in (Plan's row only) | `{name} · checked in` / `{name} · unchecked` · count: `{name} · 5 of 8` |
+| Habit save and delete | `Habit added · tap it to check in` · `Habit saved` · `Deleted · {name}`    |
 | Goal                  | `Goal added` · `Goal saved` · `Milestone reached · {title}`                |
 | Routine added         | `{routine} added · 7:30–8:15 PM`                                           |
 | Capture               | `Captured to Inbox`                                                        |
@@ -66,7 +67,8 @@ Toast behavior:
   - **Time sheet:** a **Starts** wheel (hour, minute in 5-minute steps, AM/PM) and a **Duration** wheel (hours 0–12, minutes in 5-minute steps), both on `card` with the selection band in `raised`; fixed preset chips 15m 30m 45m 1h 1h 30m 2h; **Done**. Tasks also get the Timeline / Anytime switch here when Anytime is available.
   - **Alert sheet:** None / At start / 5 min before / 15 min before / 1 hr before (one alert for now); picking one closes the sheet.
   - **On the desktop** the activity sheet is the right-hand panel and its small sheets are popovers; the rules are the same.
-  - **New habit / New routine / Month picker:** plain header (title in `heading` + close).
+  - **New routine / Month picker:** plain header (title in `heading` + close).
+  - **New habit / Edit habit:** follow the phone's [habit sheet](../../../mobile/docs/product/interaction-patterns.md#sheets), with the confirm check in its header: name with its icon and color, **Once a day** or **Count** (times per day, 2 to 20), a Repeat row (Every day by default; no Never, and at least one day), an optional reminder, and the color row.
   - **New goal / Edit goal:** follow the phone's goal sheet, with the confirm check in its header ([mobile navigation](../../../mobile/docs/product/navigation-and-modules.md#goal-sheet)).
 ### Activity sheet, Structured-style controls (decided 2026-11-19)
 
@@ -99,7 +101,7 @@ The design canvas replaces the bottom primary button of every form sheet and dra
 
 - Check rings toggle (`checkbox` role). Completing an activity **also completes all its subtasks**. Uncompleting leaves subtasks as they are.
 - Subtasks toggle individually in the activity sheet, saved at once.
-- Habits toggle per date. Future dates are blocked (see the habit toast in [timeline-guide](timeline-guide.md#12-date-navigation)).
+- A once-a-day habit toggles per date. Each click on a count habit adds one until its Count is reached, and one on a full one does nothing. Future dates are blocked (see the habit toast in [timeline-guide](timeline-guide.md#12-date-navigation)). Deleting a habit asks "Delete “{name}”? This can't be undone." and keeps its check-ins.
 - Done items: struck through, muted, and kept in place (not hidden) on the timeline. Tasks' Done filter lists them.
 
 ## Creating

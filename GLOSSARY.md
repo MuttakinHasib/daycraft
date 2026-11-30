@@ -78,7 +78,7 @@ A recurring behavior that is due on its Repeat weekdays (at least one), with a c
 _Avoid_: streak (the streak is derived)
 
 **Check-in**:
-A habit's record for one date: done, or for a count habit how many times so far. Only a day that reaches the full Count is done, and a past day keeps the Count it needed then.
+A habit's record for one date: done, or for a count habit how many times so far. Only a day that reaches the full Count is done. A past day with a check-in keeps the Count it needed then; today takes a changed Count at once.
 
 **Count**:
 How many times in one day a count habit must be done: 2 to 20.
@@ -111,10 +111,10 @@ The run of consecutive due days on which a habit was done. A day outside its Rep
 The longest Streak one habit has ever had.
 
 **Best streak**:
-The highest current Streak among all habits.
+The highest current Streak among the habits that haven't been deleted.
 
 **Daily progress**:
-Completed activities plus done habits, divided by the activities plus habits due on the date. Derived.
+Completed scheduled activities plus done habits, divided by the scheduled activities plus habits due on the date. Derived.
 
 **Focus session**:
 A timed run of attention on one activity, or on none, recorded once when it ends. Started from Focus itself.

@@ -56,6 +56,15 @@ Entry: first tab. File: `screens/phone/dark/plan.png` (v2 prototype render; v3 c
   dots = activity, selected day = accent pill).
 - **Habit strip**: today's habits as one-tap chips above the timeline — tap = check
   in (count habits show `5/8` and fill at target).
+  **Where the phone app differs from [plan.png](screens/phone/dark/plan.png):** the
+  strip follows Plan's date and holds only the habits due on it, plus habits deleted
+  since, dimmed and read-only, on dates they existed and were due. **+ Habit** stays
+  when nothing is due. A once-a-day tap checks in or out; a count tap adds one and does
+  nothing once full. A count circle shows `5/8` in place of its icon until the day is
+  full (the export has no count habit). A pending circle's dashed edge is the habit's
+  color at full strength, mixed toward the text color until it reads, not the export's
+  fainter edge. A future date toasts instead of checking in. Like the rest of Plan's
+  panel, it has no grabber.
 - **Timeline**: blocks on hour lines, now line, free-gap chips ("1h 15m free before
   Journal and reflect" with **Add task**), tap an empty hour to plan.
 - **Tab bar** + FAB.
@@ -80,7 +89,8 @@ circle · centred `New {type}` · filled accent check — the confirm; there is 
 bottom CTA) → **identity row** (hue tile + name, a live preview) → **ICON** row
 (type-flavored set + dashed More) → type-specific cards → **COLOR** (9 presets +
 dashed "+"). Tasks and events carry a **Repeat** row in WHEN (default Never);
-habits carry their schedule as weekday toggles — three flavors of the same
+in the export, habits carry their schedule as weekday toggles (the app gives them a
+Repeat row too) — flavors of the same
 "when does this come back?" question. Tasks end with **SUBTASKS** (a card of
 subtask rows — open ring or filled check tile, hairlines between, an "Add
 subtask" row) and a **NOTES** field after COLOR. Editing an existing activity
@@ -91,7 +101,7 @@ with a **⋯** menu in the header (**Duplicate**, **Delete task**) in place of t
 |---|---|---|
 | Create task | [sheet-new-task.png](screens/phone/dark/sheet-new-task.png) | **WHEN**: Date + Time (`11:30 AM → 12:30 PM · 1 hr`, defaults to the next free slot) + **Repeat** (summary + day toggles drawer — completing a repeating task schedules its next occurrence). Duration is *derived from the end time* — there are no duration presets anymore |
 | Create event | [sheet-new-event.png](screens/phone/dark/sheet-new-event.png) | **WHEN**: Date + fixed time range + **Repeat** (e.g. `Weekly · Tue` — the event recurs on schedule). **WHERE**: location or link (Google Meet) |
-| Create habit | [sheet-new-habit.png](screens/phone/dark/sheet-new-habit.png) | **CHECK-IN TYPE**: `Once a day` or `Count` → **times per day** stepper ("each tap adds one · the day completes at 8"). **REPEATS**: weekday toggles + streak rule ("streak counts every scheduled day done in a row"). **REMINDER** |
+| Create habit | [sheet-new-habit.png](screens/phone/dark/sheet-new-habit.png) | **CHECK-IN TYPE**: `Once a day` or `Count` → **times per day** stepper ("each tap adds one · the day completes at 8"). **REPEATS**: weekday toggles + streak rule ("streak counts every scheduled day done in a row"). **REMINDER**. The app differs, see [below](#where-the-habit-sheet-differs-from-its-export) |
 | Create goal | [sheet-new-goal.png](screens/phone/dark/sheet-new-goal.png) | **TARGET DATE** ("By" and "None" until a day is picked; the date drawer can clear it). **MILESTONES**: typed inline, round marks, then an add row. **NOTES** after COLOR, which the export leaves out. Unlike the export, the app draws a × on each milestone, rings the chosen color in its own hue and has no grabber. Editing reuses the sheet, with a **⋯** menu (**Delete goal**) |
 
 **Time drawer** ([sheet-time-picker.png](screens/phone/dark/sheet-time-picker.png)):
@@ -107,6 +117,24 @@ predates its removal), a glass hairline over seven **day toggles** (tap to selec
 one-time) and quick preset chips (Never / Every day / Weekdays / Weekends) that set
 the circles. The sheet row mirrors the summary.
 
+### Where the habit sheet differs from its export
+
+- **Repeat** is a row that opens the task's Repeat drawer, in place of the inline
+  weekday toggles. There is no REPEATS label and no streak line. A new habit starts as
+  **Every day**; for a habit the drawer has no **Never**, and its check is unavailable
+  while no day is selected.
+- **Reminder** shares the Repeat row's card, with no REMINDER label. It is **Off** by
+  default (the export shows 9:00 AM set). Its drawer, which has no export, is one
+  time on native wheels, opening on 9:00 AM, with **Turn off** once a time is set.
+  While notifications are off, a line under the card says so.
+- **ICON** row: leaf, drop, book, dumbbell, moon, wind, coffee and More (the export's
+  flame and brain are not activity icons). An icon suggested by the name takes the
+  last place; only a tap picks it.
+- A new habit starts as **Once a day** (the export shows Count at 8); Count starts
+  at 2 and runs to 20.
+- It is the app's task and goal sheet: no grabber. Editing shows the check after a
+  change and has a **⋯** menu (**Delete habit**).
+
 **Color drawer** ([sheet-color-picker.png](screens/phone/dark/sheet-color-picker.png)):
 opened from the "+" swatch. Hue spectrum slider + darkness slider (black → hue),
 resolved hex beside the title, **Presets** grid (the 9 system hues) with a live icon
@@ -115,17 +143,55 @@ preview; the check in the header commits.
 Routine and Capture reuse the same spine (screens pending). Custom duration lives
 inside the time pick (any end time is allowed); nothing is preset-locked.
 
-## 4 · Habits tab — check-ins and streaks
+## 4 · Habits tab — check-ins and history
+
+This section describes what the phone app is built to do (2026-11-30; on-device testing
+is pending). The full screen specs are in
+[mobile navigation](../../../apps/mobile/docs/product/navigation-and-modules.md#habits).
+
+```
+Habits tab ── check ring = check in (count: add one) for the selected day
+     ├─ rest of a row ──→ Habit detail ── check in, − / + · edit → habit sheet · ⋯ → Delete habit
+     ├─ New habit row (or +) → habit sheet
+     └─ day in the week strip or month picker → the same tab on that day
+```
 
 Entry: Habits tab. File: [habits.png](screens/phone/dark/habits.png)
 
-- **TODAY · 3 OF 5 DONE**: one row per habit — hue tile (solid = checked in, tint =
-  pending), streak flame count, and a tap-anywhere check ring (count habits fill at
-  target). Ghost row **New habit** → Create habit sheet.
-- **THIS WEEK**: rhythm grid — 7 day columns × per-habit hue dots; missed days are
-  dark gray, future days empty, today's letter accented. Footer: "Best streak:
-  Read · 21 days".
-- Header ring shows habit completion (60% = 3 of 5).
+- **TODAY · 3 OF 5 DONE**: one row per habit due on the selected day — hue tile (solid
+  = done, dashed tint = pending), name, streak flame and a check ring (count habits'
+  rings fill). A dashed **New habit** row follows → habit sheet.
+- **NOT TODAY**: the habits not due that day, with no ring.
+- **CONSISTENCY**: a heatmap of all habits and "Best streak: Read · 21 days".
+- Header: the selected date, "Tuesday · Today · 3 of 5 habits done", the habit ring
+  (60% = 3 of 5) and the week strip.
+
+**Habit detail** (no export; it follows Goal detail): pushed, tab bar stays. Back, edit
+and ⋯ (**Delete habit**); icon, name, "Weekdays · Reminder 8:00 AM"; a check-in card
+naming its day (none on a day off or a future day); **PROGRESS** tiles (current streak,
+longest streak, completion over the last 16 weeks); **HISTORY**, the habit's heatmap.
+
+**Where the app differs from the export.**
+
+- The panel has no grabber, and the week strip has no dots (their row keeps its height).
+- The **Consistency** heatmap replaces the **THIS WEEK** dot grid: weekdays as rows,
+  weeks starting on Sunday (the heatmap reference image from the design discussion
+  starts on Saturday), 16 weeks visible and older ones a swipe away, no month labels or
+  legend, and no flame beside **Best streak**. It comes after **Not today**, doesn't
+  follow the selected day, and the Best streak line hides when every streak is zero.
+- Only the ring checks in; a tap anywhere else on a row opens Habit detail.
+- Picking a day stays on the tab, and leaving the tab returns it to today. On another
+  day a **Today** chip shows and the label names that day. Future days, and habits
+  deleted since, are read-only.
+- A pending tile's dashed edge is the habit's color at full strength, mixed toward the
+  text color until it reads.
+- **Not today**, the empty state ("No habits yet.") and the day with nothing due are
+  not in the export.
+- The More tab has no badge, as elsewhere in the app. The export is dark only; light
+  mode uses the theme tokens.
+
+Onboarding's Habits step is unchanged: its presets are saved as once-a-day, every-day
+habits.
 
 ## 5 · Goals tab → Goal detail
 

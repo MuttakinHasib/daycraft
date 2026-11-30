@@ -49,7 +49,7 @@ Use `react-native-safe-area-context`. Uniwind receives insets through `Uniwind.u
 | Header (hue band) | 16 top, 20 sides, 24 bottom; 40pt translucent buttons; 56pt icon circle (detail: 56×72 capsule); title input `type-heading` in white |
 | Body | 20 sides; 16–20 top; section gap 24 (editor) or 16 (detail) |
 | Footer | 12 top, 20 sides, 32 bottom; hairline top border; delete icon button 52 + primary button |
-| Height | editor ≈ 94% of the screen (792 on 844); habit/routine 700; detail/month: content height, max ≈ 95% |
+| Height | editor ≈ 94% of the screen (792 on 844); routine 700; detail/month: content height, max ≈ 95%. The task, habit and goal sheets: content height up to 94% ([interaction patterns](../product/interaction-patterns.md#sheets)) |
 
 ## Component dimensions
 

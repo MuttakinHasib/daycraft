@@ -10,9 +10,9 @@ The **Onboarding flow**, the **Habits tab**, and the **create sheets and pickers
 
 | Path | What |
 |---|---|
-| `flows.md` | **Screen guide & flows (v3)**: navigation model, onboarding steps, add menu → create system, time/color drawers, habits and goals flows, interaction rules |
+| `flows.md` | **Screen guide & flows (v3)**: navigation model, onboarding steps, add menu → create system, time/color drawers, habits and goals flows, interaction rules, and where the phone app differs from the exports |
 | `screens/phone/dark/*.png`, `screens/phone/light/*.png` | Every phone screen and sheet, iPhone 390×844 @2x, both themes. Also the content and behavior reference for web modules without a desktop design (decision W5) |
-| `screens/phone/dark/habits-375.png` | Habits tab at 375×812 (narrowest supported width; previous generation) |
+| `screens/phone/dark/habits-375.png` | Habits tab at 375×812 (narrowest supported width; previous generation, no longer what the app builds) |
 | `screens/phone/dark/onboarding-*.png`, `screens/phone/dark/toast.png` | v3 Onboarding flow (7 screens, ready state, toast) — dark only |
 | `screens/phone/dark/sheet-time-picker.png`, `sheet-color-picker.png` | v3 pickers: start → end time wheels; color drawer with hue/darkness sliders |
 | `screens/desktop/today-1440-dark.png`, `today-1440-light.png` | Desktop Plan at 1440 (full page) |
@@ -32,8 +32,8 @@ The **Onboarding flow**, the **Habits tab**, and the **create sheets and pickers
 
 | Name | Shows |
 |---|---|
-| `plan` | Plan tab: date header, week strip, progress ring, habit row, timeline (active block at 10:40, done blocks, free-time hints), tab bar with center + |
-| `habits` | Habits tab (v3): Today one-tap check-ins with hue rings and streaks, weekly rhythm grid, best streak, Habits tab active |
+| `plan` | Plan tab: date header, week strip, progress ring, habit row, timeline (active block at 10:40, done blocks, free-time hints), tab bar with center + (the app's habit row shows only the habits due that day and counts such as `5/8`; see [flows](flows.md#2--plan-tab--the-daily-timeline)) |
+| `habits` | Habits tab (v3): Today one-tap check-ins with hue rings and streaks, weekly rhythm grid, best streak, Habits tab active (the app has no grabber or strip dots, shows a **Consistency** heatmap instead of the grid, opens a detail screen from a row, and lists **Not today**; see [flows](flows.md#4--habits-tab--check-ins-and-history)) |
 | `goals` | Goals tab (v3): active goal cards with hue identity, target date, linked-task count, milestone progress bars, next milestone, someday list, Goals tab active (the app has no task counts yet; see [flows](flows.md#5--goals-tab--goal-detail)) |
 | `more` | More tab: Inbox, Upcoming, All tasks / Routines, Projects / Focus, Journal / Appearance |
 | `inbox` | More → Inbox: capture field, unsorted items with Plan chips |
@@ -48,7 +48,7 @@ The **Onboarding flow**, the **Habits tab**, and the **create sheets and pickers
 | `sheet-new-task` | Create task sheet (v3, Liquid Glass): icon picker, When (date, start → end with derived duration), color presets + custom color, subtasks card and notes; confirm check in the header |
 | `sheet-edit-task` | Edit task sheet (v3, Liquid Glass): the same sheet filled in — done subtask, notes — with a Delete task danger row and the header check (the app has since moved Delete into a header ⋯ menu) |
 | `sheet-new-event` | Create event sheet (v3, Liquid Glass): icon picker, When (date + time range), Where, color presets; confirm check in the header |
-| `sheet-new-habit` | Create habit sheet (v3, Liquid Glass): icon picker, check-in type (once a day / count × per day), repeats with streak rule, reminder, color presets; confirm check in the header |
+| `sheet-new-habit` | Create habit sheet (v3, Liquid Glass): icon picker, check-in type (once a day / count × per day), repeats with streak rule, reminder, color presets; confirm check in the header (the app has a Repeat row and drawer instead of the weekday toggles, a reminder that is off by default and a different icon row; see [flows](flows.md#where-the-habit-sheet-differs-from-its-export)) |
 | `sheet-new-goal` | Create goal sheet (v3, Liquid Glass): icon picker, target date, milestones, color presets; confirm check in the header (the app adds Notes after the colors) |
 | `sheet-new-routine` | New routine sheet (previous generation) |
 | `sheet-time-picker` | Time drawer over Create task (v3, Liquid Glass): start → end wheels in a selection pill; confirm check in the drawer header (the screenshot still shows the since-removed duration chip) |

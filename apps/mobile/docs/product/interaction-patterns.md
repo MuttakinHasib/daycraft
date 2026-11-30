@@ -24,7 +24,8 @@ Short, past tense or state, with a middle dot `·` separating the object. No exc
 | Edit                  | `Saved · Today, 2:30 PM`                                                   |
 | Move / resize         | `Moved to 11:15 AM–12:15 PM` · `Now 1 hr 15 min · ends 12:45 PM`           |
 | Delete                | `Deleted · {title}` (Proposed: with **Undo**, see D5)                      |
-| Habit                 | `{name} · checked in` / `{name} · unchecked` · count: `{name} · 5 of 8`  |
+| Habit check-in (Plan's row only; the Habits tab and Habit detail show no toast) | `{name} · checked in` / `{name} · unchecked` · count: `{name} · 5 of 8` |
+| Habit sheet and delete | `Habit added · tap it to check in` · `Habit saved` · `Deleted · {name}`  |
 | Goal                  | `Goal added` · `Goal saved` · `Milestone reached · {title}`                |
 | Routine added         | `{routine} added · 7:30–8:15 PM`                                           |
 | Capture               | `Captured to Inbox`                                                        |
@@ -59,7 +60,7 @@ Toast behavior:
     - **Rows card** (`card`, 22 radius, 56pt rows, 22pt icons in the activity hue, value, muted hint, chevron):
       - Date: "Tue, Nov 17" · "Today" / "Tomorrow" / "Yesterday" → the **Date sheet**;
       - Time: "9:30–11:30 AM" · "2 hr" → the **Time sheet**;
-      - Alert: "1 alert" · "At start" → the **Alert sheet**. Hidden until notifications exist: a setting that never fires would mislead.
+      - Alert: "1 alert" · "At start" → the **Alert sheet**. Hidden until activity alerts exist: a setting that never fires would mislead.
     - **Pills** (48pt, `card`): Repeat (Never / Every day / Weekdays / Every week), Priority (tasks), Colour (hue and icon). Events show Location instead of Priority. Each opens its own small sheet. Until repeating activities are built, Repeat shows its value and does not open. Labels are not in the sheet; labels already saved on an activity are kept.
     - **Subtasks and notes card:** tickable subtasks, an "Add subtask" field (Return adds the next), a hairline, then the notes field.
     - **Delete task / Delete event:** a full-width `card` button with `danger` text, existing activities only.
@@ -152,7 +153,7 @@ The current canvas replaces the bottom primary button of every form sheet and dr
 ## Destructive actions
 
 - Delete is an icon button in `danger` color, never the primary button.
-- The activity sheet asks before deleting a single activity: "Delete “{title}”? This can't be undone." · **Delete task** · **Cancel** (decided, D5). A repeating activity asks the scope question instead. Habits and goals ask first too. A goal asks "Delete “{title}”? This can't be undone." from Goal detail and from its sheet. Other deletes outside the sheet are immediate with a toast; Undo in the toast stays a proposal for surfaces without a dialog.
+- The activity sheet asks before deleting a single activity: "Delete “{title}”? This can't be undone." · **Delete task** · **Cancel** (decided, D5). A repeating activity asks the scope question instead. Habits and goals ask first too. A habit asks "Delete “{name}”? This can't be undone." from Habit detail and from its sheet; its check-ins are kept. A goal asks "Delete “{title}”? This can't be undone." from Goal detail and from its sheet. Other deletes outside the sheet are immediate with a toast; Undo in the toast stays a proposal for surfaces without a dialog.
 
 ## Copy style
 

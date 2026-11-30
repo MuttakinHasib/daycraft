@@ -19,7 +19,7 @@ They change with the theme. Use them as `bg-*`, `text-*` and `border-*`.
 |---|---|
 | `canvas` | App background behind everything (white in light) |
 | `surface` | Sheets, panels, the Plan timeline panel |
-| `card` | Cards, list groups, habit and goal cards, info blocks. A light-gray fill, no border |
+| `card` | Cards, list groups, habit rows, goal cards, info blocks. A light-gray fill, no border |
 | `sunken` | Chips, segmented track, fields on surface, tags, kanban columns, nav hover |
 | `elevated` | Floating tab bar (dark veil), menus, picker sheets nested over another sheet (mobile) |
 | `raised` | The selected thumb on a `sunken` track (segmented controls). White in light. In dark it is #424242, so the thumb is distinct from the #292929 track; `ink` on it passes 4.5:1 |
@@ -61,7 +61,7 @@ Shares live in `hueTints` and `sheetHeaderTint` (`@daycraft/design-tokens`); cod
 
 | Tint | Where |
 |---|---|
-| 14% | Habit circle, not done |
+| 14% | Habit circle, not done; on the phone also the Habits tab's tile for a habit that isn't done or isn't due |
 | 16% fill / 40% border | Event agenda card |
 | 26% | The agenda card's "Event" tag (text `ink`) |
 | 16% fill (done) / 18% icon circle (not done) | Desktop habit chip |
@@ -72,7 +72,7 @@ Shares live in `hueTints` and `sheetHeaderTint` (`@daycraft/design-tokens`); cod
 | 42% over `surface` | Active capsule base (the part still ahead); the elapsed part is the solid hue |
 | Light: 40% over `canvas`, `ink` text. Dark: the solid hue, `on-hue` text | Activity sheet header band (`sheetHeaderTint`) |
 | 42% | Headline highlight marker |
-| 60% border, dashed | Habit circle, not done |
+| 60% border, dashed | Habit circle, not done. The phone app doesn't use this share: its dashed edge is the full color, mixed toward `ink` until it has 3:1 |
 | `on-hue` at 75% | The 16×3 bar in a capsule's resize grip (`CAPSULE_GRIP_OPACITY`) |
 
 Heatmap cells (`heatmapShades`) sit on `card` with the `check` radius. A filled day takes 45% (under half done), 72% (half or more) or 100% (full) of its color: the habit's, first shaded to 3:1 on `card`, or `success` for all habits together. A missed day is solid `line`, a day off is a `line-strong` outline, and a future day or one before creation draws nothing.

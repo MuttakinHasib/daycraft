@@ -20,6 +20,7 @@ The animated splash, then [onboarding](onboarding.md) on the first run (Plan on 
   - on Routines, the **New routine** sheet.
 - **Sub-screens** of More show a **‹ More** back control (Project detail shows **‹ Projects**).
 - **Goal detail** is pushed inside the Goals tab, so the tab bar stays. Switching tabs keeps it open; tapping the Goals tab again goes back to the list.
+- **Habit detail** is pushed inside the Habits tab the same way. A habit reminder's tap closes it and shows the list.
 - **Focus** is full-screen: the tab bar is hidden. Close (×) returns to Plan.
 - **Sheets** (detail, editor, new habit, new goal, new routine, month picker) slide up over the current screen with a scrim. Tapping the scrim closes them.
 - No screen has top tabs. Segmented controls appear only inside content (All tasks filters, Project List/Board, editor Task/Event).
@@ -32,7 +33,7 @@ Proposed; create the files as the screens are built. Keep route files thin: they
 ```text
 src/app/
   _layout.tsx                 # providers, theme, fonts, root stack, animated splash
-  onboarding.tsx              # first run: intro + setup steps (Habits joins later; see onboarding.md)
+  onboarding.tsx              # first run: intro + setup steps (see onboarding.md)
   (tabs)/
     _layout.tsx               # Plan · Habits · + · Goals · More
     index.tsx                 # Plan (timeline)
@@ -58,7 +59,8 @@ src/app/
   focus/[activityId].tsx      # full-screen modal, on one activity
   activity/new.tsx            # activity sheet, creating (formSheet presentation)
   activity/[activityId].tsx   # activity sheet, opened editable; no separate edit route
-  habit/new.tsx
+  habit/new.tsx               # habit sheet, creating and editing (?id=), transparent modal
+  habit/pick-reminder.tsx     # the habit sheet's reminder drawer
   goal/new.tsx                # goal sheet, creating and editing (?id=), transparent modal
   routine/new.tsx
   month-picker.tsx
@@ -83,6 +85,9 @@ Prefer Expo Router modal / form-sheet presentation for sheets so they get native
 - **Timeline panel:**
   - `surface` background, top corners `radius-sheet` (30) and a top hairline. No grabber: the panel doesn't move.
   - Inside, the **habit row** sits on top: horizontally scrolling 44pt circles 56pt apart, each with an 11pt label below; the last one is "+ Habit".
+    - It holds the habits due on Plan's date, plus habits deleted since, read-only, on dates they existed and were due. The + Habit circle stays when nothing is due. The row is hidden only until onboarding has been saved or skipped.
+    - A circle is dashed and tinted until the day is done, then solid with a check badge. A count habit shows "5/8" in place of its icon until the day is full.
+    - A tap checks a once-a-day habit in or out. On a count habit it adds one, and does nothing once full. A future date toasts instead ([timeline-guide §12](timeline-guide.md#12-date-navigation)).
   - The **timeline** sits below. See [timeline-guide](timeline-guide.md).
 
 ### Inbox
@@ -130,7 +135,7 @@ Prefer Expo Router modal / form-sheet presentation for sheets so they get native
 
 ### Habits
 
-Built from [habits.png](../../../../docs/design/reference/screens/phone/dark/habits.png). The export is dark only; light mode uses the theme tokens. The app differs from it in these ways: the panel has no grabber, the week strip has no dots, and the **Consistency** card replaces its "This week" grid.
+Built from [habits.png](../../../../docs/design/reference/screens/phone/dark/habits.png). The export is dark only; light mode uses the theme tokens. The [screen flows](../../../../docs/design/reference/flows.md#4--habits-tab--check-ins-and-history) list each place the app differs from it.
 
 - Tab root, no top switch. The + opens **New habit**.
 - **Header:** the same parts as Plan's header (`DateHeader`, `ProgressRing`, `WeekStrip` with `hideDots`; the dots' row keeps its height, so the header is as tall as Plan's).

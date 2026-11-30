@@ -236,7 +236,7 @@ Decision: **stay on Free through private beta, move to Workers Paid before publi
 | Hue | `hue TEXT` restricted to the nine `ActivityHue` values. Hex values are never stored; tokens own them. |
 | Icon | `icon TEXT`, an `IconName` from `@daycraft/domain` (ADR-0002). No `CHECK`, so new icons need no migration. |
 | Done | `done_at` timestamp, `NULL` when not done. The domain type keeps `done: boolean`. |
-| Derived values | Streaks, weekly counts, goal, project and daily progress are never stored (`product-overview.md`: "computed and never stored"). |
+| Derived values | Habit streaks, completion % and heatmaps, and goal, project and daily progress are never stored (`product-overview.md`: "computed and never stored"). |
 | Sync columns | Every synced row has `created_at`, `updated_at`, `deleted_at`. Deleting sets `deleted_at`. Every read filters `deleted_at IS NULL`. |
 | IDs | `id TEXT` holding a UUID. Opaque to feature code. |
 
@@ -248,7 +248,7 @@ How the product concepts map to tables:
 | Task | `activity` with `kind = 'task'`. Unscheduled means `start_minute IS NULL`. |
 | Event | `activity` with `kind = 'event'`. A `CHECK` forbids a null `start_minute`. `location` is used. |
 | Routine | `routine` plus `routine_step`. "Add to today" inserts one `activity` (`kind = 'routine'`, `routine_id` set) and copies the steps into `subtask`. |
-| Habit | `habit` plus one `habit_check_in` row per checked date. Unchecking soft-deletes the row. |
+| Habit | `habit` plus one `habit_check_in` row per date with any progress, holding the times done and the Count that date required. Taking the last one back removes the row (the phone hard-deletes it today; sync will need a tombstone). |
 | Goal | `goal` plus `milestone` rows with `goal_id` set. |
 | Project | `project` plus `milestone` rows with `project_id` set. Its tasks are `activity` rows with `project_id` set. |
 | Journal | `journal_entry`, one per `entry_date`. |
@@ -318,14 +318,17 @@ erDiagram
     text id PK
     text name
     text hue
-    text frequency
-    int weekly_target
+    text weekdays
+    int count
+    int reminder_minute
     text goal_id FK
   }
   habit_check_in {
     text id PK "UUID v5"
     text habit_id FK
     text check_in_date
+    int times_done
+    int required_count
   }
   routine {
     text id PK
@@ -505,19 +508,20 @@ CREATE TABLE habit (
   name TEXT NOT NULL,
   icon TEXT NOT NULL,
   hue TEXT NOT NULL HUE,
-  frequency TEXT NOT NULL CHECK (frequency IN ('daily','weekly')),
-  weekly_target INTEGER NOT NULL DEFAULT 0,
+  weekdays TEXT NOT NULL,                      -- JSON array of 0-6 (0 = Sunday), never empty
+  count INTEGER NOT NULL DEFAULT 1 CHECK (count BETWEEN 1 AND 20),
+  reminder_minute INTEGER,                     -- minutes since local midnight, or NULL
   goal_id TEXT REFERENCES goal(id),
   position INTEGER NOT NULL DEFAULT 0,
   -- sync
-  CHECK ((frequency = 'daily' AND weekly_target = 0)
-      OR (frequency = 'weekly' AND weekly_target BETWEEN 2 AND 6))
 );
 
-CREATE TABLE habit_check_in (                  -- row exists and is not deleted = checked in
+CREATE TABLE habit_check_in (                  -- done when times_done reaches required_count
   id TEXT PRIMARY KEY NOT NULL,                -- UUID v5 of (habit_id, check_in_date)
   habit_id TEXT NOT NULL REFERENCES habit(id),
   check_in_date TEXT NOT NULL,
+  times_done INTEGER NOT NULL DEFAULT 1,
+  required_count INTEGER NOT NULL DEFAULT 1,
   -- sync
   UNIQUE (habit_id, check_in_date)
 );
@@ -688,7 +692,7 @@ Others, all served by the indexes above:
 
 Two different things are called "recurring" in the product, and only one is a rule:
 
-- **Habit frequency is not recurrence.** "4× a week" is a target, not a schedule. It stays as `frequency` + `weekly_target`.
+- **A habit's Repeat is not a series.** A habit is due on its weekdays, but it has no `activity_series` and no occurrences ([ADR-0006](adr/0006-repeat-as-rrule-subset-with-materialized-occurrences.md)): `habit.weekdays` says when it is due, and only check-ins are stored.
 - **Activity repeat** (`never`, `daily`, `weekdays`, `weekly`) is a rule.
 
 Decision: store an **RFC 5545 RRULE subset** in `activity_series.rrule`, and **materialize** each occurrence as a normal `activity` row.
@@ -1073,7 +1077,7 @@ Formatted to append to `docs/status-and-decisions.md` under a new "Decided" sect
 
 ### ADR-0009: Repeat is an RRULE subset on a series, with materialized occurrences
 - **Context:** Activities repeat never, daily, on weekdays or weekly. Completion, drag and subtasks apply to one occurrence.
-- **Decision:** `activity_series.rrule` holds an RFC 5545 subset (`FREQ`, `INTERVAL`, `BYDAY`). Clients (mobile and web, same code) create occurrences as ordinary `activity` rows with deterministic ids. The server never generates rows. Habit frequency is not a rule.
+- **Decision:** `activity_series.rrule` holds an RFC 5545 subset (`FREQ`, `INTERVAL`, `BYDAY`). Clients (mobile and web, same code) create occurrences as ordinary `activity` rows with deterministic ids. The server never generates rows. A habit's weekdays make no series and no occurrences.
 - **Consequence:** Every read is a plain date filter. Series edits rewrite future rows. Open question: "this one or all following" in the editor.
 
 ### ADR-0010: No state library on mobile; TanStack Query on web

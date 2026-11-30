@@ -22,7 +22,7 @@ Use a **`type-*` preset** wherever one exists. Presets bundle size, line height,
 
 | Preset | Size / line | Tracking | Family | Use |
 |---|---|---|---|---|
-| `type-display` | 30 / 33 | −0.9px | semibold | Screen titles: Inbox, Habits, Tasks… |
+| `type-display` | 30 / 33 | −0.9px | semibold | Screen titles: Inbox, More, Tasks… |
 | `type-date` | 27 / 31 | −0.81px | semibold | Today's date header only |
 | `type-title` | 24 / 28 | −0.6px | semibold | Secondary page titles (project detail), focus "Session complete" |
 | `type-heading` | 20 / 25 | −0.3px | semibold | Sheet titles, editor/detail title, empty-state titles, Calendar header |
