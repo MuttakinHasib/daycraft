@@ -97,9 +97,26 @@ Shares live in `hueTints` and `sheetHeaderTint` (`@daycraft/design-tokens`); cod
 
 Weights in use: 400, 500, 600 (700 and 800 stay embedded for edge cases but no preset uses them). Times and durations use tabular figures.
 
-## Compact phones
+## Small phones
 
-On screens 375 wide or less (iPhone mini and SE), mobile tightens two things: the page inset goes from 20 to 16, and `type-display`, `type-date` and `type-title` drop to 27, 24 and 22. Touch targets, body text and component sizes do not change, and nothing is scaled in proportion to the screen. The values are `COMPACT_MAX_WIDTH`, `pagePadding` and each type style's `compactSize` in the token package; the generated mobile CSS applies them by screen width. Web is desktop and tablet, so its CSS has no compact sizes.
+The design is drawn 390 wide. On mobile, narrower screens scale it by `width / 390`, never below 0.92 (`uiScale` in the token package): about 96% at 375 and 92% at 360. Wider screens do not scale up. Web is desktop and tablet, so its CSS does not scale.
+
+| What | How it scales |
+|---|---|
+| Spacing and size classes (`p-4`, `h-9`, `size-8`) | `--spacing` follows the screen width |
+| Type presets | Lengths in `--spacing` units. Text never goes below 11 |
+| Icons | `Icon` draws its `size` scaled; keep passing the design size |
+| Sizes in JavaScript (rings, thumbs, fixed widths) | `scaled(points)` from `@/lib/scale` |
+
+What does not scale:
+
+- **Touch targets** stay 44: use `size-touch`, `h-touch`, `w-touch` or `min-h-touch`, never `size-11`, for a control that is 44 to be tappable (`w-touch-pair` holds two with a gap). A smaller control that reaches its target with `hitSlop` passes `scaledSlop(designSize, slop)`.
+- **The Plan timeline**, and the onboarding story drawn like it, sit at fixed positions, so `DesignSize` keeps their classes, type and icons at the design size.
+- Radii, and native controls such as the wheels.
+
+### Compact phones
+
+On screens 375 wide or less (iPhone mini and SE), two things take fixed values in place of the scaled ones, so they are not scaled twice: the page inset goes from 20 to 16, and `type-display`, `type-date` and `type-title` are 27, 24 and 22. The values are `COMPACT_MAX_WIDTH`, `pagePadding` and each type style's `compactSize` in the token package.
 
 Use `px-page` (or `mx-page`) for the side inset of a screen or sheet, and `bleed-page` to pull a full-width child back out of it. Never write the inset as `px-5`.
 

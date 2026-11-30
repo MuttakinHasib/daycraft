@@ -4,6 +4,8 @@ import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native
 import Animated, { Easing, FadeIn, FadeOut } from 'react-native-reanimated';
 import { FullWindowOverlay } from 'react-native-screens';
 
+import { scaledSlop } from '@/lib/scale';
+
 import { Icon } from './icon';
 
 // A toast answers an action: one at a time, above the tab bar, gone after 2.4 seconds (interaction patterns).
@@ -87,7 +89,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
               {toast.action && (
                 <Pressable
                   accessibilityRole="button"
-                  hitSlop={10}
+                  hitSlop={scaledSlop(28, 10)}
                   onPress={() => {
                     setToast(null);
                     toast.action?.onPress();

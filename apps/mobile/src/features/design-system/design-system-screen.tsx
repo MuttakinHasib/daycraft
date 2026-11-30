@@ -34,7 +34,7 @@ export function DesignSystemScreen() {
           accessibilityLabel="Back to More"
           onPress={goBack}
           hitSlop={8}
-          className="-ml-1 min-h-11 flex-row items-center gap-0.5 self-start active:opacity-70"
+          className="-ml-1 min-h-touch flex-row items-center gap-0.5 self-start active:opacity-70"
         >
           <Icon name="chev-l" size={18} colorClassName="text-accent-text" />
           <Text className="type-control text-accent-text">More</Text>

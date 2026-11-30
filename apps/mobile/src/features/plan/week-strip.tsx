@@ -112,7 +112,7 @@ export function WeekStrip({ date, today, markedDate, onBrowse, onSelectDate }: W
         accessibilityLabel="Previous week"
         onPress={() => onBrowse(addDays(date, -7))}
         // Above the days, which come after it, so the 2pt they share goes to the arrow.
-        className="z-10 -mr-0.5 h-15 w-11 items-center justify-center pl-4.5"
+        className="z-10 -mr-0.5 h-15 w-touch items-center justify-center pl-4.5"
       >
         <Icon name="chev-l" size={16} colorClassName="text-ink-subtle" />
       </Pressable>
@@ -152,7 +152,7 @@ export function WeekStrip({ date, today, markedDate, onBrowse, onSelectDate }: W
         accessibilityRole="button"
         accessibilityLabel="Next week"
         onPress={() => onBrowse(addDays(date, 7))}
-        className="z-10 -ml-0.5 h-15 w-11 items-center justify-center pr-4.5"
+        className="z-10 -ml-0.5 h-15 w-touch items-center justify-center pr-4.5"
       >
         <Icon name="chev-r" size={16} colorClassName="text-ink-subtle" />
       </Pressable>

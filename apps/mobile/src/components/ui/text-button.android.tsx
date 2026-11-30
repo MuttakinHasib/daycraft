@@ -1,5 +1,7 @@
 import { Pressable, Text } from 'react-native';
 
+import { scaledSlop } from '@/lib/scale';
+
 import { DrawnGlass } from './drawn-glass';
 import type { TextButtonProps } from './text-button-types';
 
@@ -9,7 +11,7 @@ export function TextButton({ label, onPress }: TextButtonProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={6}
+      hitSlop={scaledSlop(32, 6)}
       onPress={onPress}
       style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.96 : 1 }] })}
     >

@@ -1,3 +1,4 @@
+import { TOUCH_TARGET } from '@daycraft/design-tokens';
 import { Button, Host, Image, Menu, Section } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel as nativeLabel,
@@ -16,6 +17,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { Pressable, View } from 'react-native';
 
+import { scaled } from '@/lib/scale';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 import { DrawnIconButton } from './drawn-icon-button';
@@ -23,10 +25,9 @@ import { IconButtonSize, type IconButtonProps } from './icon-button-types';
 import { GLASS_AVAILABLE, nativeButtonStyle } from './native-glass';
 import { MENU_SYMBOLS, SF_SYMBOLS } from './sf-symbols';
 
-const SIZE_PX = { sm: 32, lg: 44 } as const;
-const SYMBOL_PX = { sm: 15, lg: 18 } as const;
-// A smaller button's touch area reaches past its glass to this size.
-const TARGET_PX = 44;
+// The large button is a touch target, so it keeps its size on every phone.
+const SIZE_PX = { sm: scaled(32), lg: TOUCH_TARGET } as const;
+const SYMBOL_PX = { sm: scaled(15), lg: scaled(18) } as const;
 
 /**
  * The system glass button sizes itself to its symbol, so the glass is a fixed frame on a plain button.
@@ -135,7 +136,7 @@ export function IconButton(props: IconButtonProps) {
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ disabled }}
         disabled={disabled}
-        hitSlop={(TARGET_PX - px) / 2}
+        hitSlop={(TOUCH_TARGET - px) / 2}
         onPress={onPress}
         style={{ width: px, height: px }}
         className="rounded-full active:opacity-70"
@@ -150,7 +151,7 @@ export function IconButton(props: IconButtonProps) {
     );
   }
   // The label is the touch area: it grows past the glass, and the offset keeps the layout size.
-  const reach = Math.max(px, TARGET_PX);
+  const reach = Math.max(px, TOUCH_TARGET);
   const outset = (reach - px) / 2;
   return (
     <View style={{ width: px, height: px }}>

@@ -5,6 +5,7 @@ import Animated from 'react-native-reanimated';
 
 import { bandTextOn, colorValue, Icon, IconButton, IconButtonSize, popIn } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { scaledSlop } from '@/lib/scale';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 import { MoreMenu } from './more-menu';
@@ -86,7 +87,7 @@ export function SheetHeader({
             accessibilityRole="checkbox"
             accessibilityState={{ checked: draft.done }}
             accessibilityLabel={`${draft.done ? 'Mark not done' : 'Complete'}: ${draft.title}`}
-            hitSlop={6}
+            hitSlop={scaledSlop(32, 6)}
             onPress={onToggleDone}
             // On a tinted band the ring takes the band's ink colour so it stays visible; on the solid hue
             // it stays on-hue (white), which passes 3:1 there.

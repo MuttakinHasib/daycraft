@@ -4,6 +4,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { scaledSlop } from '@/lib/scale';
 import { useThemeColors } from '@/theme/app-theme';
 
 import { colourName } from './colour-sheets';
@@ -11,7 +12,7 @@ import { Drawer, DrawerHeader } from './drawer';
 import { IconCell } from './icon-cell';
 
 // 36pt tabs in a form sheet drawn at about 96% (iOS 26): 46 is 44 on screen. Neighbors are only to the sides.
-const TAB_SLOP = { top: 5, bottom: 5 };
+const TAB_SLOP = { top: scaledSlop(36, 5), bottom: scaledSlop(36, 5) };
 // The same for the 44pt search field, whose touch the text input takes.
 const SEARCH_SLOP = { top: 1, bottom: 1 };
 
@@ -59,7 +60,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
         </View>
       </View>
       <View className="gap-4 px-page pb-1 pt-4">
-        <View className="h-11 flex-row items-center gap-2.5 rounded-full bg-ink/8 px-4">
+        <View className="h-touch flex-row items-center gap-2.5 rounded-full bg-ink/8 px-4">
           <Icon name="search" size={16} colorClassName="text-ink-muted" />
           <TextInput
             accessibilityLabel="Search icons"

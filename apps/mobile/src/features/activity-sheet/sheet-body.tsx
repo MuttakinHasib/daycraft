@@ -4,6 +4,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD, strokeColor } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { scaledSlop } from '@/lib/scale';
 import { useThemeColors } from '@/theme/app-theme';
 
 const TABULAR = { fontVariant: ['tabular-nums' as const] };
@@ -135,7 +136,7 @@ function SubtaskRow({ subtask, index, hue, onType, onToggle, onRemove, onReturn,
         accessibilityState={{ checked: done, disabled: isAdd }}
         accessibilityLabel={subtask?.title ?? 'New subtask'}
         disabled={isAdd}
-        hitSlop={10}
+        hitSlop={scaledSlop(20, 10)}
         onPress={onToggle}
         style={{
           borderColor: isAdd ? colors['line-strong'] : strokeColor(hue),
@@ -169,7 +170,7 @@ function SubtaskRow({ subtask, index, hue, onType, onToggle, onRemove, onReturn,
         disabled={isAdd}
         hitSlop={8}
         onPress={onRemove}
-        className={cn('size-11 items-center justify-center', { 'opacity-0': isAdd })}
+        className={cn('size-touch items-center justify-center', { 'opacity-0': isAdd })}
       >
         <Icon name="x" size={15} colorClassName="text-ink-subtle" />
       </Pressable>

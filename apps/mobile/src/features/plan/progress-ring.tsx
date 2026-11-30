@@ -2,12 +2,13 @@ import { Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { Icon } from '@/components/ui';
+import { scaled } from '@/lib/scale';
 import { useThemeColors } from '@/theme/app-theme';
 
 const TABULAR = { fontVariant: ['tabular-nums' as const] };
-const HEADER_RING_SIZE = 44;
-const HEADER_RING_RADIUS = 19;
-export const RING_STROKE = 4;
+const HEADER_RING_SIZE = scaled(44);
+const HEADER_RING_RADIUS = scaled(19);
+export const RING_STROKE = scaled(4);
 
 interface RingArcsProps {
   /** The square the ring is centered in, in points. */
@@ -52,7 +53,7 @@ interface ProgressRingProps {
   accessibilityLabel: string;
 }
 
-/** The 44pt header ring: the percent inside, a check at 100%, only the track at zero. */
+/** The header ring, 44pt at the design size: the percent inside, a check at 100%, only the track at zero. */
 export function ProgressRing({ percent, accessibilityLabel }: ProgressRingProps) {
   const colors = useThemeColors();
   return (

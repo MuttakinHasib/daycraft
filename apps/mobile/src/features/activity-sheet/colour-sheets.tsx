@@ -19,6 +19,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Capsule, colorValue, Icon, IconButton, IconButtonSize, inkClassOn, ONE_LINE_FIELD } from '@/components/ui';
 import { useUsedCustomColors } from '@/data/activity-store';
 import { cn } from '@/lib/cn';
+import { scaledSlop } from '@/lib/scale';
 import { useThemeColors } from '@/theme/app-theme';
 
 import { ColourSlider, RAINBOW } from './colour-slider';
@@ -91,7 +92,7 @@ function Swatch({ color, selected, onPress }: SwatchProps) {
       accessibilityRole="button"
       accessibilityLabel={colourName(color)}
       accessibilityState={{ selected }}
-      hitSlop={4}
+      hitSlop={scaledSlop(40, 4)}
       onPress={() => {
         if (!selected) void Haptics.selectionAsync();
         onPress();
@@ -186,7 +187,7 @@ export function ColourIconSheet({ color, icon, title, onChange, onCustom, onClos
             );
           })}
         </View>
-        <View className="h-11 flex-row items-center gap-2.5 rounded-full bg-sunken px-4">
+        <View className="h-touch flex-row items-center gap-2.5 rounded-full bg-sunken px-4">
           <Icon name="search" size={16} colorClassName="text-ink-subtle" />
           <TextInput
             accessibilityLabel="Search icons"

@@ -3,12 +3,18 @@ import { View } from 'react-native';
 
 import { Chip, ChipTone } from '@/components/ui';
 import { MonthPicker } from '@/features/plan/month-picker';
+import { scaledSlop } from '@/lib/scale';
 
 import { Drawer } from './drawer';
 
 // The drawer is a form sheet, drawn at about 96% on iOS 26, so the 36pt chip needs 46 to be 44 on screen. The
 // extra goes below, where there is room, and none of it over the last week of days.
-const CLEAR_SLOP = { top: 4, bottom: 6, left: 4, right: 4 };
+const CLEAR_SLOP = {
+  top: scaledSlop(36, 4),
+  bottom: scaledSlop(36, 6),
+  left: scaledSlop(36, 4),
+  right: scaledSlop(36, 4),
+};
 
 interface DateDrawerProps {
   /** The sheet's date, shown picked in its month; with none yet, today's month shows. */

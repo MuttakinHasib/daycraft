@@ -86,7 +86,7 @@ These are composed parts that one module built and another reuses, so each stays
 
 | Part | File (under `src/features/`) | Used by |
 |---|---|---|
-| `SpineSheet`: scrim, slide-up, pull-to-dismiss, glass panel, floating header, keyboard handling, unsaved-changes guard | `activity-sheet/spine-sheet.tsx` | Task and goal sheets |
+| `SpineSheet`: scrim, slide-up, content-fit height that pulls up to full (and is full under the keyboard), pull-to-dismiss, glass panel, floating header, keyboard handling, unsaved-changes guard | `activity-sheet/spine-sheet.tsx` | Task and goal sheets |
 | `IdentityRow` (the caller sets the placeholder), `IconRow` (the caller sets the icons; `IconRowSize.LARGE` is 38pt), `ColourRow`, `ValueRow` | `activity-sheet/spine-*.tsx` | Task and goal sheets |
 | `ChecklistSection` (subtasks or milestones: round marks, inline titles, add row) and `NotesSection` | `activity-sheet/spine-checklist-notes.tsx` | Task and goal sheets |
 | Date, color and icon drawers, which answer through `pick-channel.ts` (the newest subscriber gets the result). `clearable` adds **Clear** to the date drawer | `activity-sheet/` | Task and goal sheets |

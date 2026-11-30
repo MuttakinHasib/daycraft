@@ -78,7 +78,7 @@ export function DrawerHeader({
           onPress={onConfirm}
         />
       ) : (
-        <View className="size-11" />
+        <View className="size-touch" />
       )}
     </View>
   );

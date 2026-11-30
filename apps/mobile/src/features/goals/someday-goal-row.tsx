@@ -16,7 +16,7 @@ export function SomedayGoalRow({ goal }: SomedayGoalRowProps) {
       accessibilityRole="button"
       accessibilityLabel={goal.title}
       onPress={() => openGoal(goal.id)}
-      className="min-h-11 flex-row items-center gap-2.5 rounded-field bg-card px-3 py-2 active:opacity-70"
+      className="min-h-touch flex-row items-center gap-2.5 rounded-field bg-card px-3 py-2 active:opacity-70"
     >
       <View className="size-7 items-center justify-center rounded-full bg-sunken">
         <Icon name={goal.icon} size={15} colorClassName="text-ink-subtle" />

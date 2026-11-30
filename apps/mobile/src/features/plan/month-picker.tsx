@@ -15,6 +15,7 @@ import Animated from 'react-native-reanimated';
 import { ButtonGroup, colorValue, Icon, Wheel, type WheelOption } from '@/components/ui';
 import { useWeekDots } from '@/data/activity-store';
 import { cn } from '@/lib/cn';
+import { scaledSlop } from '@/lib/scale';
 
 import { useHorizontalSwipe } from './use-horizontal-swipe';
 
@@ -36,7 +37,7 @@ const PickerView = {
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
 type PickerView = (typeof PickerView)[keyof typeof PickerView];
 
-const TITLE_SLOP = { top: 10, bottom: 10 };
+const TITLE_SLOP = { top: scaledSlop(25, 10), bottom: scaledSlop(25, 10) };
 
 interface MonthPickerProps {
   /** `elevated` instead of `surface`, for the picker nested over another sheet. */

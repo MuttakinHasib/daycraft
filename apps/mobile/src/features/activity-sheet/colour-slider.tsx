@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
+import { scaled } from '@/lib/scale';
+
 interface ColourSliderProps {
   /** 0–1 along the track. */
   value: number;
@@ -35,6 +37,7 @@ export function ColourSlider({
 }: ColourSliderProps) {
   const [width, setWidth] = useState(0);
   const valueAt = (x: number) => (width > 0 ? Math.min(1, Math.max(0, x / width)) : value);
+  const diameter = scaled(thumbSize);
   const pan = usePanGesture({
     minDistance: 0,
     runOnJS: true,
@@ -42,7 +45,7 @@ export function ColourSlider({
     onUpdate: (event) => onChange(valueAt(event.x)),
   });
   const step = (direction: 1 | -1) => onChange(Math.min(1, Math.max(0, value + direction * STEP)));
-  const rowHeight = Math.max(THUMB, thumbSize);
+  const rowHeight = Math.max(scaled(THUMB), diameter);
   return (
     <GestureDetector gesture={pan}>
       <View
@@ -60,10 +63,10 @@ export function ColourSlider({
         <View
           pointerEvents="none"
           style={{
-            left: value * width - thumbSize / 2,
-            top: (TOUCH_HEIGHT - thumbSize) / 2,
-            width: thumbSize,
-            height: thumbSize,
+            left: value * width - diameter / 2,
+            top: (TOUCH_HEIGHT - diameter) / 2,
+            width: diameter,
+            height: diameter,
             backgroundColor: thumbColor,
           }}
           className="absolute rounded-full border-3 border-on-hue"

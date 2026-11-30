@@ -3,8 +3,9 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Icon } from '@/components/ui';
+import { scaledSlop } from '@/lib/scale';
 
-const TITLE_SLOP = { top: 7, bottom: 7 };
+const TITLE_SLOP = { top: scaledSlop(31, 7), bottom: scaledSlop(31, 7) };
 
 interface DateHeaderProps {
   /** The date the title names. */

@@ -2,6 +2,7 @@ export { Button } from './button';
 export { ButtonSize, ButtonVariant } from './button-types';
 export { Capsule, CapsuleState, type CapsuleAccessibilityProps } from './capsule';
 export { CheckRing } from './check-ring';
+export { DesignSize } from './design-size';
 export { Chip, ChipSize, ChipTone } from './chip';
 export { bandTextOn, colorValue, inkClassOn, legibleColor, strokeColor } from './activity-color';
 export { ActivityHueBackground, ActivityHueBorder, ActivityHueText } from './hues';

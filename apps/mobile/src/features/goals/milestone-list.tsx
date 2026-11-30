@@ -33,7 +33,7 @@ export function MilestoneCard({ row, hue }: MilestoneCardProps) {
         accessibilityState={{ checked: done }}
         accessibilityLabel={milestone.title}
         onPress={toggle}
-        className="-mx-2.5 size-11 items-center justify-center active:opacity-70"
+        className="-mx-2.5 size-touch items-center justify-center active:opacity-70"
       >
         <View
           style={{
@@ -86,7 +86,7 @@ export function AddMilestoneRow({ goalId, onFieldFocus }: AddMilestoneRowProps) 
     );
   }
   return (
-    <View className="min-h-11 flex-row items-center gap-2.5 px-3">
+    <View className="min-h-touch flex-row items-center gap-2.5 px-3">
       <DashedAddMark />
       <TextInput
         autoFocus
@@ -107,7 +107,7 @@ export function AddMilestoneRow({ goalId, onFieldFocus }: AddMilestoneRowProps) 
         placeholder={ADD_LABEL}
         placeholderTextColor={colors['ink-subtle']}
         style={ONE_LINE_FIELD}
-        className="h-11 min-w-0 flex-1 type-body font-sans-medium text-ink"
+        className="h-touch min-w-0 flex-1 type-body font-sans-medium text-ink"
       />
     </View>
   );

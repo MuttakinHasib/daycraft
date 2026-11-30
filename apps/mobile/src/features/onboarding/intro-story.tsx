@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Icon } from '@/components/ui';
+import { DesignSize, Icon } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
 
 // The intro's three beats (onboarding doc, canvas "v3 · Onboarding"): a short list, the same list at its real length
@@ -290,8 +290,7 @@ interface IntroStoryProps {
   beat: IntroBeat;
 }
 
-/** The story under the intro headline. Decoration only: the headline carries the meaning for screen readers. */
-export function IntroStory({ beat }: IntroStoryProps) {
+function IntroStoryContent({ beat }: IntroStoryProps) {
   const { width } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const late = reduceMotion ? undefined : FadeIn.delay(900).duration(280);
@@ -343,6 +342,15 @@ export function IntroStory({ beat }: IntroStoryProps) {
         <StoryRow key={item.title} item={item} index={index} beat={beat} width={width} />
       ))}
     </View>
+  );
+}
+
+/** The story under the intro headline. Decoration only: the headline carries the meaning for screen readers. */
+export function IntroStory(props: IntroStoryProps) {
+  return (
+    <DesignSize>
+      <IntroStoryContent {...props} />
+    </DesignSize>
   );
 }
 

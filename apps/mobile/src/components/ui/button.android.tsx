@@ -25,7 +25,7 @@ export function Button(props: ButtonProps) {
       onPress={onPress}
       className={cn('w-full disabled:opacity-50', {
         'h-13': size === ButtonSize.LG,
-        'h-11': size === ButtonSize.MD,
+        'h-touch': size === ButtonSize.MD,
       })}
       style={({ pressed }) => ({ transform: [{ scale: pressed ? PRESS_SCALE[variant] : 1 }] })}
     >

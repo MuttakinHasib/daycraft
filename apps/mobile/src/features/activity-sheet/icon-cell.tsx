@@ -30,7 +30,7 @@ export function IconCell({ icon, color, selected, onPress }: IconCellProps) {
           onPress();
         }}
         style={selected ? { backgroundColor: colorValue(color) } : undefined}
-        className={cn('size-11 items-center justify-center rounded-full', { 'bg-ink/8': !selected })}
+        className={cn('size-touch items-center justify-center rounded-full', { 'bg-ink/8': !selected })}
       >
         <Icon name={icon} size={20} colorClassName={selected ? inkClassOn(color) : 'text-ink-muted'} />
       </Pressable>
