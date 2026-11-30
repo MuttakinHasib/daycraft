@@ -25,6 +25,7 @@ import { IdentityRow } from '@/features/activity-sheet/spine-identity';
 import { SpineSheet } from '@/features/activity-sheet/spine-sheet';
 import { ValueRow } from '@/features/activity-sheet/spine-value-row';
 
+import { CheckInTypeSection } from './check-in-type-section';
 import { deleteHabitMenu, useDeleteHabit } from './use-delete-habit';
 import { useReminderPermission } from './use-reminder-permission';
 
@@ -136,6 +137,7 @@ export function HabitSheet({ habit }: HabitSheetProps) {
               openPicker('/activity/pick-icon', { color: draft.hue, icon: draft.icon, title: draft.name })
             }
           />
+          <CheckInTypeSection count={draft.count} onChange={(count) => change({ count })} />
           <View className="overflow-hidden rounded-card bg-card">
             <ValueRow
               first

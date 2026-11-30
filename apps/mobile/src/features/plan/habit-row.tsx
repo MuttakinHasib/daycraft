@@ -1,33 +1,52 @@
 import { hueTints, withOpacity } from '@daycraft/design-tokens';
-import type { Habit } from '@daycraft/domain';
+import {
+  habitControlLabel,
+  habitDayOn,
+  habitTapHint,
+  isDayDone,
+  ONCE_A_DAY,
+  type CheckIn,
+  type Habit,
+  type HabitDay,
+} from '@daycraft/domain';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components/ui';
+import { cn } from '@/lib/cn';
 import { scaled } from '@/lib/scale';
 import { useThemeColors } from '@/theme/app-theme';
 
 // The row above the timeline (navigation-and-modules): horizontally scrolling 44pt circles 56pt apart, each
-// with an 11pt label below; the last one is "+ Habit". Dashed until checked, solid with a badge once checked.
+// with an 11pt label below; the last one is "+ Habit". Dashed until done, solid with a badge once done. A count
+// habit shows "5/8" in place of its icon until its day is full.
+
+const TABULAR = { fontVariant: ['tabular-nums' as const] };
+// The circle keeps its size, so the count grows only a little with the text size; VoiceOver reads it in full.
+const COUNT_MAX_FONT_SCALE = 1.2;
 
 interface HabitCircleProps {
   habit: Habit;
-  checked: boolean;
+  /** The habit's day on the row's date. */
+  day: HabitDay;
   /** A deleted habit is shown on the dates it existed as it was, not a button. */
   readOnly?: boolean;
-  onToggle?: () => void;
+  onTap?: () => void;
 }
 
 const COLUMN_WIDTH = scaled(56);
 
-/** One habit's circle and label: dashed in its hue until checked, solid with a check badge once checked. */
-function HabitCircle({ habit, checked, readOnly = false, onToggle }: HabitCircleProps) {
+/** One habit's circle and label: dashed in its hue until its day is done, then solid with a check badge. */
+function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) {
   const colors = useThemeColors();
-  // The ring and the pending icon are shaded until they read on the tint over the row, in either theme.
-  const { line } = useHueInks(habit.hue, tintOn(habit.hue, { surface: colors.surface, share: hueTints.habitCircle }));
+  // The ring and the pending icon or count are shaded until they read on the tint over the row, in either theme.
+  const inks = useHueInks(habit.hue, tintOn(habit.hue, { surface: colors.surface, share: hueTints.habitCircle }));
+  const { line } = inks;
+  const done = isDayDone(day);
+  const hint = habitTapHint(day);
   const circle = (
     <View
       style={
-        checked
+        done
           ? { backgroundColor: colorValue(habit.hue), borderColor: line }
           : {
               borderColor: line,
@@ -37,12 +56,20 @@ function HabitCircle({ habit, checked, readOnly = false, onToggle }: HabitCircle
       }
       className="size-touch items-center justify-center rounded-full border-2"
     >
-      {checked ? (
-        <Icon name={habit.icon} size={18} colorClassName={inkClassOn(habit.hue)} />
-      ) : (
-        <Icon name={habit.icon} size={18} color={line} />
+      {done && <Icon name={habit.icon} size={18} colorClassName={inkClassOn(habit.hue)} />}
+      {!done && day.requiredCount === ONCE_A_DAY && <Icon name={habit.icon} size={18} color={line} />}
+      {!done && day.requiredCount > ONCE_A_DAY && (
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={COUNT_MAX_FONT_SCALE}
+          style={[TABULAR, { color: inks.text }]}
+          className="px-0.5 type-micro font-sans-semibold"
+        >
+          {day.timesDone}/{day.requiredCount}
+        </Text>
       )}
-      {checked && (
+      {done && (
         <View className="absolute -bottom-0.5 -right-0.5 size-5 items-center justify-center rounded-full bg-ink">
           <Icon name="check" size={11} strokeWidth={3} colorClassName="text-canvas" />
         </View>
@@ -53,7 +80,7 @@ function HabitCircle({ habit, checked, readOnly = false, onToggle }: HabitCircle
     return (
       <View
         accessible
-        accessibilityLabel={`${habit.name}${checked ? ', checked in' : ''}, deleted`}
+        accessibilityLabel={`${habitControlLabel(habit.name, day)}, deleted`}
         style={{ width: COLUMN_WIDTH }}
         className="items-center gap-1.5 opacity-60"
       >
@@ -68,10 +95,12 @@ function HabitCircle({ habit, checked, readOnly = false, onToggle }: HabitCircle
     <View style={{ width: COLUMN_WIDTH }} className="items-center gap-1.5">
       <Pressable
         accessibilityRole="checkbox"
-        accessibilityState={{ checked }}
-        accessibilityLabel={`${habit.name}${checked ? ', checked in' : ''}`}
-        onPress={onToggle}
-        className="active:opacity-80"
+        accessibilityState={{ checked: done }}
+        accessibilityLabel={habitControlLabel(habit.name, day)}
+        accessibilityHint={hint}
+        onPress={onTap}
+        // A full count does not answer a press: there is nothing left to add.
+        className={cn({ 'active:opacity-80': hint !== undefined })}
       >
         {circle}
       </Pressable>
@@ -106,16 +135,15 @@ function AddHabitCircle({ onPress }: AddHabitCircleProps) {
 interface HabitRowProps {
   /** The habits to show, already picked for the date. */
   habits: readonly Habit[];
-  /** The ids checked in on that date, from the repository. */
-  checkedIds: readonly string[];
-  onToggleHabit: (habit: Habit) => void;
+  /** The check-ins of that date, from the repository. */
+  checkIns: readonly CheckIn[];
+  onTapHabit: (habit: Habit) => void;
   /** Omitted in onboarding, where presets are the only way to pick habits (no + there). */
   onAddHabit?: () => void;
 }
 
 /** Plan's habit row: always present, even with no habits, ending in the + circle when it can add. */
-export function HabitRow({ habits, checkedIds, onToggleHabit, onAddHabit }: HabitRowProps) {
-  const checked = new Set(checkedIds);
+export function HabitRow({ habits, checkIns, onTapHabit, onAddHabit }: HabitRowProps) {
   return (
     <View className="border-b border-line">
       <ScrollView
@@ -127,9 +155,9 @@ export function HabitRow({ habits, checkedIds, onToggleHabit, onAddHabit }: Habi
           <HabitCircle
             key={habit.id}
             habit={habit}
-            checked={checked.has(habit.id)}
+            day={habitDayOn(habit, checkIns.find((checkIn) => checkIn.habitId === habit.id))}
             readOnly={habit.deletedDate !== null}
-            onToggle={() => onToggleHabit(habit)}
+            onTap={() => onTapHabit(habit)}
           />
         ))}
         {onAddHabit && <AddHabitCircle onPress={onAddHabit} />}

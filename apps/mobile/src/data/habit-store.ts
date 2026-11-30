@@ -1,6 +1,15 @@
 import { getRandomBytes } from 'expo-crypto';
 
-import { uuidV7, type Habit, type ISODate } from '@daycraft/domain';
+import {
+  habitDayOn,
+  HabitTap,
+  habitTapOn,
+  uuidV7,
+  type CheckIn,
+  type Habit,
+  type HabitDay,
+  type ISODate,
+} from '@daycraft/domain';
 
 import { database } from './database';
 import { createHabitRepository } from './habit-repository';
@@ -22,19 +31,19 @@ export function useHabitsOn(date: ISODate): Habit[] {
   return useLive({ read: () => habitRepository.readHabitsOn(date), key: `habits:${date}`, repository: habitRepository });
 }
 
-/** The habits checked in on the date. */
-export function useCheckedHabitIds(date: ISODate): string[] {
+/** Every habit's check-in on the date. */
+export function useCheckInsOn(date: ISODate): CheckIn[] {
   return useLive({
-    read: () => habitRepository.readCheckedHabitIds(date),
-    key: `checked:${date}`,
+    read: () => habitRepository.readCheckInsOn(date),
+    key: `check-ins-on:${date}`,
     repository: habitRepository,
   });
 }
 
-/** One habit's check-in dates, for its streak. */
-export function useCheckInDates(habitId: string): ISODate[] {
+/** One habit's check-ins, for its streak and history. */
+export function useCheckIns(habitId: string): CheckIn[] {
   return useLive({
-    read: () => habitRepository.readCheckInDates(habitId),
+    read: () => habitRepository.readCheckIns(habitId),
     key: `check-ins:${habitId}`,
     repository: habitRepository,
   });
@@ -46,15 +55,12 @@ export function useHabit(id: string): Habit | null {
 }
 
 /**
- * Checks the habit in when it was not checked in, and unchecks it when it was, for one date.
- * Returns whether the habit is checked in after the toggle, for the caller's toast.
+ * A tap on a habit's check control for one date: a once-a-day day checks in or out, and a count day gains one.
+ * Returns the day the tap left, for the caller's toast, or null when the tap changed nothing (a full count).
  */
-export function toggleCheckIn(habitId: string, date: ISODate): boolean {
-  const checked = habitRepository.readCheckedHabitIds(date).includes(habitId);
-  if (checked) {
-    habitRepository.uncheckIn(habitId, date);
-    return false;
-  }
-  habitRepository.checkIn(habitId, date);
-  return true;
+export function tapCheckIn(habit: Habit, date: ISODate): HabitDay | null {
+  const checkIn = habitRepository.readCheckInsOn(date).find((item) => item.habitId === habit.id);
+  const tap = habitTapOn(habitDayOn(habit, checkIn));
+  if (tap === HabitTap.NONE) return null;
+  return tap === HabitTap.ADD ? habitRepository.addOne(habit.id, date) : habitRepository.removeOne(habit.id, date);
 }

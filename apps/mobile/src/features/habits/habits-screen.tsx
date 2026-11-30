@@ -1,9 +1,9 @@
-import { dueHabits, todayISO } from '@daycraft/domain';
+import { dueHabits, isDayDone, todayISO } from '@daycraft/domain';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Chip, ChipTone } from '@/components/ui';
-import { useCheckedHabitIds, useHabits } from '@/data/habit-store';
+import { useCheckInsOn, useHabits } from '@/data/habit-store';
 import { TabScreen } from '@/features/navigation/tab-screen';
 import { useNow } from '@/lib/use-now';
 
@@ -16,7 +16,7 @@ export function HabitsScreen() {
   const habits = useHabits();
   const clock = useNow();
   const today = todayISO(clock);
-  const checkedIds = useCheckedHabitIds(today);
+  const checkIns = useCheckInsOn(today);
 
   if (habits.length === 0) {
     return (
@@ -34,7 +34,8 @@ export function HabitsScreen() {
   }
 
   const due = dueHabits(habits, today);
-  const checked = due.filter((habit) => checkedIds.includes(habit.id)).length;
+  const doneIds = new Set(checkIns.filter(isDayDone).map((checkIn) => checkIn.habitId));
+  const checked = due.filter((habit) => doneIds.has(habit.id)).length;
   const allDone = checked === due.length;
   const description =
     due.length === 0
@@ -44,7 +45,7 @@ export function HabitsScreen() {
     <TabScreen title="Habits" description={description}>
       <View className="gap-3">
         {habits.map((habit) => (
-          <HabitCard key={habit.id} habit={habit} checked={checkedIds.includes(habit.id)} today={today} />
+          <HabitCard key={habit.id} habit={habit} today={today} />
         ))}
       </View>
     </TabScreen>

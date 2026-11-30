@@ -1,5 +1,5 @@
 import { addDays, fromISODate, todayISO, type ISODate, type MinutesOfDay } from './calendar';
-import { habitDueOn, type Habit } from './habit';
+import { habitDueOn, isDayDone, type CheckIn, type Habit } from './habit';
 
 /** The most local notifications iOS keeps pending for one app: it drops the rest. */
 const IOS_PENDING_NOTIFICATION_LIMIT = 64;
@@ -9,14 +9,6 @@ const FOCUS_PENDING_NOTIFICATIONS = 1;
 
 /** The most habit reminders kept pending at once: the rolling window, leaving room for Focus. */
 export const HABIT_REMINDER_LIMIT = IOS_PENDING_NOTIFICATION_LIMIT - FOCUS_PENDING_NOTIFICATIONS;
-
-/** What a reminder reads of a check-in: how far the date got against what that date required. */
-export interface ReminderCheckIn {
-  habitId: string;
-  date: ISODate;
-  timesDone: number;
-  requiredCount: number;
-}
 
 /** One reminder that should be pending: one habit on one due date. */
 export interface HabitReminder {
@@ -32,7 +24,7 @@ export interface PendingHabitRemindersInput {
   /** The live habits in creation order. */
   habits: readonly Habit[];
   /** The check-ins from today on; a date without one is not done. */
-  checkIns: readonly ReminderCheckIn[];
+  checkIns: readonly CheckIn[];
   now: Date;
   /** The most to return; HABIT_REMINDER_LIMIT unless a test wants fewer. */
   limit?: number;
@@ -51,7 +43,7 @@ function localTime(date: ISODate, minutes: MinutesOfDay): number {
   return time.getTime();
 }
 
-const dayKey = ({ habitId, date }: Pick<ReminderCheckIn, 'habitId' | 'date'>) => `${habitId}:${date}`;
+const dayKey = ({ habitId, date }: Pick<CheckIn, 'habitId' | 'date'>) => `${habitId}:${date}`;
 
 /**
  * The reminders that should be pending as of `now`: one per habit per due day at its reminder time, only those
@@ -61,7 +53,7 @@ export function pendingHabitReminders(input: PendingHabitRemindersInput): HabitR
   const { habits, checkIns, now, limit = HABIT_REMINDER_LIMIT } = input;
   const reminded = habits.filter(isReminded);
   if (reminded.length === 0) return [];
-  const done = new Set(checkIns.filter((checkIn) => checkIn.timesDone >= checkIn.requiredCount).map(dayKey));
+  const done = new Set(checkIns.filter(isDayDone).map(dayKey));
   const today = todayISO(now);
   const reminders: HabitReminder[] = [];
   // A habit is due at least once a week, so `limit` weeks always fill the window.

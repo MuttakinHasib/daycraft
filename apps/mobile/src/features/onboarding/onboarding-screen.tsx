@@ -384,8 +384,14 @@ export function OnboardingScreen() {
             {stripHabits.length > 0 && (
               <HabitRow
                 habits={stripHabits}
-                checkedIds={stripHabits.map((habit) => habit.id)}
-                onToggleHabit={(habit) => send({ type: 'toggleHabit', title: habit.name })}
+                // Every picked preset shows as done.
+                checkIns={stripHabits.map((habit) => ({
+                  habitId: habit.id,
+                  date: today,
+                  timesDone: habit.count,
+                  requiredCount: habit.count,
+                }))}
+                onTapHabit={(habit) => send({ type: 'toggleHabit', title: habit.name })}
               />
             )}
             <ScrollView bounces={false}>
