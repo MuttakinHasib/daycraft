@@ -54,7 +54,7 @@ The **Onboarding flow**, the **Habits tab**, and the **create sheets and pickers
 | `sheet-time-picker` | Time drawer over Create task (v3, Liquid Glass): start → end wheels in a selection pill; confirm check in the drawer header (the screenshot still shows the since-removed duration chip) |
 | `sheet-color-picker` | Color drawer over Create task (v3, Liquid Glass): hue + darkness sliders, presets grid with live icon preview; confirm check in the drawer header |
 | `goal-detail` | Goal detail (v3): hero with progress ring, target date and linked-task count, checkable milestones (done / NEXT chip / due), planned tasks with timeline slots, add milestone (the app has no task counts or planned tasks yet; see [flows](flows.md#5--goals-tab--goal-detail)) |
-| `sheet-repeat-picker.png` | Repeat drawer over Create task (v3, Liquid Glass): live summary (“Mon, Tue, Wed, and Fri”), seven day toggles, quick preset chips; confirm check in the drawer header |
+| `sheet-repeat-picker.png` | Repeat drawer over Create task (v3, Liquid Glass): seven day toggles, quick preset chips; confirm check in the drawer header (the screenshot still shows the since-removed summary badge) |
 | `focus.png` | v3 Focus: immersive session — ambient ember glow, gradient countdown ring in the task hue, glass task capsule, ambient-sound tiles (None / Rain / Waves / Forest / Cafe, “None” included), −5 / Pause / +5, End session, notifications off |
 | `toast` | Onboarding success toast component: check, “Today is set up”, Replay |
 | `sheet-month-picker` | Month picker sheet (tap the date title) |

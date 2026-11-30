@@ -3,8 +3,8 @@ import type { MinutesOfDay } from '../calendar';
 import { DAY_END, DAY_START, MIN_DURATION } from './day-limits';
 import { clockParts, fromClockParts, type ClockParts } from './editor';
 
-// The start → end rules behind the time drawer: where the wheels may rest, how long start → end
-// lasts, and what the header chip says. Keeping a start and its end inside these rules also keeps
+// The start → end rules behind the time drawer: where the wheels may rest and how long start → end
+// lasts. Keeping a start and its end inside these rules also keeps
 // the pair valid for `validateActivity`, so a drawer commit never bounces.
 
 /** The starts a time drawer may rest on: inside the day window, always leaving room for the shortest activity. */

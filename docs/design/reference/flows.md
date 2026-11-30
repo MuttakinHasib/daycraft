@@ -96,14 +96,14 @@ with a **⋯** menu in the header (**Duplicate**, **Delete task**) in place of t
 
 **Time drawer** ([sheet-time-picker.png](screens/phone/dark/sheet-time-picker.png)):
 opened from the Time row. Dual start → end wheels (hour / minute / AM-PM) with the
-selected row in a full-width pill and edge fades; the header chip shows the derived
-duration; the check in the header commits. The sheet's Time row then reads
+selected row in a full-width pill and edge fades; the header has no duration badge
+(the screenshot predates its removal); the check in the header commits. The sheet's Time row then reads
 `start → end · duration`.
 
 **Repeat drawer** ([sheet-repeat-picker.png](screens/phone/dark/sheet-repeat-picker.png)):
 opened from the Repeat row (tasks and events). Same drawer anatomy as time and
-color: header (× · **Repeat** + summary chip "Mon, Tue, Wed, and Fri" · accent
-check), a glass hairline over seven **day toggles** (tap to select, deselect all =
+color: header (× · **Repeat** · accent check, with no summary badge; the screenshot
+predates its removal), a glass hairline over seven **day toggles** (tap to select, deselect all =
 one-time) and quick preset chips (Never / Every day / Weekdays / Weekends) that set
 the circles. The sheet row mirrors the summary.
 
