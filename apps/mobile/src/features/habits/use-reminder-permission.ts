@@ -14,7 +14,11 @@ export function useReminderPermission(reminderTime: MinutesOfDay | null) {
   const [allowed, setAllowed] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const read = () => void habitRemindersAllowed().then(setAllowed, () => {});
+    // A failed read leaves the answer as it was.
+    const read = () =>
+      void habitRemindersAllowed().then(setAllowed, (error: unknown) => {
+        console.warn('Couldn’t read the notification permission', error);
+      });
     read();
     // Coming back from Settings may have changed it.
     const subscription = AppState.addEventListener('change', (next) => {
@@ -31,7 +35,11 @@ export function useReminderPermission(reminderTime: MinutesOfDay | null) {
         // A habit saved before the answer has no reminders pending yet.
         if (granted) rebuildHabitReminders();
       },
-      () => setAllowed(false),
+      // With no answer the reminder can't be promised, so the sheet says notifications are off.
+      (error: unknown) => {
+        console.warn('Couldn’t ask for the notification permission', error);
+        setAllowed(false);
+      },
     );
   };
 

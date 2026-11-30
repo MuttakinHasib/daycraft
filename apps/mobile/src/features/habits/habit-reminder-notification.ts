@@ -71,8 +71,9 @@ export async function replaceHabitReminders(reminders: readonly HabitReminder[])
           channelId: CHANNEL_ID,
         },
       });
-    } catch {
-      // The next rebuild tries again.
+    } catch (error) {
+      // The next rebuild tries again. No screen is waiting on this, so the log is where it shows.
+      console.warn(`Couldn’t schedule ${identifierOf(reminder)}`, error);
     }
   }
 }

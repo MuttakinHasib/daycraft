@@ -34,8 +34,9 @@ export function rebuildHabitReminders(): void {
     waiting = false;
     try {
       await rebuild();
-    } catch {
+    } catch (error) {
       // Notification trouble never disturbs the app; the next rebuild tries again.
+      console.warn('Couldn’t rebuild the habit reminders', error);
     }
   });
 }
