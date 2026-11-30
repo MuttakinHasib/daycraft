@@ -1,10 +1,13 @@
 import {
   canCheckInHabit,
+  completionPercent,
   dayCount,
   formatMilestoneDate,
+  habitHeatmap,
   habitScheduleLine,
   habitStreak,
   longestStreak,
+  HISTORY_WEEKS,
   todayISO,
   type Habit,
   type ISODate,
@@ -13,12 +16,13 @@ import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
-import { colorValue, Icon, IconButton, IconButtonSize, inkClassOn, SectionLabel } from '@/components/ui';
+import { colorValue, Icon, IconButton, IconButtonSize, inkClassOn, SectionLabel, useHueInks } from '@/components/ui';
 import { useCheckIns, useHabit } from '@/data/habit-store';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';
 
 import { HabitCheckInSection } from './habit-check-in-section';
+import { HeatmapCard } from './heatmap-card';
 import { deleteHabitMenu, useDeleteHabit } from './use-delete-habit';
 
 const TABULAR = { fontVariant: ['tabular-nums' as const] };
@@ -61,6 +65,7 @@ function HabitDetail({ habit, date }: HabitDetailProps) {
   const today = todayISO(useNow());
   const checkIns = useCheckIns(habit.id);
   const deleteHabit = useDeleteHabit();
+  const inks = useHueInks(habit.hue);
   const checkInDate = date ?? today;
   const history = { checkIns, today };
   return (
@@ -93,11 +98,19 @@ function HabitDetail({ habit, date }: HabitDetailProps) {
             <HabitCheckInSection habit={habit} checkIns={checkIns} date={checkInDate} today={today} />
           )}
           <View className="gap-3">
-            <SectionLabel>Streaks</SectionLabel>
+            <SectionLabel>Progress</SectionLabel>
             <View className="flex-row flex-wrap gap-1.5">
               <StatTile label="Current streak" value={dayCount(habitStreak(habit, history))} />
               <StatTile label="Longest streak" value={dayCount(longestStreak(habit, history))} />
+              <StatTile
+                label={`Completion, last ${HISTORY_WEEKS} weeks`}
+                value={`${completionPercent(habit, history)}%`}
+              />
             </View>
+          </View>
+          <View className="gap-3">
+            <SectionLabel>History</SectionLabel>
+            <HeatmapCard heatmap={habitHeatmap(habit, history)} color={inks.line} />
           </View>
         </View>
       </ScrollView>

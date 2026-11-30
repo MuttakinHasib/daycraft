@@ -8,13 +8,17 @@ import { DashedAddRow } from '@/features/goals/dashed-add-row';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';
 
+import { ConsistencyCard } from './consistency-card';
 import { HabitListRow } from './habit-list-row';
 import { useHabitsDate } from './habits-date';
 import { HabitsHeader } from './habits-header';
 
 const openNewHabit = () => router.push('/habit/new');
 
-/** The Habits tab: the date header over a panel with the selected day's habits, or the empty state. */
+/**
+ * The Habits tab: the date header over a panel with the selected day's habits, or the empty state, then the
+ * Consistency card.
+ */
 export function HabitsScreen() {
   const topInset = useTopInset();
   const today = todayISO(useNow());
@@ -33,6 +37,8 @@ export function HabitsScreen() {
         {/* The bottom padding lets the last row scroll above the tab bar. */}
         <ScrollView contentContainerClassName="gap-6 px-page pt-6 pb-30">
           {empty ? <NoHabits /> : <HabitSections day={day} date={date} today={today} />}
+          {/* History, not part of the selected day: it stays when every habit has since been deleted. */}
+          <ConsistencyCard today={today} />
         </ScrollView>
       </View>
     </View>

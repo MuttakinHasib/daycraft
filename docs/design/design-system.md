@@ -75,6 +75,8 @@ Shares live in `hueTints` and `sheetHeaderTint` (`@daycraft/design-tokens`); cod
 | 60% border, dashed | Habit circle, not done |
 | `on-hue` at 75% | The 16×3 bar in a capsule's resize grip (`CAPSULE_GRIP_OPACITY`) |
 
+Heatmap cells (`heatmapShades`) sit on `card` with the `check` radius. A filled day takes 45% (under half done), 72% (half or more) or 100% (full) of its color: the habit's, first shaded to 3:1 on `card`, or `success` for all habits together. A missed day is solid `line`, a day off is a `line-strong` outline, and a future day or one before creation draws nothing.
+
 ## Type
 
 **Onest** (Google Fonts, OFL). Weight comes from size, not from heavy type: titles are semibold, nothing in the UI is bolder than 600. Each preset is a `type-*` class on both platforms, carrying size, line height, tracking and weight.

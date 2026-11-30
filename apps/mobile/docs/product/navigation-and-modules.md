@@ -130,7 +130,7 @@ Prefer Expo Router modal / form-sheet presentation for sheets so they get native
 
 ### Habits
 
-Built from [habits.png](../../../../docs/design/reference/screens/phone/dark/habits.png). The export is dark only; light mode uses the theme tokens. The app differs from it in these ways: the panel has no grabber, the week strip has no dots, and it has no "This week" grid (the Consistency card that replaces it isn't built yet).
+Built from [habits.png](../../../../docs/design/reference/screens/phone/dark/habits.png). The export is dark only; light mode uses the theme tokens. The app differs from it in these ways: the panel has no grabber, the week strip has no dots, and the **Consistency** card replaces its "This week" grid.
 
 - Tab root, no top switch. The + opens **New habit**.
 - **Header:** the same parts as Plan's header (`DateHeader`, `ProgressRing`, `WeekStrip` with `hideDots`; the dots' row keeps its height, so the header is as tall as Plan's).
@@ -146,6 +146,7 @@ Built from [habits.png](../../../../docs/design/reference/screens/phone/dark/hab
 - **Not today:** the habits that existed on the date but aren't due, with a plain tinted tile and no ring. They open detail too.
 - A deleted habit appears, read-only, on the dates it existed and was due, and never under Not today.
 - With no habits, the panel says "No habits yet.", what a habit is, and offers a **New habit** chip.
+- **Consistency:** a card that closes the panel, whatever day is selected: the all-habits [heatmap](#heatmaps) and "Best streak: {name} · 12 days". Best streak is the highest current streak among live habits, ties to the older one; the line is hidden when every streak is zero. The card is there once any habit has existed on some day, so it also stays when all have been deleted.
 
 ### Habit detail
 
@@ -154,8 +155,18 @@ It has no design export and follows Goal detail. It is pushed over the Habits ta
 - **Top bar:** 44pt back, edit (opens the **Edit habit** sheet) and ⋯ (a native menu with **Delete habit**). Delete asks first, keeps the check-ins, returns to the tab and toasts "Deleted · {name}". The habit's circles on dates it existed stay, read-only.
 - **Summary:** a 44pt icon circle, the name (`heading`, wraps) and one line with the Repeat and, when set, the reminder: "Weekdays · Reminder 8:00 AM".
 - **Check-in:** a card labelled with its date ("Check-in · Today", "Check-in · Thu, Nov 19"). Once a day is the 44pt check button beside "Done" or "Not done yet". A count day shows "5 of 8" with − and +; − takes one back and + stops at the Count. A date the habit is not due on and a future date have no card.
-- **Streaks:** two tiles, **Current streak** and **Longest streak**, as "3 days".
+- **Progress:** tiles for **Current streak** and **Longest streak**, as "3 days", and **Completion, last 16 weeks**: done due days over due days in the latest 16 Sunday-to-Saturday weeks, from creation at the earliest, today included (0% with no due day).
+- **History:** the habit's [heatmap](#heatmaps) in its color.
 - A habit that was already deleted when opened is read-only: "Deleted Nov 30" under the summary, and no edit, ⋯ or check-in. One deleted while the screen is open sends it back to the tab.
+
+### Heatmaps
+
+One component (`features/habits/heatmap-card.tsx`) for a habit and for all habits.
+
+- Weekdays are rows, Sunday first, all seven labelled; weeks are columns. 16 weeks fill the card with the latest at the right, and a sideways swipe reaches back to the week of creation (the earliest creation for all habits). There are no month labels, and the cells can't be tapped.
+- One habit shades a day by times done over the count that date required, so a once-a-day habit is only missed or full. All habits shade it by done habits over due habits, counting habits deleted since on the dates they existed. A partial count isn't a done habit.
+- Today shows as missed until something is done. A deleted habit's own grid is empty from the day it was deleted. Shades are in the [design system](../../../../docs/design/design-system.md#hue-tints).
+- A screen reader hears one element, a sentence about the latest 16 weeks: "Run history, last 16 weeks: done on 20 of 30 due days, partly done on 3." or "All habits history, last 16 weeks: all done on 12 of 80 due days, partly done on 30." Swiping doesn't change it.
 
 ### Routines
 

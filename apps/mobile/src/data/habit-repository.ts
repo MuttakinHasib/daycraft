@@ -69,6 +69,8 @@ export interface HabitRepository {
   create(input: HabitInput): Habit;
   /** Live habits (not deleted) in creation order. */
   listLiveHabits(): Habit[];
+  /** Every habit, deleted ones included, in creation order: what the all-habits heatmap reads. */
+  listAllHabits(): Habit[];
   /** The habits that existed on the date (created on or before it, deleted after it), in creation order. */
   readHabitsOn(date: ISODate): Habit[];
   /** One habit by id, or null when it is gone. */
@@ -97,7 +99,7 @@ export interface HabitRepository {
   readCheckIns(habitId: string): CheckIn[];
   /** Every habit's check-in on the date. */
   readCheckInsOn(date: ISODate): CheckIn[];
-  /** Every habit's check-ins on `from` and later: what reminders skip done days by. */
+  /** Every habit's check-ins on `from` and later: what reminders skip done days by, and the all-habits history. */
   readCheckInsFrom(from: ISODate): CheckIn[];
   /** Calls `listener` after every write. Returns the function that stops it. */
   subscribe(listener: Listener): () => void;
@@ -181,6 +183,10 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
         .orderBy(asc(habit.createdAt), asc(habit.id))
         .all()
         .map(toHabit);
+    },
+
+    listAllHabits() {
+      return db.select().from(habit).orderBy(asc(habit.createdAt), asc(habit.id)).all().map(toHabit);
     },
 
     readHabitsOn(date) {

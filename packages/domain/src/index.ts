@@ -68,9 +68,19 @@ export {
   type HabitReminder,
   type PendingHabitRemindersInput,
 } from './habit-reminder';
+export {
+  allHabitsHeatmap,
+  HeatmapCell,
+  habitHeatmap,
+  type Heatmap,
+  type HeatmapDay,
+} from './habit-heatmap';
 export { habitListDay, type HabitListDay, type HabitListDayInput } from './habit-list';
 export {
+  bestStreak,
+  bestStreakLine,
   canCheckInHabit,
+  completionPercent,
   checkInId,
   dayCount,
   dayWithCount,
@@ -95,6 +105,7 @@ export {
   habitTapMessage,
   habitTapOn,
   habitWeekdays,
+  HISTORY_WEEKS,
   isDayDone,
   longestStreak,
   MAX_COUNT,
@@ -103,6 +114,7 @@ export {
   savedHabitDraft,
   steppedCount,
   validateHabitName,
+  type BestStreak,
   type CheckIn,
   type CheckInDateInput,
   type HabitChanges,

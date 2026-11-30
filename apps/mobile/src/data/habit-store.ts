@@ -26,6 +26,11 @@ export function useHabits(): Habit[] {
   return useLive({ read: () => habitRepository.listLiveHabits(), key: 'habits', repository: habitRepository });
 }
 
+/** Every habit, deleted ones included, in creation order. */
+export function useAllHabits(): Habit[] {
+  return useLive({ read: () => habitRepository.listAllHabits(), key: 'all-habits', repository: habitRepository });
+}
+
 /** The habits that existed on the date, for Plan's row on that date. */
 export function useHabitsOn(date: ISODate): Habit[] {
   return useLive({ read: () => habitRepository.readHabitsOn(date), key: `habits:${date}`, repository: habitRepository });
@@ -36,6 +41,15 @@ export function useCheckInsOn(date: ISODate): CheckIn[] {
   return useLive({
     read: () => habitRepository.readCheckInsOn(date),
     key: `check-ins-on:${date}`,
+    repository: habitRepository,
+  });
+}
+
+/** Every habit's check-ins on `from` and later. */
+export function useCheckInsFrom(from: ISODate): CheckIn[] {
+  return useLive({
+    read: () => habitRepository.readCheckInsFrom(from),
+    key: `check-ins-from:${from}`,
     repository: habitRepository,
   });
 }

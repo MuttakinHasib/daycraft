@@ -1,4 +1,4 @@
-import { addDays, type ISODate, type MinutesOfDay, weekdayOf } from './calendar';
+import { addDays, type ISODate, type MinutesOfDay, weekdayOf, weekOf } from './calendar';
 import { ActivityHue, type ActivityColor } from './activity-hue';
 import type { IconName } from './icon-name';
 import { DAYCRAFT_NAMESPACE, uuidV5 } from './ids';
@@ -265,4 +265,69 @@ export function longestStreak(habit: Habit, { checkIns, today }: HabitHistoryInp
     if (run > longest) longest = run;
   }
   return longest;
+}
+
+/** The Sunday-to-Saturday weeks, the current one last, that completion % covers and a heatmap shows at once. */
+export const HISTORY_WEEKS = 16;
+
+/** The Sunday the latest HISTORY_WEEKS weeks start on. */
+export function historyWindowStart(today: ISODate): ISODate {
+  return addDays(weekOf(today)[0] ?? today, -7 * (HISTORY_WEEKS - 1));
+}
+
+/**
+ * Done due days over due days, 0–100 and rounded, in the latest 16 Sunday-to-Saturday weeks: from the later of
+ * their start and the creation date through today, today included. With no due day it is 0.
+ */
+export function completionPercent(habit: Habit, { checkIns, today }: HabitHistoryInput): number {
+  const done = new Set(doneDatesOf(checkIns));
+  const windowStart = historyWindowStart(today);
+  let due = 0;
+  let completed = 0;
+  for (let date = habit.createdDate > windowStart ? habit.createdDate : windowStart; date <= today; date = addDays(date, 1)) {
+    if (!habitDueOn(habit, date)) continue;
+    due += 1;
+    if (done.has(date)) completed += 1;
+  }
+  return due === 0 ? 0 : Math.round((completed / due) * 100);
+}
+
+/** Check-ins by the habit they belong to. A habit with none has no entry. */
+function checkInsByHabit(checkIns: readonly CheckIn[]): Map<string, CheckIn[]> {
+  const grouped = new Map<string, CheckIn[]>();
+  for (const checkIn of checkIns) {
+    const own = grouped.get(checkIn.habitId);
+    if (own) own.push(checkIn);
+    else grouped.set(checkIn.habitId, [checkIn]);
+  }
+  return grouped;
+}
+
+/** The habit holding the Best streak, and how many days it is. */
+export interface BestStreak {
+  habit: Habit;
+  streak: number;
+}
+
+/**
+ * The highest current streak among the live habits; `checkIns` are every habit's. A tie goes to the habit created
+ * first, and between two created the same day to the one given first (the repository lists them in creation
+ * order). Null when every streak is zero.
+ */
+export function bestStreak(habits: readonly Habit[], { checkIns, today }: HabitHistoryInput): BestStreak | null {
+  const grouped = checkInsByHabit(checkIns);
+  let best: BestStreak | null = null;
+  for (const habit of habits) {
+    if (habit.deletedDate !== null) continue;
+    const streak = habitStreak(habit, { checkIns: grouped.get(habit.id) ?? [], today });
+    if (streak === 0) continue;
+    const older = best !== null && streak === best.streak && habit.createdDate < best.habit.createdDate;
+    if (best === null || streak > best.streak || older) best = { habit, streak };
+  }
+  return best;
+}
+
+/** `Best streak: Read · 12 days`. */
+export function bestStreakLine({ habit, streak }: BestStreak): string {
+  return `Best streak: ${habit.name} · ${dayCount(streak)}`;
 }

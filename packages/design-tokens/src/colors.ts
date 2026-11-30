@@ -116,6 +116,17 @@ export const hueTints = {
 } as const;
 
 /**
+ * How much of its color a heatmap's filled day takes over the `card` it sits on, by how much of the day was done.
+ * The color is the habit's, at a shade with 3:1 on the card, or `success` for all habits together. A missed day
+ * is a solid `line` and a day off a `line-strong` outline.
+ */
+export const heatmapShades = {
+  partialLow: 0.45,
+  partialHigh: 0.72,
+  full: 1,
+} as const;
+
+/**
  * Detail and editor sheet header band: the hue mixed into `canvas`. Light keeps `ink` text on a
  * 40% tint; dark is the solid hue with `on-hue` text.
  */
