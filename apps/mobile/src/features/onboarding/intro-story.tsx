@@ -63,6 +63,9 @@ const STAGGER_LIST = 40;
 const STAGGER_BARS = 90;
 const STAGGER_TL = 60;
 const LABEL_DELAY = 650;
+// A row's old face is gone before its new one shows, so two sets of text never print over each other.
+const FACE_OUT_MS = MOVE_MS / 4;
+const FACE_IN_MS = MOVE_MS / 2;
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 
 interface Frame {
@@ -140,7 +143,8 @@ function frameFor(beat: IntroBeat, index: number, width: number): Frame {
       filled: true,
       opacity: item.start === null ? 0.3 : 1,
       face: 1,
-      delay: 150 + index * STAGGER_BARS,
+      // The rows stretch downward, so the lowest leaves first: a row never grows into one still waiting to move.
+      delay: 150 + (ITEMS.length - 1 - index) * STAGGER_BARS,
     };
   }
   const spot = TIMELINE.spots[index];
@@ -190,7 +194,15 @@ function StoryRow({ item, index, beat, width }: StoryRowProps) {
     to(h, frame.h);
     to(r, Math.min(frame.r, frame.h / 2));
     to(opacity, frame.opacity);
-    faces.forEach((face, which) => to(face, frame.face === which ? 1 : 0, MOVE_MS / 2));
+    faces.forEach((face, which) => {
+      const shown = frame.face === which ? 1 : 0;
+      if (reduceMotion) face.value = shown;
+      else if (!shown) face.value = withDelay(frame.delay, withTiming(0, { duration: FACE_OUT_MS, easing: EASE }));
+      // A face already showing stays as it is.
+      else if (face.value < 1) {
+        face.value = withDelay(frame.delay + FACE_OUT_MS, withTiming(1, { duration: FACE_IN_MS, easing: EASE }));
+      }
+    });
     background.value = reduceMotion ? fill : withDelay(frame.delay, withTiming(fill, { duration: MOVE_MS }));
     // Shared values are stable; the frame changes with the beat and the width.
     // eslint-disable-next-line react-hooks/exhaustive-deps
