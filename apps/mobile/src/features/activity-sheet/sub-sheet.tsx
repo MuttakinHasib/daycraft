@@ -41,7 +41,7 @@ export function SubSheet({ onClose, children }: SubSheetProps) {
       <Animated.View
         accessibilityViewIsModal
         entering={SlideInDown.duration(durations.sheetUp)}
-        exiting={SlideOutDown.duration(durations.fadeIn)}
+        exiting={SlideOutDown.duration(durations.sheetUp)}
         // Tall panels (colour and icon) scroll inside the space they have. The radius is set here, not as a
         // class: the animated panel drops class-based corners.
         style={{

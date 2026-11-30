@@ -1,9 +1,10 @@
 import { ActivityKind } from '@daycraft/domain';
 import { router, Stack, useRootNavigationState, type NativeStackNavigationOptions } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
-import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaListener, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
 import { ToastProvider } from '@/components/ui';
@@ -16,6 +17,7 @@ import {
   focusEndRoute,
 } from '@/features/focus/focus-notification';
 import { recoverInterruptedSession } from '@/features/focus/running-session-store';
+import { openingHabitDetents } from '@/features/habits/use-habit-sheet-detents';
 import { hasOnboarded } from '@/features/onboarding/onboarding-store';
 import { AnimatedSplash } from '@/features/splash/animated-splash';
 import { AppTheme, useScreenStatusBarStyle, useThemeColors } from '@/theme/app-theme';
@@ -42,6 +44,8 @@ interface ActivityRouteParams {
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
   const reduceMotion = useReducedMotion();
+  const { height: windowHeight } = useWindowDimensions();
+  const { top: topInset } = useSafeAreaInsets();
   // The task and goal sheets are transparent modals over the dimmed screen, with their own discard guard.
   // The route fades so the scrim stays put while the sheet slides up.
   const createSheet: NativeStackNavigationOptions = {
@@ -98,6 +102,12 @@ function RootStack() {
     sheetAllowedDetents: 'fitToContents',
     contentStyle: { backgroundColor: colors.surface },
   };
+  // The habit sheet opens at its content's height and can be pulled up to full; the sheet sets the exact heights.
+  const habitSheet: NativeStackNavigationOptions = {
+    ...ACTIVITY_SHEET,
+    sheetAllowedDetents: openingHabitDetents({ windowHeight, topInset }),
+    contentStyle: { backgroundColor: colors.surface },
+  };
   // The task pickers are form sheets on `elevated`, with no grabber.
   const pickerSheet: NativeStackNavigationOptions = {
     presentation: 'formSheet',
@@ -119,7 +129,7 @@ function RootStack() {
           return opened === ActivityKind.TASK ? createSheet : ACTIVITY_SHEET;
         }}
       />
-      <Stack.Screen name="habit/new" options={ACTIVITY_SHEET} />
+      <Stack.Screen name="habit/new" options={habitSheet} />
       <Stack.Screen name="goal/new" options={createSheet} />
       <Stack.Screen name="month-picker" options={monthPickerSheet} />
       <Stack.Screen name="activity/pick-date" options={pickerSheet} />

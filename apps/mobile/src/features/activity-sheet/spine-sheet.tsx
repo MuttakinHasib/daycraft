@@ -1,16 +1,17 @@
-import { durations, springs } from '@daycraft/design-tokens';
+import { durations } from '@daycraft/design-tokens';
 import { router, usePreventRemove } from 'expo-router';
-import { useEffect, type ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Keyboard, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   SlideInDown,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { GlassPanel } from '@/components/ui';
 import type { IconButtonMenu } from '@/components/ui/icon-button-types';
@@ -21,11 +22,17 @@ import { SPINE_HEADER_HEIGHT, SpineHeader, type SpineHeaderProps } from './spine
 import { useKeyboardInset } from './use-keyboard-inset';
 
 // Pulling the header this far down — or flicking it at this speed — dismisses the sheet;
-// anything less springs back.
+// anything less slides back.
 const DISMISS_TRANSLATION = 120;
 const DISMISS_VELOCITY = 900;
-// The drag activates after this small pull, so taps on × and the check still land.
-const DRAG_ACTIVATION = 12;
+// Pulling the header up this far, or flicking it up at that same speed, expands the sheet.
+const EXPAND_TRANSLATION = 40;
+// The drag activates after this small pull either way, so taps on × and the check still land.
+const DRAG_ACTIVATION: [number, number] = [-12, 12];
+// The full sheet's share of the screen.
+const FULL_HEIGHT_SHARE = 0.94;
+// Height changes and a released drag move as the sheet opens: the slide-in's duration on its default curve.
+const SETTLE = { duration: durations.sheetUp };
 
 /** The wording of the menu × turns into while there are unsaved changes. */
 interface DiscardMenu {
@@ -54,8 +61,9 @@ interface SpineSheetProps extends SheetHeaderProps {
 
 /**
  * A create or edit sheet over a dimmed screen: a glass panel with a floating header and one scroll of sections,
- * drawn on a transparent modal route. It owns the unsaved-changes guard, pull-to-dismiss and keyboard handling;
- * the caller owns the draft.
+ * drawn on a transparent modal route. It opens at the height of its content; pulling the header up makes it full
+ * height, and so does the keyboard while it is open. It owns that height, the unsaved-changes guard,
+ * pull-to-dismiss and keyboard handling; the caller owns the draft.
  */
 export function SpineSheet(props: SpineSheetProps) {
   const { title, moreMenu, onConfirm, confirmDisabled, confirmLabel } = props;
@@ -64,27 +72,101 @@ export function SpineSheet(props: SpineSheetProps) {
   const reduceMotion = useReducedMotion();
   const { scrollRef, keyboardHeight, revealFocusedField, handleScroll, handleLayout } = useKeyboardInset();
 
-  // The close button and Android's back button both leave through router.back(); the
-  // guard asks about unsaved changes before any of them may remove the sheet.
+  // Android's back button removes the route itself, so the guard asks about unsaved changes before it may.
   usePreventRemove(dirty && !leaving, () => confirmDiscard(onLeave));
-  useEffect(() => {
-    if (leaving) router.back();
-  }, [leaving]);
 
-  // Closing through the drag runs the same guard: Discard leaves (the route's slide-down takes over
-  // from the dragged offset); when the guard cancels ("Keep editing"), its callback springs the
+  // Closing through the drag runs the same guard: Discard leaves (the slide-down starts from the dragged
+  // offset); when the guard cancels ("Keep editing"), its callback eases the
   // sheet back below so it doesn't stay stuck at the drag.
   const requestClose = (onCancelled: () => void) => {
     if (dirty) confirmDiscard(onLeave, onCancelled);
     else onLeave();
   };
 
+  // × and a tap outside leave the same way as the check, so every close slides down.
+  const close = () => {
+    if (dirty) confirmDiscard(onLeave);
+    else onLeave();
+  };
+
   const scrollY = useSharedValue(0);
+
+  // The sheet is as tall as its content until the person pulls it up or the keyboard opens.
+  const fullHeight = useWindowDimensions().height * FULL_HEIGHT_SHARE;
+  const [pulledUp, setPulledUp] = useState(false);
+  const [contentHeight, setContentHeight] = useState(0);
+  const keyboardOpen = keyboardHeight > 0;
+  const expanded = pulledUp || keyboardOpen;
+  // Content that already fills the screen leaves nothing to expand, so a pull-down closes straight away.
+  const raised = pulledUp && contentHeight < fullHeight;
+  // A floor under the content's own height: at 0 the sheet fits its content. The animation runs between the two
+  // heights the sheet shows, so it moves from the first frame and stops where it lands.
+  const fitHeight = Math.min(contentHeight, fullHeight);
+  const minHeight = useSharedValue(0);
+  const wasExpanded = useRef(false);
+  useEffect(() => {
+    // A closing sheet keeps its shape: the keyboard going down must not resize it on the way out.
+    if (leaving || expanded === wasExpanded.current) return;
+    wasExpanded.current = expanded;
+    if (reduceMotion) {
+      minHeight.set(expanded ? fullHeight : 0);
+      return;
+    }
+    if (expanded) {
+      minHeight.set(Math.max(minHeight.get(), fitHeight));
+      minHeight.set(withTiming(fullHeight, SETTLE));
+      return;
+    }
+    // Once down, the floor goes, so the sheet follows its content again.
+    minHeight.set(
+      withTiming(fitHeight, SETTLE, (finished) => {
+        if (finished) minHeight.set(0);
+      }),
+    );
+  }, [leaving, expanded, fitHeight, fullHeight, minHeight, reduceMotion]);
+  const heightStyle = useAnimatedStyle(() => ({ minHeight: minHeight.get() }));
 
   // Dragging the header follows the finger downward; with Reduce Motion the sheet stays put and a
   // past-threshold release closes it directly.
   const dragY = useSharedValue(0);
   const dragStyle = useAnimatedStyle(() => ({ transform: [{ translateY: dragY.get() }] }));
+
+  // Leaving mirrors the opening: the sheet slides off the bottom while the dimmed screen clears, and only then does
+  // the route go, with nothing left on it to see.
+  // It travels its own height, not the screen's, so the whole move shows, down to the eased stop.
+  const shownHeight = expanded ? fullHeight : fitHeight;
+  const leaveDistance = useRef(shownHeight);
+  // Held from before leaving: the keyboard going down on the way out must not retarget the slide.
+  useEffect(() => {
+    if (!leaving) leaveDistance.current = shownHeight;
+  }, [leaving, shownHeight]);
+  const scrimOpacity = useSharedValue(1);
+  const scrimStyle = useAnimatedStyle(() => ({ opacity: scrimOpacity.get() }));
+  useEffect(() => {
+    if (!leaving) return;
+    Keyboard.dismiss();
+    if (reduceMotion) {
+      router.back();
+      return;
+    }
+    scrimOpacity.set(withTiming(0, SETTLE));
+    dragY.set(
+      withTiming(leaveDistance.current, SETTLE, (finished) => {
+        if (finished) scheduleOnRN(router.back);
+      }),
+    );
+  }, [leaving, reduceMotion, dragY, scrimOpacity]);
+  // Hands a released drag to the height, so only one of them moves while the sheet steps down. Both put the top
+  // edge in the same place, so the swap is invisible; two animations started a frame apart would bob it. A drag
+  // that went below the content's height keeps the rest as offset, which slides back up.
+  const takeOverDrag = () => {
+    const dragged = dragY.get();
+    const left = fullHeight - dragged;
+    minHeight.set(Math.max(left, fitHeight));
+    dragY.set(Math.max(0, fitHeight - left));
+    dragY.set(withTiming(0, SETTLE));
+  };
+
   const pullToDismiss = usePanGesture({
     activeOffsetY: DRAG_ACTIVATION,
     runOnJS: true,
@@ -92,15 +174,26 @@ export function SpineSheet(props: SpineSheetProps) {
       if (!reduceMotion) dragY.set(Math.max(0, event.translationY));
     },
     onDeactivate: (event) => {
-      const pulled = event.translationY > DISMISS_TRANSLATION && event.velocityY >= 0;
-      const flicked = event.velocityY > DISMISS_VELOCITY;
-      if (pulled || flicked) {
-        // On a real close the route's slide-down takes over from wherever the drag left the sheet;
-        // a cancelled guard ("Keep editing") springs the sheet back to rest.
-        requestClose(() => dragY.set(withSpring(0, springs.snap)));
+      if (event.translationY < -EXPAND_TRANSLATION || event.velocityY < -DISMISS_VELOCITY) {
+        setPulledUp(true);
         return;
       }
-      dragY.set(withSpring(0, springs.snap));
+      const pulled = event.translationY > DISMISS_TRANSLATION && event.velocityY >= 0;
+      const flicked = event.velocityY > DISMISS_VELOCITY;
+      if ((pulled || flicked) && (keyboardOpen || raised)) {
+        // An expanded sheet steps down first: the keyboard closes, or the sheet returns to its content's height.
+        if (keyboardOpen) Keyboard.dismiss();
+        setPulledUp(false);
+        takeOverDrag();
+        return;
+      }
+      if (pulled || flicked) {
+        // On a real close the slide-down starts from wherever the drag left the sheet;
+        // a cancelled guard ("Keep editing") eases the sheet back to rest.
+        requestClose(() => dragY.set(withTiming(0, SETTLE)));
+        return;
+      }
+      dragY.set(withTiming(0, SETTLE));
     },
   });
 
@@ -112,14 +205,17 @@ export function SpineSheet(props: SpineSheetProps) {
     : undefined;
 
   return (
-    <View className="flex-1">
+    // A closing sheet takes no more touches, so the check cannot save a second time on the way out.
+    <View pointerEvents={leaving ? 'none' : 'auto'} className="flex-1">
       {/* A tap on the dimmed screen closes through the discard guard. VoiceOver uses × instead. */}
-      <Pressable
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        onPress={() => router.back()}
-        className="absolute inset-0 bg-scrim"
-      />
+      <Animated.View style={scrimStyle} className="absolute inset-0 bg-scrim">
+        <Pressable
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          onPress={close}
+          className="flex-1"
+        />
+      </Animated.View>
       {/* Separate from the drag's transform. It only slides: Liquid Glass disappears under animated opacity. */}
       <Animated.View
         entering={reduceMotion ? undefined : SlideInDown.duration(durations.sheetUp)}
@@ -127,29 +223,34 @@ export function SpineSheet(props: SpineSheetProps) {
         className="flex-1"
       >
         <Animated.View style={dragStyle} pointerEvents="box-none" className="flex-1 justify-end">
-          <GlassPanel>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              ref={scrollRef}
-              onScroll={(event) => {
-                scrollY.set(event.nativeEvent.contentOffset.y);
-                handleScroll(event);
-              }}
-              scrollEventThrottle={16}
-              onLayout={handleLayout}
-              // A growing note or a new checklist row pushes the focused field down.
-              onContentSizeChange={revealFocusedField}
-              contentInset={{ bottom: keyboardHeight }}
-              keyboardDismissMode="interactive"
-              contentContainerClassName="gap-4 px-page"
-              contentContainerStyle={{
-                paddingTop: SPINE_HEADER_HEIGHT,
-                paddingBottom: Math.max(insets.bottom, 16),
-              }}
-              scrollIndicatorInsets={{ top: SPINE_HEADER_HEIGHT, bottom: keyboardHeight }}
-            >
-              {children(revealFocusedField)}
-            </ScrollView>
+          <GlassPanel maxHeight={fullHeight}>
+            <Animated.View style={heightStyle} className="shrink">
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                ref={scrollRef}
+                onScroll={(event) => {
+                  scrollY.set(event.nativeEvent.contentOffset.y);
+                  handleScroll(event);
+                }}
+                scrollEventThrottle={16}
+                onLayout={handleLayout}
+                // A growing note or a new checklist row pushes the focused field down.
+                onContentSizeChange={(_width, height) => {
+                  setContentHeight(height);
+                  revealFocusedField();
+                }}
+                contentInset={{ bottom: keyboardHeight }}
+                keyboardDismissMode="interactive"
+                contentContainerClassName="gap-4 px-page"
+                contentContainerStyle={{
+                  paddingTop: SPINE_HEADER_HEIGHT,
+                  paddingBottom: Math.max(insets.bottom, 16),
+                }}
+                scrollIndicatorInsets={{ top: SPINE_HEADER_HEIGHT, bottom: keyboardHeight }}
+              >
+                {children(revealFocusedField)}
+              </ScrollView>
+            </Animated.View>
             {/* Outside the scroll, so the check stays reachable while typing. */}
             <View className="absolute inset-x-0 top-0">
               <ScrollEdgeFade height={SPINE_HEADER_HEIGHT} scrollY={scrollY} />
@@ -157,7 +258,7 @@ export function SpineSheet(props: SpineSheetProps) {
                 <View collapsable={false}>
                   <SpineHeader
                     title={title}
-                    onClose={() => router.back()}
+                    onClose={close}
                     closeMenu={closeMenu}
                     moreMenu={moreMenu}
                     onConfirm={onConfirm}

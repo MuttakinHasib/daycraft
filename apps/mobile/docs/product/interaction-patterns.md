@@ -45,6 +45,13 @@ Toast behavior:
 - Every create and edit flow opens in a **bottom sheet**. Full-screen screens are reserved for Focus.
 - **Opening:** the sheet slides up (`sheet-up`: 48pt, 340ms, `ease-snap`) and the scrim fades in.
 - **Closing:** tap the scrim or × (top-left), or swipe down (native sheet).
+- **Height of the creation sheets (New task, New goal, New habit, and their edit forms on the same sheet):**
+  - It opens at the height of its content, up to 94%.
+  - Pulling it up makes it full height. On the task and goal sheets the header is what you pull.
+  - While the keyboard is open it is full height; when the keyboard closes it goes back to what it was before.
+  - Closing by ×, a tap outside, a pull-down or the check slides the sheet down as it slid up, while the dimmed screen clears. The task and goal sheets take no touches while closing. Android's back button with nothing to lose only fades.
+  - Pulling down steps back one level first: a full sheet closes the keyboard or returns to its content's height, and the next pull closes the sheet.
+  - New habit is a native sheet with two heights (`useHabitSheetDetents`); it is also full while its color and icon picker is open.
 - **Sheet types:**
   - **Activity sheet** (one sheet to open, edit and create tasks and events; canvas row "Activity sheet" on the v3 page):
     - **Opens editable.** Tapping a capsule, a list row or a search result opens the sheet with every field live. There is no read-only view, no pencil and no separate edit screen.
