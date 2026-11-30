@@ -28,8 +28,33 @@ export const HabitCheckLook = {
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
 export type HabitCheckLook = (typeof HabitCheckLook)[keyof typeof HabitCheckLook];
 
-const RING_SIZE = scaled(28);
-const RING_ARC_STROKE = scaled(3);
+interface LookStyle {
+  /** The circle's side and its arcs' stroke, which a filling count is drawn with. */
+  size: number;
+  arcStroke: number;
+  /** The circle's size as a class. */
+  sizeClass: string;
+  checkSize: number;
+  /** Until the day is done, a quiet gray edge and no glyph, in place of the hue's edge and a check. */
+  quietUntilDone: boolean;
+}
+
+const LOOK_STYLES: Record<HabitCheckLook, LookStyle> = {
+  [HabitCheckLook.OUTLINED]: {
+    size: TOUCH_TARGET,
+    arcStroke: RING_STROKE,
+    sizeClass: 'size-touch',
+    checkSize: 20,
+    quietUntilDone: false,
+  },
+  [HabitCheckLook.RING]: {
+    size: scaled(28),
+    arcStroke: scaled(3),
+    sizeClass: 'size-7',
+    checkSize: 14,
+    quietUntilDone: true,
+  },
+};
 
 interface HabitCheckButtonProps {
   habit: Habit;
@@ -54,7 +79,7 @@ export function HabitCheckButton({
 }: HabitCheckButtonProps) {
   const { line } = useHueInks(habit.hue);
   const colors = useThemeColors();
-  const ring = look === HabitCheckLook.RING;
+  const { size, arcStroke, sizeClass, checkSize, quietUntilDone } = LOOK_STYLES[look];
   const done = isDayDone(day);
   const filling = !done && day.requiredCount > ONCE_A_DAY;
   const label = habitControlLabel(habit.name, day);
@@ -66,28 +91,24 @@ export function HabitCheckButton({
         filling
           ? undefined
           : {
-              borderColor: ring && !done ? colors['line-strong'] : line,
+              borderColor: quietUntilDone && !done ? colors['line-strong'] : line,
               backgroundColor: done ? colorValue(habit.hue) : undefined,
             }
       }
-      className={cn('items-center justify-center rounded-full', {
-        'size-7': ring,
-        'size-touch': !ring,
-        'border-2': !filling,
-      })}
+      className={cn('items-center justify-center rounded-full', sizeClass, { 'border-2': !filling })}
     >
       {filling && (
         <RingArcs
-          size={ring ? RING_SIZE : TOUCH_TARGET}
-          radius={((ring ? RING_SIZE : TOUCH_TARGET) - (ring ? RING_ARC_STROKE : RING_STROKE)) / 2}
-          strokeWidth={ring ? RING_ARC_STROKE : RING_STROKE}
+          size={size}
+          radius={(size - arcStroke) / 2}
+          strokeWidth={arcStroke}
           percent={(day.timesDone / day.requiredCount) * 100}
           trackColor={colors['line-strong']}
           arcColor={line}
         />
       )}
-      {done && <Icon name="check" size={ring ? 14 : 20} strokeWidth={2.6} colorClassName={inkClassOn(habit.hue)} />}
-      {!done && !ring && <Icon name="check" size={20} strokeWidth={2.6} color={line} />}
+      {done && <Icon name="check" size={checkSize} strokeWidth={2.6} colorClassName={inkClassOn(habit.hue)} />}
+      {!done && !quietUntilDone && <Icon name="check" size={checkSize} strokeWidth={2.6} color={line} />}
     </View>
   );
   if (readOnly) {

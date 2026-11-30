@@ -78,7 +78,7 @@ A recurring behavior that is due on its Repeat weekdays (at least one), with a c
 _Avoid_: streak (the streak is derived)
 
 **Check-in**:
-A habit's record for one date: done, or for a count habit how many times so far. Only a day that reaches the full Count is done. A past day with a check-in keeps the Count it needed then; today takes a changed Count at once.
+A habit's record for one date: done, or for a count habit how many times so far. Only a day that reaches the full Count is done. A past day with a check-in keeps the Count it needed then; today takes a changed Count at once. A lowered Count keeps the times done, which show no higher than the Count.
 
 **Count**:
 How many times in one day a count habit must be done: 2 to 20.

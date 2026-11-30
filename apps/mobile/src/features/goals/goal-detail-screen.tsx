@@ -16,6 +16,7 @@ import { colorValue, Icon, IconButton, IconButtonSize, inkClassOn, SectionLabel 
 import { useGoal } from '@/data/goal-store';
 import { useKeyboardInset } from '@/features/activity-sheet/use-keyboard-inset';
 import { scaled } from '@/lib/scale';
+import { TABULAR } from '@/lib/tabular';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';
 
@@ -24,7 +25,6 @@ import { AddMilestoneRow, MilestoneCard } from './milestone-list';
 import { deleteGoalMenu, useDeleteGoal } from './use-delete-goal';
 
 const HERO_RING_SIZE = scaled(52);
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 
 interface GoalDetailScreenProps {
   id: string;

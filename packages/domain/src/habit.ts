@@ -60,11 +60,8 @@ export function steppedCount(count: number, by: 1 | -1): number {
   return Math.min(MAX_COUNT, Math.max(MIN_COUNT, count + by));
 }
 
-/** What the habit sheet edits: every field it writes. */
-export type HabitDraft = HabitInput;
-
-/** What the sheet opens with: the habit's own values, or what a new habit starts from. */
-export function habitDraftOf(habit?: Habit): HabitDraft {
+/** What the sheet opens with: the habit's own values, or what a new habit starts from. The sheet edits every one. */
+export function habitDraftOf(habit?: Habit): HabitInput {
   if (!habit) {
     return {
       name: '',
@@ -80,18 +77,18 @@ export function habitDraftOf(habit?: Habit): HabitDraft {
 }
 
 /** The draft as saving writes it: the name trimmed. */
-export function savedHabitDraft(draft: HabitDraft): HabitDraft {
+export function savedHabitDraft(draft: HabitInput): HabitInput {
   return { ...draft, name: draft.name.trim() };
 }
 
 // Listed field by field, so two equal drafts always compare equal whatever order their keys are in.
-function writtenFields(draft: HabitDraft): string {
+function writtenFields(draft: HabitInput): string {
   const { name, icon, hue, weekdays, count, reminderTime } = savedHabitDraft(draft);
   return JSON.stringify([name, icon, hue, canonicalDays(weekdays), count, reminderTime]);
 }
 
 /** Whether the habit sheet holds changes that saving would write. */
-export function habitDraftChanged(saved: HabitDraft, draft: HabitDraft): boolean {
+export function habitDraftChanged(saved: HabitInput, draft: HabitInput): boolean {
   return writtenFields(saved) !== writtenFields(draft);
 }
 
@@ -106,6 +103,11 @@ export function validateHabitName(name: string): string | null {
 /** A habit exists on a date when it was created on or before it and deleted after it. */
 export function habitExistsOn(habit: Habit, date: ISODate): boolean {
   return habit.createdDate <= date && (habit.deletedDate === null || date < habit.deletedDate);
+}
+
+/** The first date any of the habits was created on: no check-in is older. Undefined without a habit. */
+export function earliestCreatedDate(habits: readonly Habit[]): ISODate | undefined {
+  return habits.map((habit) => habit.createdDate).sort()[0];
 }
 
 /** The check-in's id: the same habit and date always give the same id (ADR-0007). */
@@ -151,16 +153,37 @@ export interface HabitDay {
   requiredCount: number;
 }
 
-/** A habit's stored record for one date. A date with none has not been done at all. */
+/**
+ * A habit's stored record for one date. A date with none has not been done at all. After the Count is lowered it can
+ * keep more times done than it requires; `habitDayOn` gives the number to show.
+ */
 export interface CheckIn extends HabitDay {
   habitId: string;
   date: ISODate;
 }
 
-/** A habit's day from the date's check-in, which keeps the count it required; with none, the current Count applies. */
+/**
+ * A habit's day from the date's check-in, which keeps the count it required; with none, the current Count applies.
+ * The times done are capped at the required count: the day as it is shown, compared and changed.
+ */
 export function habitDayOn(habit: Pick<Habit, 'count'>, checkIn: HabitDay | undefined): HabitDay {
   if (!checkIn) return { timesDone: 0, requiredCount: habit.count };
-  return { timesDone: checkIn.timesDone, requiredCount: checkIn.requiredCount };
+  const { timesDone, requiredCount } = checkIn;
+  return { timesDone: Math.min(timesDone, requiredCount), requiredCount };
+}
+
+/** A date, and check-ins to find a habit's among. They may hold other habits and dates. */
+export interface HabitDayQuery {
+  checkIns: readonly CheckIn[];
+  date: ISODate;
+}
+
+/** `habitDayOn` for a habit and date, from check-ins not yet narrowed to them. */
+export function habitDayAt(habit: Pick<Habit, 'id' | 'count'>, { checkIns, date }: HabitDayQuery): HabitDay {
+  return habitDayOn(
+    habit,
+    checkIns.find((checkIn) => checkIn.habitId === habit.id && checkIn.date === date),
+  );
 }
 
 /** A day is done only when the full required count is reached. */
@@ -173,19 +196,34 @@ export function doneDatesOf(checkIns: readonly CheckIn[]): ISODate[] {
   return checkIns.filter(isDayDone).map((checkIn) => checkIn.date);
 }
 
-/** The day with one more, never past the required count. */
+/** The ids of the habits done in full on each date. A date with none has no entry. */
+export function doneIdsByDate(checkIns: readonly CheckIn[]): Map<ISODate, Set<string>> {
+  const byDate = new Map<ISODate, Set<string>>();
+  for (const checkIn of checkIns) {
+    if (!isDayDone(checkIn)) continue;
+    const ids = byDate.get(checkIn.date);
+    if (ids) ids.add(checkIn.habitId);
+    else byDate.set(checkIn.date, new Set([checkIn.habitId]));
+  }
+  return byDate;
+}
+
+/** The day, as `habitDayOn` gives it, with one more, never past the required count. */
 export function dayWithOneMore({ timesDone, requiredCount }: HabitDay): HabitDay {
   return { timesDone: Math.min(timesDone + 1, requiredCount), requiredCount };
 }
 
-/** The day with one less, never below zero. A day at zero has no check-in. */
+/** The day, as `habitDayOn` gives it, with one less, never below zero. A day at zero has no check-in. */
 export function dayWithOneLess({ timesDone, requiredCount }: HabitDay): HabitDay {
   return { timesDone: Math.max(timesDone - 1, 0), requiredCount };
 }
 
-/** The day under a new Count, which today's check-in takes at once. Times past a lowered Count are dropped. */
+/**
+ * A check-in's day under a new Count, which today's takes at once. The times done are kept, past a lowered Count too,
+ * so raising it again brings them back.
+ */
 export function dayWithCount({ timesDone }: HabitDay, count: number): HabitDay {
-  return { timesDone: Math.min(timesDone, count), requiredCount: count };
+  return { timesDone, requiredCount: count };
 }
 
 /** What a tap on a habit's check control does. */

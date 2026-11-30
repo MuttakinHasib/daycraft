@@ -55,7 +55,7 @@ Pure rules (types, calculations, no React) live in `@daycraft/domain` (`packages
 
 - **Local UI state** (sheet open, draft fields, filter chip, expanded card): `useState` in the component that owns it. Do not lift state further up than needed.
 - **Route state** (selected activity, project, edit vs new): route params via Expo Router. A sheet's identity belongs in the URL, not in a global store.
-- **Selected date** (shared by Today, Calendar and the month picker): the one piece of cross-screen client state. Keep it in a small context or a route param. Do not adopt a state library for it alone.
+- **Selected dates** are the cross-screen client state. Plan's (`features/plan/plan-state.ts`) is shared by Today, Calendar and the month picker. The Habits tab has its own (`features/habits/habits-date.ts`), read by its list, by Habit detail and by the month picker; it follows today until another day is picked, and leaving the tab or a habit reminder's tap puts it back. Each is a small module store read through `useSyncExternalStore`. Do not adopt a state library for them alone.
 - **Persistent data** (activities, habits, routines, …): behind `src/data/` repositories, exposed through feature hooks. Until D2 is decided, an in-memory store seeded from fixtures (the prototype's sample day) is acceptable for UI work. Mark it clearly as temporary.
 - **Optimistic updates:** completing, moving and resizing must update the UI immediately and roll back with an error toast if persistence fails.
 

@@ -1,11 +1,13 @@
 import { addDays, daysBetween, type ISODate, weekOf } from './calendar';
 import {
+  doneIdsByDate,
   dueHabits,
+  earliestCreatedDate,
+  habitDayOn,
   habitDueOn,
   habitExistsOn,
   HISTORY_WEEKS,
   historyWindowStart,
-  isDayDone,
   type CheckIn,
   type Habit,
   type HabitHistoryInput,
@@ -110,23 +112,10 @@ export function habitHeatmap(habit: Habit, { checkIns, today }: HabitHistoryInpu
     shareOn: (date) => {
       if (!habitExistsOn(habit, date)) return null;
       if (!habitDueOn(habit, date)) return { done: 0, required: 0 };
-      const checkIn = byDate.get(date);
-      if (!checkIn) return { done: 0, required: 1 };
-      return { done: checkIn.timesDone, required: checkIn.requiredCount };
+      const { timesDone, requiredCount } = habitDayOn(habit, byDate.get(date));
+      return { done: timesDone, required: requiredCount };
     },
   });
-}
-
-/** The ids of the habits done in full on each date. */
-function doneIdsByDate(checkIns: readonly CheckIn[]): Map<ISODate, Set<string>> {
-  const byDate = new Map<ISODate, Set<string>>();
-  for (const checkIn of checkIns) {
-    if (!isDayDone(checkIn)) continue;
-    const ids = byDate.get(checkIn.date);
-    if (ids) ids.add(checkIn.habitId);
-    else byDate.set(checkIn.date, new Set([checkIn.habitId]));
-  }
-  return byDate;
 }
 
 /**
@@ -136,7 +125,7 @@ function doneIdsByDate(checkIns: readonly CheckIn[]): Map<ISODate, Set<string>> 
  */
 export function allHabitsHeatmap(habits: readonly Habit[], { checkIns, today }: HabitHistoryInput): Heatmap | null {
   const existed = habits.filter((habit) => habitExistsOn(habit, habit.createdDate));
-  const [earliest] = existed.map((habit) => habit.createdDate).sort();
+  const earliest = earliestCreatedDate(existed);
   if (earliest === undefined) return null;
   const doneIds = doneIdsByDate(checkIns);
   return heatmapOf({

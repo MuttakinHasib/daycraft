@@ -108,7 +108,7 @@ interface Habit {
 }
 interface CheckIn {            // one row per (habit, date), with a v5 id of that pair
   habitId: string; date: ISODate;
-  timesDone: number;           // a day with 0 has no row
+  timesDone: number;           // a day with 0 has no row; kept past a lowered Count, shown capped at requiredCount
   requiredCount: number;       // the Count that date required: done when timesDone reaches it
 }
 

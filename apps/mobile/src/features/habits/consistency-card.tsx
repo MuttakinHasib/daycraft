@@ -1,4 +1,4 @@
-import { allHabitsHeatmap, bestStreak, bestStreakLine, type ISODate } from '@daycraft/domain';
+import { allHabitsHeatmap, bestStreak, bestStreakLine, earliestCreatedDate, type ISODate } from '@daycraft/domain';
 import { View } from 'react-native';
 
 import { SectionLabel } from '@/components/ui';
@@ -19,8 +19,7 @@ export function ConsistencyCard({ today }: ConsistencyCardProps) {
   const colors = useThemeColors();
   const habits = useAllHabits();
   // One read of the whole history: no check-in is older than the first habit.
-  const from = habits.reduce((earliest, habit) => (habit.createdDate < earliest ? habit.createdDate : earliest), today);
-  const history = { checkIns: useCheckInsFrom(from), today };
+  const history = { checkIns: useCheckInsFrom(earliestCreatedDate(habits) ?? today), today };
   const heatmap = allHabitsHeatmap(habits, history);
   if (!heatmap) return null;
   const best = bestStreak(habits, history);

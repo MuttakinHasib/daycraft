@@ -5,9 +5,8 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD, strokeColor } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { scaledSlop } from '@/lib/scale';
+import { TABULAR } from '@/lib/tabular';
 import { useThemeColors } from '@/theme/app-theme';
-
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 
 let nextDraftKey = 0;
 

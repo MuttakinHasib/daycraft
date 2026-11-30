@@ -1,7 +1,7 @@
 import {
   formatRelativeDate,
   habitControlLabel,
-  habitDayOn,
+  habitDayAt,
   isDayDone,
   ONCE_A_DAY,
   type CheckIn,
@@ -13,10 +13,9 @@ import { AccessibilityInfo, Text, View } from 'react-native';
 
 import { IconButton, IconButtonSize, SectionLabel } from '@/components/ui';
 import { habitRepository } from '@/data/habit-store';
+import { TABULAR } from '@/lib/tabular';
 
 import { HabitCheckButton } from './habit-check-button';
-
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 
 interface HabitCheckInSectionProps {
   habit: Habit;
@@ -32,7 +31,7 @@ interface HabitCheckInSectionProps {
  * once a day, and for a count day its number with − and +, which corrects a mistaken tap.
  */
 export function HabitCheckInSection({ habit, checkIns, date, today }: HabitCheckInSectionProps) {
-  const day = habitDayOn(habit, checkIns.find((checkIn) => checkIn.date === date));
+  const day = habitDayAt(habit, { checkIns, date });
   const counted = day.requiredCount > ONCE_A_DAY;
   const status = isDayDone(day) ? 'Done' : 'Not done yet';
   return (

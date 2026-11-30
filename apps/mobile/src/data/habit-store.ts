@@ -1,7 +1,7 @@
 import { getRandomBytes } from 'expo-crypto';
 
 import {
-  habitDayOn,
+  habitDayAt,
   HabitTap,
   habitTapOn,
   uuidV7,
@@ -73,8 +73,7 @@ export function useHabit(id: string): Habit | null {
  * Returns the day the tap left, for the caller's toast, or null when the tap changed nothing (a full count).
  */
 export function tapCheckIn(habit: Habit, date: ISODate): HabitDay | null {
-  const checkIn = habitRepository.readCheckInsOn(date).find((item) => item.habitId === habit.id);
-  const tap = habitTapOn(habitDayOn(habit, checkIn));
+  const tap = habitTapOn(habitDayAt(habit, { checkIns: habitRepository.readCheckInsOn(date), date }));
   if (tap === HabitTap.NONE) return null;
   return tap === HabitTap.ADD ? habitRepository.addOne(habit.id, date) : habitRepository.removeOne(habit.id, date);
 }

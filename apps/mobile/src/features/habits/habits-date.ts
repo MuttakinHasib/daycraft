@@ -1,4 +1,4 @@
-import type { ISODate } from '@daycraft/domain';
+import { todayISO, type ISODate } from '@daycraft/domain';
 import { useNavigation } from 'expo-router';
 import { useEffect, useSyncExternalStore } from 'react';
 
@@ -29,12 +29,9 @@ export function useHabitsDate(today: ISODate): ISODate {
   return useSyncExternalStore(subscribe, () => selectedDate) ?? today;
 }
 
-export function habitsDateOr(today: ISODate): ISODate {
-  return selectedDate ?? today;
-}
-
+/** Picking today follows today rather than pinning it, so the tab moves on after midnight. */
 export function selectHabitsDate(date: ISODate) {
-  set(date);
+  set(date === todayISO(new Date()) ? null : date);
 }
 
 /** Puts the Habits tab back on today. */

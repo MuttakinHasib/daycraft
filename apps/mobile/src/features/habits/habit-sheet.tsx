@@ -9,7 +9,7 @@ import {
   validateHabitName,
   weekdaySetSummary,
   type Habit,
-  type HabitDraft,
+  type HabitInput,
   type IconName,
 } from '@daycraft/domain';
 import { useEffect, useEffectEvent, useState } from 'react';
@@ -50,10 +50,10 @@ export function HabitSheet({ habit }: HabitSheetProps) {
   const [draft, setDraft] = useState(saved);
   // Set once saving, deleting or discarding is done, so leaving skips the unsaved-changes question.
   const [leaving, setLeaving] = useState(false);
-  const change = (changes: Partial<HabitDraft>) => setDraft((current) => ({ ...current, ...changes }));
+  const change = (changes: Partial<HabitInput>) => setDraft((current) => ({ ...current, ...changes }));
   const reminderPermission = useReminderPermission(draft.reminderTime);
   // The permission is asked for the first time a reminder is set; after an answer, asking shows nothing.
-  const setReminder = useEffectEvent((reminderTime: HabitDraft['reminderTime']) => {
+  const setReminder = useEffectEvent((reminderTime: HabitInput['reminderTime']) => {
     change({ reminderTime });
     if (reminderTime !== null) reminderPermission.ask();
   });

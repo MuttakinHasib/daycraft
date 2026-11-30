@@ -1,5 +1,5 @@
 import { addDays, fromISODate, todayISO, type ISODate, type MinutesOfDay } from './calendar';
-import { habitDueOn, isDayDone, type CheckIn, type Habit } from './habit';
+import { doneIdsByDate, habitDueOn, type CheckIn, type Habit } from './habit';
 
 /** The most local notifications iOS keeps pending for one app: it drops the rest. */
 const IOS_PENDING_NOTIFICATION_LIMIT = 64;
@@ -26,8 +26,6 @@ export interface PendingHabitRemindersInput {
   /** The check-ins from today on; a date without one is not done. */
   checkIns: readonly CheckIn[];
   now: Date;
-  /** The most to return; HABIT_REMINDER_LIMIT unless a test wants fewer. */
-  limit?: number;
 }
 
 type RemindedHabit = Habit & { reminderTime: MinutesOfDay };
@@ -43,28 +41,26 @@ function localTime(date: ISODate, minutes: MinutesOfDay): number {
   return time.getTime();
 }
 
-const dayKey = ({ habitId, date }: Pick<CheckIn, 'habitId' | 'date'>) => `${habitId}:${date}`;
-
 /**
  * The reminders that should be pending as of `now`: one per habit per due day at its reminder time, only those
- * still to come, none for a day already done, soonest first and capped. Habits sharing a time keep the order given.
+ * still to come, none for a day already done, soonest first and capped at HABIT_REMINDER_LIMIT. Habits sharing a time
+ * keep the order given.
  */
-export function pendingHabitReminders(input: PendingHabitRemindersInput): HabitReminder[] {
-  const { habits, checkIns, now, limit = HABIT_REMINDER_LIMIT } = input;
+export function pendingHabitReminders({ habits, checkIns, now }: PendingHabitRemindersInput): HabitReminder[] {
   const reminded = habits.filter(isReminded);
   if (reminded.length === 0) return [];
-  const done = new Set(checkIns.filter(isDayDone).map(dayKey));
+  const done = doneIdsByDate(checkIns);
   const today = todayISO(now);
   const reminders: HabitReminder[] = [];
-  // A habit is due at least once a week, so `limit` weeks always fill the window.
-  for (let offset = 0; offset <= limit * 7 && reminders.length < limit; offset += 1) {
+  // A habit is due at least once a week, so as many weeks as the limit always fill the window.
+  for (let offset = 0; offset <= HABIT_REMINDER_LIMIT * 7 && reminders.length < HABIT_REMINDER_LIMIT; offset += 1) {
     const date = addDays(today, offset);
     const ofDay = reminded
-      .filter((habit) => habitDueOn(habit, date) && !done.has(dayKey({ habitId: habit.id, date })))
+      .filter((habit) => habitDueOn(habit, date) && !done.get(date)?.has(habit.id))
       .map((habit) => ({ habitId: habit.id, date, title: habit.name, fireAt: localTime(date, habit.reminderTime) }))
       .filter((reminder) => reminder.fireAt > now.getTime())
       .sort((a, b) => a.fireAt - b.fireAt);
     reminders.push(...ofDay);
   }
-  return reminders.slice(0, limit);
+  return reminders.slice(0, HABIT_REMINDER_LIMIT);
 }

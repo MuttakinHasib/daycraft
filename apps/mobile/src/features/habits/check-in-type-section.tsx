@@ -3,8 +3,7 @@ import { useState } from 'react';
 import { AccessibilityInfo, Text, View } from 'react-native';
 
 import { IconButton, IconButtonSize, SectionLabel, Segmented } from '@/components/ui';
-
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
+import { TABULAR } from '@/lib/tabular';
 
 const CheckInType = {
   ONCE: 'once',

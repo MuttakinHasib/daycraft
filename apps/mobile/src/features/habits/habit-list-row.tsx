@@ -1,7 +1,7 @@
 import { hueTints, withOpacity } from '@daycraft/design-tokens';
 import {
   canCheckInHabit,
-  habitDayOn,
+  habitDayAt,
   habitStreak,
   habitStreakLine,
   isDayDone,
@@ -31,9 +31,21 @@ const TileState = {
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
 type TileState = (typeof TileState)[keyof typeof TileState];
 
+interface RowState {
+  due: boolean;
+  /** Whether the date's count is reached, which only matters on a due date. */
+  done: boolean;
+}
+
+/** The tile of a row that is due on the date or not, and done on it or not. */
+function tileStateOf({ due, done }: RowState): TileState {
+  if (!due) return TileState.OFF;
+  return done ? TileState.DONE : TileState.PENDING;
+}
+
 interface HabitListRowProps {
   habit: Habit;
-  /** The date selected on the tab: what the ring checks in and detail opens with. */
+  /** The date selected on the tab: what the ring checks in. */
   date: ISODate;
   today: ISODate;
   /** Whether the habit is due on the date. A row that isn't has no ring. */
@@ -47,20 +59,19 @@ interface HabitListRowProps {
 export function HabitListRow({ habit, date, today, due }: HabitListRowProps) {
   const checkIns = useCheckIns(habit.id);
   const streakLine = habitStreakLine(habitStreak(habit, { checkIns, today }));
-  const day = habitDayOn(habit, checkIns.find((checkIn) => checkIn.date === date));
+  const day = habitDayAt(habit, { checkIns, date });
   const done = due && isDayDone(day);
-  const pending = due && !done;
-  const deleted = habit.deletedDate !== null;
+  const deletedSuffix = habit.deletedDate === null ? '' : ', deleted';
   return (
     <View className={cn('flex-row items-center rounded-field bg-card', { 'pr-1': due })}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${habit.name}, ${streakLine}${deleted ? ', deleted' : ''}`}
+        accessibilityLabel={`${habit.name}, ${streakLine}${deletedSuffix}`}
         accessibilityHint="Opens the habit"
-        onPress={() => openHabit(habit.id, date)}
+        onPress={() => openHabit(habit.id)}
         className="min-h-12.5 min-w-0 flex-1 flex-row items-center gap-3 px-3 py-0.75 active:opacity-70"
       >
-        <HabitTile habit={habit} state={done ? TileState.DONE : pending ? TileState.PENDING : TileState.OFF} />
+        <HabitTile habit={habit} state={tileStateOf({ due, done })} />
         <View className="min-w-0 flex-1 gap-0.5">
           <Text className={cn('type-body font-sans-medium', { 'text-ink': !done, 'text-ink-muted': done })}>
             {habit.name}

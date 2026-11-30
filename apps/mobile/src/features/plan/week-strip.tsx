@@ -5,8 +5,8 @@ import { FlatList, Pressable, Text, View, type NativeScrollEvent, type NativeSyn
 import { colorValue, Icon } from '@/components/ui';
 import { useWeekDots } from '@/data/activity-store';
 import { cn } from '@/lib/cn';
+import { TABULAR } from '@/lib/tabular';
 
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // The strip pages through ten years of weeks either side of today's.
 const PAGE_SPAN = 520;

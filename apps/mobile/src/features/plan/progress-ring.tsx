@@ -3,9 +3,9 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { Icon } from '@/components/ui';
 import { scaled } from '@/lib/scale';
+import { TABULAR } from '@/lib/tabular';
 import { useThemeColors } from '@/theme/app-theme';
 
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 const HEADER_RING_SIZE = scaled(44);
 const HEADER_RING_RADIUS = scaled(19);
 export const RING_STROKE = scaled(4);

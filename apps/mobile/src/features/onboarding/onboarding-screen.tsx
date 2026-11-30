@@ -384,6 +384,7 @@ export function OnboardingScreen() {
             {stripHabits.length > 0 && (
               <HabitRow
                 habits={stripHabits}
+                date={today}
                 // Every picked preset shows as done.
                 checkIns={stripHabits.map((habit) => ({
                   habitId: habit.id,

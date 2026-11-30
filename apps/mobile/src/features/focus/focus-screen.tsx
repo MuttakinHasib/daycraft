@@ -56,6 +56,7 @@ import {
   saveRunningSession,
 } from '@/features/focus/running-session-store';
 import { scaled } from '@/lib/scale';
+import { TABULAR } from '@/lib/tabular';
 import { useTopInset } from '@/lib/use-top-inset';
 import { useThemeColors } from '@/theme/app-theme';
 
@@ -80,8 +81,6 @@ const RING_CENTER = RING_SIZE / 2;
 const RING_RADIUS = scaled(110);
 const RING_STROKE = scaled(10);
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 
 /** The ring's clock, `25:00` style: presentation only, the domain owns the time it shows. */
 function clockText(seconds: number): string {

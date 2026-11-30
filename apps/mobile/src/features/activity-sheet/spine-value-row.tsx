@@ -3,8 +3,8 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { Icon } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { TABULAR } from '@/lib/tabular';
 
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 // Past the largest standard text size (about 1.35), a label and a value no longer share a line.
 const LARGE_TEXT_SCALE = 1.4;
 

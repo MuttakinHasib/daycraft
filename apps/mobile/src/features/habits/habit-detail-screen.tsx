@@ -18,19 +18,17 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { colorValue, Icon, IconButton, IconButtonSize, inkClassOn, SectionLabel, useHueInks } from '@/components/ui';
 import { useCheckIns, useHabit } from '@/data/habit-store';
+import { TABULAR } from '@/lib/tabular';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';
 
 import { HabitCheckInSection } from './habit-check-in-section';
+import { useHabitsDate } from './habits-date';
 import { HeatmapCard } from './heatmap-card';
 import { deleteHabitMenu, useDeleteHabit } from './use-delete-habit';
 
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
-
 interface HabitDetailScreenProps {
   id: string;
-  /** The date to check in on: the day selected where the screen was opened. Today when none was given. */
-  date?: ISODate;
 }
 
 /**
@@ -38,7 +36,7 @@ interface HabitDetailScreenProps {
  * existed on, is shown read-only. One deleted while the screen is open, here or from its sheet, sends the screen
  * back to the tab as soon as it is the one in front.
  */
-export function HabitDetailScreen({ id, date }: HabitDetailScreenProps) {
+export function HabitDetailScreen({ id }: HabitDetailScreenProps) {
   const habit = useHabit(id);
   const [openedDeleted] = useState(() => habit !== null && habit.deletedDate !== null);
   const gone = habit === null || (habit.deletedDate !== null && !openedDeleted);
@@ -52,21 +50,21 @@ export function HabitDetailScreen({ id, date }: HabitDetailScreenProps) {
   }, [gone, focused]);
 
   if (!shown) return <View className="flex-1 bg-canvas" />;
-  return <HabitDetail habit={shown} date={date} />;
+  return <HabitDetail habit={shown} />;
 }
 
 interface HabitDetailProps {
   habit: Habit;
-  date?: ISODate;
 }
 
-function HabitDetail({ habit, date }: HabitDetailProps) {
+function HabitDetail({ habit }: HabitDetailProps) {
   const topInset = useTopInset();
   const today = todayISO(useNow());
   const checkIns = useCheckIns(habit.id);
   const deleteHabit = useDeleteHabit();
   const inks = useHueInks(habit.hue);
-  const checkInDate = date ?? today;
+  // The day selected on the tab, which leaving the tab puts back on today.
+  const checkInDate = useHabitsDate(today);
   const history = { checkIns, today };
   return (
     <View style={{ paddingTop: topInset }} className="flex-1 bg-canvas">

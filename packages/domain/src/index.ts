@@ -88,10 +88,12 @@ export {
   dayWithOneMore,
   doneDatesOf,
   dueHabits,
+  earliestCreatedDate,
   EVERY_DAY,
   habitDraftChanged,
   habitControlLabel,
   habitCount,
+  habitDayAt,
   habitDayOn,
   habitDraftOf,
   habitDueOn,
@@ -119,9 +121,9 @@ export {
   type CheckInDateInput,
   type HabitChanges,
   type HabitDay,
+  type HabitDayQuery,
   type HabitHistoryInput,
   type Habit,
-  type HabitDraft,
   type HabitInput,
 } from './habit';
 export {

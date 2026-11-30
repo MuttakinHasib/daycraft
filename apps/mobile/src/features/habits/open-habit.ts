@@ -1,7 +1,6 @@
-import type { ISODate } from '@daycraft/domain';
 import { router } from 'expo-router';
 
-/** Opens Habit detail over the Habits tab, to check in on `date`: the day selected where it was opened from. */
-export function openHabit(id: string, date: ISODate) {
-  router.push({ pathname: '/habits/[id]', params: { id, date } });
+/** Opens Habit detail over the Habits tab. It checks in on the tab's selected date. */
+export function openHabit(id: string) {
+  router.push({ pathname: '/habits/[id]', params: { id } });
 }

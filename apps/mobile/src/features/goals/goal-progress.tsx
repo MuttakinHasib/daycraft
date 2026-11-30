@@ -3,9 +3,8 @@ import { Text, View } from 'react-native';
 
 import { useHueInks } from '@/components/ui';
 import { RING_STROKE, RingArcs } from '@/features/plan/progress-ring';
+import { TABULAR } from '@/lib/tabular';
 import { useThemeColors } from '@/theme/app-theme';
-
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 
 interface GoalRingProps {
   hue: ActivityColor;

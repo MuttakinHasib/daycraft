@@ -155,6 +155,7 @@ export function PlanScreen() {
         {showHabitRow && (
           <HabitRow
             habits={dueHabits(habits, date)}
+            date={date}
             checkIns={checkIns}
             onTapHabit={tapHabit}
             onAddHabit={() => router.push('/habit/new')}

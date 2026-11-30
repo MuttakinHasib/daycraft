@@ -2,11 +2,10 @@ import { goalProgress, nextMilestone, targetDateLine, type Goal, type ISODate } 
 import { Pressable, Text, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, useHueInks } from '@/components/ui';
+import { TABULAR } from '@/lib/tabular';
 
 import { GoalProgressBar } from './goal-progress';
 import { openGoal } from './open-goal';
-
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 
 interface ActiveGoalCardProps {
   goal: Goal;

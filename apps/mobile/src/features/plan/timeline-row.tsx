@@ -24,13 +24,12 @@ import {
   type CapsuleAccessibilityProps,
 } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { TABULAR } from '@/lib/tabular';
 
 import { DragMode, type DragNudge, type TimelineDrag } from './use-timeline-drag';
 
 // Rows glide to their new place over 220ms; Reanimated skips layout animations under Reduce Motion.
 export const ROW_TRANSITION = LinearTransition.duration(durations.reflow);
-
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 
 // Movement under this many points is a tap, so scrolling and tapping still work (timeline guide §10).
 const DRAG_THRESHOLD: [number, number] = [-6, 6];

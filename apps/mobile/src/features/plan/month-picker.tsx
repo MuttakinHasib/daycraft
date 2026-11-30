@@ -16,10 +16,10 @@ import { ButtonGroup, colorValue, Icon, Wheel, type WheelOption } from '@/compon
 import { useWeekDots } from '@/data/activity-store';
 import { cn } from '@/lib/cn';
 import { scaledSlop } from '@/lib/scale';
+import { TABULAR } from '@/lib/tabular';
 
 import { useHorizontalSwipe } from './use-horizontal-swipe';
 
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 const WEEKDAY_SHORT = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const MONTH_OPTIONS: WheelOption[] = Array.from({ length: 12 }, (_, index) => ({
   value: index + 1,

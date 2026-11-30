@@ -1,26 +1,27 @@
 import { hueTints, withOpacity } from '@daycraft/design-tokens';
 import {
   habitControlLabel,
-  habitDayOn,
+  habitDayAt,
   habitTapHint,
   isDayDone,
   ONCE_A_DAY,
   type CheckIn,
   type Habit,
   type HabitDay,
+  type ISODate,
 } from '@daycraft/domain';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { scaled } from '@/lib/scale';
+import { TABULAR } from '@/lib/tabular';
 import { useThemeColors } from '@/theme/app-theme';
 
 // The row above the timeline (navigation-and-modules): horizontally scrolling 44pt circles 56pt apart, each
 // with an 11pt label below; the last one is "+ Habit". Dashed until done, solid with a badge once done. A count
 // habit shows "5/8" in place of its icon until its day is full.
 
-const TABULAR = { fontVariant: ['tabular-nums' as const] };
 // The circle keeps its size, so the count grows only a little with the text size; VoiceOver reads it in full.
 const COUNT_MAX_FONT_SCALE = 1.2;
 
@@ -135,6 +136,8 @@ function AddHabitCircle({ onPress }: AddHabitCircleProps) {
 interface HabitRowProps {
   /** The habits to show, already picked for the date. */
   habits: readonly Habit[];
+  /** The row's date. */
+  date: ISODate;
   /** The check-ins of that date, from the repository. */
   checkIns: readonly CheckIn[];
   onTapHabit: (habit: Habit) => void;
@@ -143,7 +146,7 @@ interface HabitRowProps {
 }
 
 /** Plan's habit row: always present, even with no habits, ending in the + circle when it can add. */
-export function HabitRow({ habits, checkIns, onTapHabit, onAddHabit }: HabitRowProps) {
+export function HabitRow({ habits, date, checkIns, onTapHabit, onAddHabit }: HabitRowProps) {
   return (
     <View className="border-b border-line">
       <ScrollView
@@ -155,7 +158,7 @@ export function HabitRow({ habits, checkIns, onTapHabit, onAddHabit }: HabitRowP
           <HabitCircle
             key={habit.id}
             habit={habit}
-            day={habitDayOn(habit, checkIns.find((checkIn) => checkIn.habitId === habit.id))}
+            day={habitDayAt(habit, { checkIns, date })}
             readOnly={habit.deletedDate !== null}
             onTap={() => onTapHabit(habit)}
           />

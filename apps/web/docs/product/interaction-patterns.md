@@ -101,7 +101,7 @@ The design canvas replaces the bottom primary button of every form sheet and dra
 
 - Check rings toggle (`checkbox` role). Completing an activity **also completes all its subtasks**. Uncompleting leaves subtasks as they are.
 - Subtasks toggle individually in the activity sheet, saved at once.
-- A once-a-day habit toggles per date. Each click on a count habit adds one until its Count is reached, and one on a full one does nothing. Future dates are blocked (see the habit toast in [timeline-guide](timeline-guide.md#12-date-navigation)). Deleting a habit asks "Delete “{name}”? This can't be undone." and keeps its check-ins.
+- A once-a-day habit toggles per date. Each click on a count habit adds one until its Count is reached, and one on a full one does nothing. Lowering the Count keeps today's times done: the number shows capped at the Count, raising it again brings them back, and removing one counts down from the shown number. Future dates are blocked (see the habit toast in [timeline-guide](timeline-guide.md#12-date-navigation)). Deleting a habit asks "Delete “{name}”? This can't be undone." and keeps its check-ins.
 - Done items: struck through, muted, and kept in place (not hidden) on the timeline. Tasks' Done filter lists them.
 
 ## Creating
