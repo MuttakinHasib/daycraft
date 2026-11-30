@@ -2,7 +2,8 @@ import { addDays, type ISODate, type MinutesOfDay, weekdayOf } from './calendar'
 import { ActivityHue, type ActivityColor } from './activity-hue';
 import type { IconName } from './icon-name';
 import { DAYCRAFT_NAMESPACE, uuidV5 } from './ids';
-import { canonicalDays } from './repeat';
+import { canonicalDays, weekdaySetSummary } from './repeat';
+import { formatClock } from './timeline/format';
 
 /** The weekdays of a habit that is due every day (weekdayOf numbers, 0 = Sunday): what a new one starts with. */
 export const EVERY_DAY: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
@@ -122,6 +123,28 @@ export function dueHabits(habits: readonly Habit[], date: ISODate): Habit[] {
   return habits.filter((habit) => habitDueOn(habit, date));
 }
 
+/** A date to check a habit in on, and the day it is now. */
+export interface CheckInDateInput {
+  date: ISODate;
+  today: ISODate;
+}
+
+/** Check-ins are allowed on a live habit's due dates, up to today. A deleted habit is read-only. */
+export function canCheckInHabit(habit: Habit, { date, today }: CheckInDateInput): boolean {
+  return habit.deletedDate === null && date <= today && habitDueOn(habit, date);
+}
+
+/** A habit's setup in one line: its Repeat, and the reminder time when it has one. */
+export function habitScheduleLine({ weekdays, reminderTime }: Pick<Habit, 'weekdays' | 'reminderTime'>): string {
+  const repeat = weekdaySetSummary(weekdays);
+  return reminderTime === null ? repeat : `${repeat} · Reminder ${formatClock(reminderTime)}`;
+}
+
+/** `1 day`, `5 days`: how long a streak is, where the number stands on its own. */
+export function dayCount(days: number): string {
+  return days === 1 ? '1 day' : `${days} days`;
+}
+
 /** How far a habit got on one date: the times it was done, and the count that date requires. */
 export interface HabitDay {
   timesDone: number;
@@ -204,7 +227,7 @@ export function habitTapMessage(name: string, day: HabitDay): string {
   return day.timesDone === 0 ? `${name} · unchecked` : `${name} · ${day.timesDone} of ${day.requiredCount}`;
 }
 
-/** What a streak and the completion % read: the habit's check-ins, as of today. */
+/** What the streaks read: the habit's check-ins, as of today. */
 export interface HabitHistoryInput {
   checkIns: readonly CheckIn[];
   today: ISODate;
@@ -226,22 +249,15 @@ export function habitStreak(habit: Habit, { checkIns, today }: HabitHistoryInput
   return streak;
 }
 
-/** The Sunday that starts the 5-week window the heatmap and the completion % read. */
-export function windowStartOf({ today }: Pick<HabitHistoryInput, 'today'>): ISODate {
-  return addDays(today, -weekdayOf(today) - 28);
-}
-
-/** Done due days ÷ due days from the later of the window's first Sunday and creation through today, rounded. */
-export function completionPercent(habit: Habit, { checkIns, today }: HabitHistoryInput): number {
+/** The longest run of consecutive done due days since creation, by the weekdays the habit has now. */
+export function longestStreak(habit: Habit, { checkIns, today }: HabitHistoryInput): number {
   const done = new Set(doneDatesOf(checkIns));
-  const windowStart = windowStartOf({ today });
-  let due = 0;
-  let doneDue = 0;
-  const start = windowStart > habit.createdDate ? windowStart : habit.createdDate;
-  for (let date = start; date <= today; date = addDays(date, 1)) {
+  let longest = 0;
+  let run = 0;
+  for (let date = habit.createdDate; date <= today; date = addDays(date, 1)) {
     if (!habitDueOn(habit, date)) continue;
-    due += 1;
-    if (done.has(date)) doneDue += 1;
+    run = done.has(date) ? run + 1 : 0;
+    if (run > longest) longest = run;
   }
-  return due === 0 ? 0 : Math.round((doneDue / due) * 100);
+  return longest;
 }

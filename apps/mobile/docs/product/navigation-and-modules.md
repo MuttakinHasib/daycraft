@@ -36,7 +36,10 @@ src/app/
   (tabs)/
     _layout.tsx               # Plan · Habits · + · Goals · More
     index.tsx                 # Plan (timeline)
-    habits.tsx
+    habits/
+      _layout.tsx             # stack, anchored on the list
+      index.tsx               # Habits tab
+      [id].tsx                # Habit detail (?date=)
     goals/
       _layout.tsx             # stack, anchored on the list
       index.tsx               # Goals tab
@@ -134,7 +137,17 @@ Prefer Expo Router modal / form-sheet presentation for sheets so they get native
   - A 44pt check button on the right: outlined in the hue, filled when checked in. It checks in today only; the bars are display-only.
   - Below: a 7-day bar row with weekday letters, the last seven days ending today.
 - Weekly habits add a "This week" line split across the card: the label on the left, "3 of 4" on the right, with the true count past the Target.
-- Tapping the name expands a **5-week heatmap** (7 columns, 6pt-radius cells) with "N% completion" (check-ins ÷ the days the habit existed in the window), and **Edit habit** and **Delete habit**. Delete asks first, keeps the check-ins, and the habit's circles on dates it existed stay, read-only.
+- Tapping the name opens **Habit detail**.
+
+### Habit detail
+
+It has no design export and follows Goal detail. It is pushed over the Habits tab, keeps the tab bar, reads the habit live and takes the date to check in on (today when opened from the tab).
+
+- **Top bar:** 44pt back, edit (opens the **Edit habit** sheet) and ⋯ (a native menu with **Delete habit**). Delete asks first, keeps the check-ins, returns to the tab and toasts "Deleted · {name}". The habit's circles on dates it existed stay, read-only.
+- **Summary:** a 44pt icon circle, the name (`heading`, wraps) and one line with the Repeat and, when set, the reminder: "Weekdays · Reminder 8:00 AM".
+- **Check-in:** a card labelled with its date ("Check-in · Today", "Check-in · Thu, Nov 19"). Once a day is the 44pt check button beside "Done" or "Not done yet". A count day shows "5 of 8" with − and +; − takes one back and + stops at the Count. A date the habit is not due on and a future date have no card.
+- **Streaks:** two tiles, **Current streak** and **Longest streak**, as "3 days".
+- A habit that was already deleted when opened is read-only: "Deleted Nov 30" under the summary, and no edit, ⋯ or check-in. One deleted while the screen is open sends it back to the tab.
 
 ### Routines
 
