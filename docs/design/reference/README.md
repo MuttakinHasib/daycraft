@@ -51,7 +51,7 @@ The **Onboarding flow**, the **Habits tab**, and the **create sheets and pickers
 | `sheet-new-habit` | Create habit sheet (v3, Liquid Glass): icon picker, check-in type (once a day / count × per day), repeats with streak rule, reminder, color presets; confirm check in the header |
 | `sheet-new-goal` | Create goal sheet (v3, Liquid Glass): icon picker, target date, milestones, color presets; confirm check in the header (the app adds Notes after the colors) |
 | `sheet-new-routine` | New routine sheet (previous generation) |
-| `sheet-time-picker` | Time drawer over Create task (v3, Liquid Glass): start → end wheels in a selection pill, derived-duration chip; confirm check in the drawer header |
+| `sheet-time-picker` | Time drawer over Create task (v3, Liquid Glass): start → end wheels in a selection pill; confirm check in the drawer header (the screenshot still shows the since-removed duration chip) |
 | `sheet-color-picker` | Color drawer over Create task (v3, Liquid Glass): hue + darkness sliders, presets grid with live icon preview; confirm check in the drawer header |
 | `goal-detail` | Goal detail (v3): hero with progress ring, target date and linked-task count, checkable milestones (done / NEXT chip / due), planned tasks with timeline slots, add milestone (the app has no task counts or planned tasks yet; see [flows](flows.md#5--goals-tab--goal-detail)) |
 | `sheet-repeat-picker.png` | Repeat drawer over Create task (v3, Liquid Glass): live summary (“Mon, Tue, Wed, and Fri”), seven day toggles, quick preset chips; confirm check in the drawer header |

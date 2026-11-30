@@ -2,7 +2,6 @@ import type { MinutesOfDay } from '../calendar';
 
 import { DAY_END, DAY_START, MIN_DURATION } from './day-limits';
 import { clockParts, fromClockParts, type ClockParts } from './editor';
-import { formatDuration } from './format';
 
 // The start → end rules behind the time drawer: where the wheels may rest, how long start → end
 // lasts, and what the header chip says. Keeping a start and its end inside these rules also keeps
@@ -25,11 +24,6 @@ export function clampEnd(start: MinutesOfDay, end: MinutesOfDay): MinutesOfDay {
 export function derivedDuration(start: MinutesOfDay, end: MinutesOfDay): number {
   const from = clampStart(start);
   return clampEnd(from, end) - from;
-}
-
-/** The time drawer's header chip: the derived duration as `5 min`, `45 min`, `1 hr`, `1 hr 30 min`. */
-export function durationChip(start: MinutesOfDay, end: MinutesOfDay): string {
-  return formatDuration(derivedDuration(start, end));
 }
 
 /** The 12-hour clock parts an end time shows: midnight closes the day as 12:00 AM, not the day's first minute. */

@@ -178,7 +178,6 @@ export {
   clampEnd,
   clampStart,
   derivedDuration,
-  durationChip,
   endClockParts,
   endMinutesFromParts,
 } from './timeline/schedule';
