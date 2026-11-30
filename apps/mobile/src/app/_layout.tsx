@@ -1,5 +1,12 @@
 import { ActivityKind } from '@daycraft/domain';
-import { router, Stack, useRootNavigationState, useSegments, type NativeStackNavigationOptions } from 'expo-router';
+import {
+  router,
+  Stack,
+  useNavigationContainerRef,
+  useRootNavigationState,
+  useSegments,
+  type NativeStackNavigationOptions,
+} from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -22,6 +29,7 @@ import {
   hasHabitReminderLaunchResponse,
 } from '@/features/habits/habit-reminder-notification';
 import { startHabitReminderSync } from '@/features/habits/habit-reminder-sync';
+import { popToHabitsList } from '@/features/habits/pop-to-habits-list';
 import { hasOnboarded } from '@/features/onboarding/onboarding-store';
 import { AnimatedSplash } from '@/features/splash/animated-splash';
 import { AppTheme, useScreenStatusBarStyle, useThemeColors } from '@/theme/app-theme';
@@ -101,13 +109,19 @@ function RootStack() {
   // Habit reminders are rebuilt here at launch, after every write and on each return to the app. As above,
   // MigrationsGate has the database ready.
   useEffect(() => startHabitReminderSync(), []);
-  // A habit reminder's tap opens the Habits tab on today, closing what is open over the tabs; a sheet with
+  // A habit reminder's tap opens the Habits tab's list on today, closing what is open over the tabs; a sheet with
   // unsaved changes asks first. `dismissTo` only works with something over the tabs: with the tabs in front it
-  // reaches the tab navigator, which ignores it, so there `navigate` picks the tab.
+  // reaches the tab navigator, which ignores it, so there `navigate` picks the tab, once any Habit detail left in
+  // it is closed. With something over the tabs, `dismissTo` closes the detail too.
   const segments = useSegments();
+  const navigationContainer = useNavigationContainerRef();
   const openHabits = useEffectEvent(() => {
-    if (segments[0] === '(tabs)') router.navigate('/habits');
-    else router.dismissTo('/habits');
+    if (segments[0] === '(tabs)') {
+      popToHabitsList(navigationContainer);
+      router.navigate('/habits');
+    } else {
+      router.dismissTo('/habits');
+    }
     clearHabitReminderResponse();
   });
   // The launch read covers a cold start, the listener a running app.
