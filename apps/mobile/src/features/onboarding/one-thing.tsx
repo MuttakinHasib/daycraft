@@ -30,7 +30,7 @@ function IdeaChip({ idea, selected, index, onPress }: IdeaChipProps) {
         accessibilityLabel={`${idea.title}, ${formatDuration(idea.durationMinutes)}`}
         hitSlop={scaledSlop(36, 4)}
         onPress={onPress}
-        className={cn('h-9 flex-row items-center gap-1.5 rounded-full px-4 active:opacity-85', {
+        className={cn('min-h-9 flex-row items-center gap-1.5 rounded-full px-4 py-1.5 active:opacity-85', {
           'bg-sunken': !selected,
           'bg-ink': selected,
         })}
@@ -73,7 +73,7 @@ export function OneThing({ title, onChangeTitle, onPickIdea, onSubmit }: OneThin
     <View className="px-page pt-6">
       <Animated.View
         entering={reduceMotion ? undefined : FadeIn.delay(80).duration(ENTER_MS)}
-        className={cn('h-12 flex-row items-center gap-2.5 rounded-full border bg-surface pr-1.5 pl-4', {
+        className={cn('min-h-12 flex-row items-center gap-2.5 rounded-full border bg-surface pr-1.5 pl-4', {
           'border-line': !hasTitle,
           'border-accent': hasTitle,
         })}
@@ -89,7 +89,7 @@ export function OneThing({ title, onChangeTitle, onPickIdea, onSubmit }: OneThin
           returnKeyType="done"
           submitBehavior="blurAndSubmit"
           style={ONE_LINE_FIELD}
-          className="h-full min-w-0 flex-1 type-body text-ink"
+          className="min-h-11.5 min-w-0 flex-1 type-body text-ink"
         />
         {hasTitle && (
           <View className="size-9 items-center justify-center rounded-full bg-accent">

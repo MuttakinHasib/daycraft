@@ -16,7 +16,7 @@ export function LocationSection({ location, onChangeLocation, onFieldFocus }: Lo
   return (
     <View className="gap-2">
       <SectionLabel>Location</SectionLabel>
-      <View className="h-14 rounded-field bg-card px-4">
+      <View className="rounded-field bg-card px-4">
         <TextInput
           accessibilityLabel="Location"
           onFocus={onFieldFocus}
@@ -26,7 +26,7 @@ export function LocationSection({ location, onChangeLocation, onFieldFocus }: Lo
           placeholder="Add a place or link"
           placeholderTextColor={colors['ink-subtle']}
           style={ONE_LINE_FIELD}
-          className="h-full type-activity text-ink"
+          className="min-h-14 type-activity text-ink"
         />
       </View>
     </View>

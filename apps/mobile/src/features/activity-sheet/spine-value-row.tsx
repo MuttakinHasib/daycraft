@@ -15,8 +15,6 @@ interface ValueRowProps {
   /** What VoiceOver says when the label alone does not name the value, such as a goal's "By". */
   accessibilityLabel?: string;
   first?: boolean;
-  /** At accessibility text sizes the value moves under the label and wraps, instead of shrinking beside it. */
-  stacksAtLargeText?: boolean;
   /** Opens the row's drawer; absent keeps the row inert. */
   onPress?: () => void;
 }
@@ -24,9 +22,9 @@ interface ValueRowProps {
 /** One row of a card on the spine: an icon, a label, the draft's value and a chevron into its drawer. */
 export function ValueRow(props: ValueRowProps) {
   const { icon, label, value, accessibilityLabel = `${label}: ${value}`, first = false, onPress } = props;
-  const { stacksAtLargeText = false } = props;
   const { fontScale } = useWindowDimensions();
-  const stacked = stacksAtLargeText && fontScale >= LARGE_TEXT_SCALE;
+  // At accessibility text sizes the value moves under the label and wraps, instead of shrinking beside it.
+  const stacked = fontScale >= LARGE_TEXT_SCALE;
   return (
     <Pressable
       accessibilityRole="button"
