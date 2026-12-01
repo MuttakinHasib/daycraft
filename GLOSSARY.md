@@ -31,6 +31,10 @@ _Avoid_: bubble, card
 The vertical line connecting the day's capsules.
 _Avoid_: rail, track
 
+**Neck**:
+The liquid meniscus connecting a timeline capsule to the spine. Always present; stretches while dragging, settles on release.
+_Avoid_: band, string, tail
+
 **Free time**:
 Unscheduled time between activities on the timeline.
 _Avoid_: empty slot (UI), hole

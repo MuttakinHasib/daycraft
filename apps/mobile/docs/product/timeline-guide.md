@@ -73,6 +73,14 @@ Draw one 2px segment between each pair of consecutive capsules, from the bottom 
 - When both neighbors are done, the segment is at 45% opacity.
 - The spine animates `top`/`height` with the rows (220ms ease).
 
+**The neck (proposed fluid timeline):** every capsule hangs on the spine by a permanent liquid neck — a small meniscus in the capsule's hue at each capsule edge the spine meets. It is always present, at rest, while dragging and after release.
+
+- **At rest:** 5pt tall, as wide as the spine (2pt) where it leaves the spine, flaring to a 10pt mouth on the capsule edge.
+- **While dragging:** it stretches — lengthening by the displaced edge's distance and thinning as the pull grows, saturating (mouth 10→3pt, base 2→1pt; about half-thinned at a 24pt pull). The stretch eases between the drag's snapped layout steps (220ms reflow) rather than tracking the finger, so the drag stays calm.
+- **On release:** it settles back on the snap spring and rests in under ~0.5s. A re-drag inside that window supersedes the stale settle, and a drag that moved nothing never stretches.
+- **Reduce Motion:** the neck renders static — no stretch animation, no settle.
+- **Always decorative:** it takes no touches, affects no layout, and changes no gesture, snapping or commit. It dims with the segment it hangs from (45% when both neighbors are done).
+
 ## 6. Capsule states
 
 | State | Rule | Capsule | Text | Ring |
