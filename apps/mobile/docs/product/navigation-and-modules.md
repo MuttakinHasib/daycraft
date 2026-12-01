@@ -84,7 +84,7 @@ Prefer Expo Router modal / form-sheet presentation for sheets so they get native
   - The selected date's circle is filled with `accent` (text `on-accent`); today's number is shown in `accent-text`.
 - **Timeline panel:**
   - `surface` background, top corners `radius-sheet` (30) and a top hairline. No grabber: the panel doesn't move.
-  - Inside, the **habit row** sits on top: horizontally scrolling 44pt circles 56pt apart, each with an 11pt label below. There is no add button here; habits are added from the Habits tab.
+  - Inside, the **habit row** sits on top: horizontally scrolling 44pt circles 56pt apart, each with an 11pt label below. A row with no habits for the date ends in the dashed **+ Habit** circle, which opens New habit; with habits due, the row has no add button and habits are added from the Habits tab.
     - It holds the habits due on Plan's date, plus habits deleted since, read-only, on dates they existed and were due. The row is hidden only until onboarding has been saved or skipped.
     - A circle is dashed and tinted until the day is done, then solid with the icon and a black `×N` badge. Each tap adds one time done, and a long-press removes one. A future date toasts instead ([timeline-guide §12](timeline-guide.md#12-date-navigation)).
   - The **timeline** sits below. See [timeline-guide](timeline-guide.md).

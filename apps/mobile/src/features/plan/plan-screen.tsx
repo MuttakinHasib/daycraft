@@ -159,6 +159,7 @@ export function PlanScreen() {
             date={date}
             checkIns={checkIns}
             onTapHabit={tapHabit}
+            onAddHabit={() => router.push('/habit/new')}
           />
         )}
         <Timeline
