@@ -215,6 +215,13 @@ export {
   type DateTitle,
 } from './timeline/format';
 export {
+  NeckPhase,
+  neckShapes,
+  type NeckInput,
+  type NeckJunction,
+  type NeckShape,
+} from './timeline/neck';
+export {
   clampEnd,
   clampStart,
   derivedDuration,

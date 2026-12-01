@@ -4,6 +4,7 @@ import {
   formatShortDuration,
   formatTimeText,
   RowState,
+  type NeckShape,
   type TimelineRow as Row,
 } from '@daycraft/domain';
 import { durations, radii, shadows } from '@daycraft/design-tokens';
@@ -26,6 +27,7 @@ import {
 import { cn } from '@/lib/cn';
 import { TABULAR } from '@/lib/tabular';
 
+import { Neck } from './neck';
 import { DragMode, type DragNudge, type TimelineDrag } from './use-timeline-drag';
 
 // Rows glide to their new place over 220ms; Reanimated skips layout animations under Reduce Motion.
@@ -68,6 +70,8 @@ const CAPSULE_STATE: Record<RowState, CapsuleState> = {
 
 interface TimelineRowProps {
   row: Row;
+  /** This row's neck: the liquid junctions where its capsule hangs from the spine (proposed fluid timeline). */
+  neck: NeckShape;
   /** Just created: the capsule pops in. */
   isNew: boolean;
   /** True while this row is being dragged: it lifts and stops animating. */
@@ -88,6 +92,7 @@ interface TimelineRowProps {
 /** One activity on the timeline: start label, capsule, text column and check ring (timeline guide §1, §6). */
 export function TimelineRow({
   row,
+  neck,
   isNew,
   dragging,
   drag,
@@ -161,6 +166,8 @@ export function TimelineRow({
           </Text>
         </View>
       )}
+      {/* The resting neck, painted under the capsule so its edge sits on top (proposed fluid timeline). */}
+      <Neck shape={neck} />
       <GestureDetector gesture={move}>
         <Animated.View
           entering={isNew ? popIn : undefined}

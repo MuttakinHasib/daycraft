@@ -3,6 +3,7 @@ import {
   formatGutterTime,
   formatHour,
   formatShortDuration,
+  neckShapes,
   SpineKind,
   type DayLayout,
   type FreeTimeHint,
@@ -17,6 +18,7 @@ import Animated from 'react-native-reanimated';
 import { Chip, ChipTone, colorValue, DesignSize, Icon } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
 
+import { DIMMED_OPACITY, SPINE_CENTER_X, SPINE_LEFT, SPINE_WIDTH } from './timeline-geometry';
 import { GUTTER_MAX_FONT_SCALE, ROW_TRANSITION, TimelineRow } from './timeline-row';
 import type { TimelineDrag } from './use-timeline-drag';
 
@@ -72,13 +74,15 @@ function Spine({ segment }: SpineProps) {
       style={{
         top: segment.top,
         height: segment.height,
-        opacity: segment.dimmed ? 0.45 : 1,
+        width: SPINE_WIDTH,
+        left: SPINE_LEFT,
+        opacity: segment.dimmed ? DIMMED_OPACITY : 1,
         backgroundImage:
           segment.kind === SpineKind.GRADIENT
             ? `linear-gradient(to bottom, ${colorValue(segment.fromHue)}, ${colorValue(segment.toHue)})`
             : undefined,
       }}
-      className="absolute left-18.75 w-0.5 overflow-hidden"
+      className="absolute overflow-hidden"
     >
       {Array.from({ length: dashes }, (_, index) => (
         <View
@@ -156,6 +160,13 @@ function TimelineContent({
   onContentSizeChange,
 }: TimelineProps) {
   const empty = layout.rows.length === 0;
+  // One neck per row, in the rows' order, hanging each capsule from the spine (proposed fluid timeline).
+  const necks = neckShapes({
+    rows: layout.rows,
+    spine: layout.spine,
+    spineCenterX: SPINE_CENTER_X,
+    spineWidth: SPINE_WIDTH,
+  });
   return (
     <ScrollView
       ref={scrollRef}
@@ -198,10 +209,11 @@ function TimelineContent({
         {layout.freeTime.map((hint) => (
           <FreeTime key={hint.next.id} hint={hint} onAdd={onAddInGap} />
         ))}
-        {layout.rows.map((row) => (
+        {layout.rows.map((row, index) => (
           <TimelineRow
             key={row.activity.id}
             row={row}
+            neck={necks[index]!}
             isNew={row.activity.id === justCreatedId}
             dragging={drag.preview?.id === row.activity.id}
             drag={drag}
