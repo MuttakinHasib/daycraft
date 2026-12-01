@@ -13,7 +13,7 @@
 1. Every component and screen must look correct in **both** themes before it is done. Check both on device or simulator.
 2. Use semantic classes: `bg-canvas/surface/card/sunken/elevated/raised`, `text-ink/ink-muted/ink-subtle/accent-text/on-accent/on-hue`, `border-line/line-strong`. Never use `bg-white`, `text-black`, `bg-gray-*`, hex values, or the `dark:` variant to patch a light-only color.
 3. The `dark:` variant is allowed only for a genuinely theme-specific design difference that has no semantic token. If you need one twice, add a token instead.
-4. Text on `accent` uses `text-on-accent`. In dark mode the accent is a light blue, so on-accent is dark. Never hardcode white text on accent.
+4. Text on `accent` uses `text-on-accent`: white in both themes today, because the dark accent is deep enough for it. Still use the token, never hardcode white.
 5. Activity hues are the same in both themes and carry `text-on-hue` (white) icons and text. Hues are never used as a text color. The one exception is the percentage on an active goal card, which the design draws in the goal's color: `legibleColor` mixes the color toward the theme's `ink` until it reaches 4.5:1 on `card` ([design system, contrast](../../../../docs/design/design-system.md#contrast-checked-in-the-token-build)).
 6. Fills separate surfaces (`surface` sheets, gray `card` blocks); cards have no border. Hairlines (`line`) only separate rows. Do not add shadows to separate things.
 7. Images and illustrations must use token colors (or come in light and dark versions).

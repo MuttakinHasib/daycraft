@@ -21,7 +21,7 @@ The tokens, their names and the rules for using them are in the root [design sys
 
 ## Motion
 
-All motion is Reanimated (CSS animations and transitions are Uniwind Pro features). Take durations and the snap curve from `durations` and `easing` in `@daycraft/design-tokens` (`Easing.bezier(...easing.snap)`); `Sheet` is the model. Springs come from `springs` (`withSpring(target, springs.snap)`); `Segmented` is the model. Write shared values with `.set()` so the React Compiler lint passes. Check `useReducedMotion` and replace movement with instant changes or fades.
+All motion is Reanimated (CSS animations and transitions are Uniwind Pro features). Take durations and the snap curve from `durations` and `easing` in `@daycraft/design-tokens` (`Easing.bezier(...easing.snap)`); `SpineSheet` is the model. Springs come from `springs` (`withSpring(target, springs.snap)`); `Segmented` is the model. Write shared values with `.set()` so the React Compiler lint passes. Check `useReducedMotion` and replace movement with instant changes or fades.
 
 ## Focus
 
