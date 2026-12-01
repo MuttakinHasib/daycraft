@@ -13,6 +13,8 @@ import m0008 from './0008_goal_icon_notes.sql';
 import m0009 from './0009_drop_goal_description.sql';
 import m0010 from './0010_milestone_completed_date.sql';
 import m0011 from './0011_weekday_habits.sql';
+import m0012 from './0012_no_limit_habits.sql';
+import m0012 from './0012_no_limit_habits.sql';
 
   export default {
     journal,
@@ -28,7 +30,8 @@ m0007,
 m0008,
 m0009,
 m0010,
-m0011
+m0011,
+m0012
     }
   }
   
