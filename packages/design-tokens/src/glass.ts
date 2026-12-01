@@ -43,11 +43,16 @@ export const glass = {
     light: 'rgba(28, 28, 28, 0.07)',
     dark: 'rgba(255, 255, 255, 0.11)',
   },
-  /** The + beside the pill: a top inner highlight and an accent glow (the accent at this share). */
+  /** The + beside the pill where glass is drawn: a top inner highlight and an accent glow (the accent at this share). */
   plus: {
     highlight: 'rgba(255, 255, 255, 0.22)',
     glow: '0 6px 18px',
     glowOpacity: 0.38,
+  },
+  /** The primary CTA's glow: a coral shadow under the glass body, and the top highlight of its drawn rim. */
+  primaryGlow: {
+    shadow: '0 8px 22px',
+    shadowOpacity: 0.42,
   },
   /** Height of the `canvas` fade behind the floating bar, from the screen's bottom edge; solid for its lower 30%. */
   fadeHeight: 128,
@@ -65,6 +70,7 @@ export const glass = {
   shadow: Record<ColorScheme, string>;
   selection: Record<ColorScheme, string>;
   plus: { highlight: string; glow: string; glowOpacity: number };
+  primaryGlow: { shadow: string; shadowOpacity: number };
   fadeHeight: number;
   fadeSolidStop: number;
 };

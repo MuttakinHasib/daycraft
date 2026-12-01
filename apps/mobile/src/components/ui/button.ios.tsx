@@ -1,6 +1,6 @@
-import { TOUCH_TARGET } from '@daycraft/design-tokens';
+import { glass, TOUCH_TARGET, withOpacity } from '@daycraft/design-tokens';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { Pressable, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { scaled } from '@/lib/scale';
@@ -25,23 +25,38 @@ export function Button(props: ButtonProps) {
   const isPrimary = variant === ButtonVariant.PRIMARY;
   const textColor = cn({ 'text-on-accent': isPrimary, 'text-ink': !isPrimary });
   return (
-    <GlassView
-      colorScheme={scheme}
-      glassEffectStyle="regular"
-      isInteractive
-      tintColor={isPrimary ? colors.accent : undefined}
-      style={{ borderRadius: 9999, minHeight: HEIGHT_PX[size] }}
-    >
-      <Pressable
-        accessibilityRole="button"
-        disabled={disabled}
-        onPress={onPress}
-        style={{ minHeight: HEIGHT_PX[size] }}
-        className="w-full flex-row items-center justify-center gap-2 px-4 py-2 disabled:opacity-50"
+    <View style={{ minHeight: HEIGHT_PX[size] }}>
+      {isPrimary && (
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: 9999,
+              backgroundColor: colors.accent,
+              boxShadow: `${glass.primaryGlow.shadow} ${withOpacity(colors.accent, glass.primaryGlow.shadowOpacity)}`,
+            },
+          ]}
+        />
+      )}
+      <GlassView
+        colorScheme={scheme}
+        glassEffectStyle="regular"
+        isInteractive
+        tintColor={isPrimary ? colors.accent : undefined}
+        style={{ borderRadius: 9999, minHeight: HEIGHT_PX[size] }}
       >
-        {icon && <Icon name={icon} size={18} colorClassName={textColor} />}
-        <Text className={cn('shrink text-center type-body font-sans-semibold', textColor)}>{children}</Text>
-      </Pressable>
-    </GlassView>
+        <Pressable
+          accessibilityRole="button"
+          disabled={disabled}
+          onPress={onPress}
+          style={{ minHeight: HEIGHT_PX[size] }}
+          className="w-full flex-row items-center justify-center gap-2 px-4 py-2 disabled:opacity-50"
+        >
+          {icon && <Icon name={icon} size={18} colorClassName={textColor} />}
+          <Text className={cn('shrink text-center type-body font-sans-semibold', textColor)}>{children}</Text>
+        </Pressable>
+      </GlassView>
+    </View>
   );
 }

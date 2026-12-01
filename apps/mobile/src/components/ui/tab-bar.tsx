@@ -18,13 +18,17 @@ import { cn } from '@/lib/cn';
 import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
+import { DrawnGlass } from './drawn-glass';
 import { GlassSurface } from './glass-surface';
 import { Icon } from './icon';
 
 const ThemedGlassView = withUniwind(GlassView);
 
-// Read once at load. Liquid Glass needs iOS 26; elsewhere the pill is frosted. The + is always solid.
+// Read once at load. Liquid Glass needs iOS 26; elsewhere the pill is frosted and the + is drawn glass.
 const LIQUID_GLASS = isLiquidGlassAvailable();
+
+/** The + circle, as tall as the pill. */
+const PLUS_SIZE = 60;
 
 // iOS blur materials under the frosted fallback; the values come from the `glass` token.
 const BLUR_TINT = {
@@ -129,20 +133,45 @@ function TabButton({ item, focused, onPress, onLayout }: TabButtonProps) {
   );
 }
 
-// The bar's one colored element: a solid accent circle beside the pill.
+// The bar's one colored element: a circle of accent glass beside the pill.
 function CreateButton({ action, onPress }: CreateButtonProps) {
   const colors = useThemeColors();
+  const scheme = useColorScheme();
+  const plus = <Icon name="plus" size={26} strokeWidth={2.4} colorClassName="text-on-accent" />;
+  if (LIQUID_GLASS) {
+    const size = scaled(PLUS_SIZE);
+    return (
+      <GlassView
+        colorScheme={scheme}
+        glassEffectStyle="regular"
+        isInteractive
+        tintColor={colors.accent}
+        style={{ width: size, height: size, borderRadius: size / 2 }}
+      >
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={action}
+          className="flex-1 items-center justify-center"
+        >
+          {plus}
+        </Pressable>
+      </GlassView>
+    );
+  }
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={action}
+      // The drawn glass draws the rim; this is the + glow and its inner top highlight.
       style={{
         boxShadow: `inset 0 1px 0 ${glass.plus.highlight}, ${glass.plus.glow} ${withOpacity(colors.accent, glass.plus.glowOpacity)}`,
       }}
-      className="size-14 items-center justify-center rounded-full bg-accent active:opacity-85"
+      className="size-15 items-center justify-center rounded-full"
     >
-      <Icon name="plus" size={26} strokeWidth={2.4} colorClassName="text-on-accent" />
+      <DrawnGlass radius="full" veilColor={colors.accent} className="absolute inset-0" />
+      {plus}
     </Pressable>
   );
 }

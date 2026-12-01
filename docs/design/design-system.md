@@ -1,6 +1,6 @@
 # Design system
 
-Design system v2 ("Clean") for every Daycraft app: a white canvas, light-gray cards, saturated activity colors with white icons on them, a blue accent and Onest at regular to semibold weights. It replaced v1.1 (cream, terracotta, Plus Jakarta Sans extra-bold) on 2026-11-17; see [ADR-0008](../adr/0008-visual-direction-clean.md). This file names the tokens and the rules for using them. **Values live only in [`@daycraft/design-tokens`](../../packages/design-tokens/src)** (ADR-0001), which generates each app's theme CSS and checks contrast in its build. To see every token rendered, open the design-system page: `/design-system` in either app.
+Design system v2 ("Clean") for every Daycraft app: a white canvas, light-gray cards, saturated activity colors with white icons on them, a coral accent and Onest at regular to semibold weights. It replaced v1.1 (cream, terracotta, Plus Jakarta Sans extra-bold) on 2026-11-17; see [ADR-0008](../adr/0008-visual-direction-clean.md). This file names the tokens and the rules for using them. **Values live only in [`@daycraft/design-tokens`](../../packages/design-tokens/src)** (ADR-0001), which generates each app's theme CSS and checks contrast in its build. To see every token rendered, open the design-system page: `/design-system` in either app.
 
 Sources of truth, in order: the design canvas page "v3 · Clean (new direction)" decides what values should be (layout and behavior still come from "v2 · Current"); the token package decides what the apps render and changes only to match the canvas; [reference/daycraft-tailwind-v1.1.css](reference/daycraft-tailwind-v1.1.css) is a frozen export of the old v1.1 look (history only).
 
@@ -28,7 +28,7 @@ They change with the theme. Use them as `bg-*`, `text-*` and `border-*`.
 | `ink` | Primary text, selected chip background |
 | `ink-muted` | Secondary text, meta |
 | `ink-subtle` | Tertiary text, hour labels, section labels, placeholders, inactive tabs |
-| `accent` | Primary buttons, the + button, selected date, now line, progress |
+| `accent` | Primary buttons, the + button, selected date, now line, progress. Deep coral (`#c94a48`) so white text on it passes 4.5:1 ([ADR-0011](../adr/0011-coral-accent-that-keeps-white-text-at-4-5.md)) |
 | `accent-hover` | Hover or pressed accent surfaces (web) |
 | `accent-soft` | "Now" tag, Plan and Place chips, prompt banner, Today chip, active nav item |
 | `accent-text` | Accent used as text: the year in the date, back links, gap durations |
@@ -137,14 +137,14 @@ Surfaces are flat and separate by fill (white `surface`, gray `card`), not by bo
 - **Glass** (`glass` token) is for things that float over content: the phone tab bar and every Liquid Glass button. Its veil is `surface` at 88% (light) or `elevated` at 82% (dark) over a blur (CSS `blur(20px) saturate(160%)`), opaque enough that bright blocks don't show through. It has a 1px hairline rim (ink 7% light, white 9% dark), a brighter 1px top highlight and a two-layer soft shadow. A `canvas` fade sits behind the bar, 128 tall and solid for its lower 30%, so content fades out before it reaches the bar. On iOS 26 the system's Liquid Glass replaces the pill.
 - `shadow-lift`: a capsule while it is dragged.
 - `shadow-thumb`: the selected thumb on a `sunken` track (segmented controls). A soft drop in light; in dark a 6% white top highlight and a deeper drop. Mobile applies `shadows.thumb[scheme]` as a style.
-- The tab bar has one colored element: the + is a 56 `accent` circle with a white icon, an inset top highlight and a soft accent glow (`glass.plus`), floating beside the pill. The active tab is a translucent ink pill (`glass.selection`, ink 7% light, white 11% dark) with an `ink` icon and label. Inactive tabs are `ink-subtle`. See [ADR-0009](../adr/0009-tab-bar-plus-beside-the-pill.md).
+- The tab bar has one colored element: the + is a circle as tall as the pill, `accent` glass with a white icon, floating beside the pill. The selected tab is a quiet ink veil inset in the pill (`glass.selection`, ink 7% light, white 11% dark) showing its icon and `ink` label; unselected tabs are icons in `ink-subtle`. See [ADR-0009](../adr/0009-tab-bar-plus-beside-the-pill.md).
 
 ## Liquid Glass controls
 
 Every button-like chrome control — icon buttons (×, ⋯, ‹ ›), text buttons (Today, Cancel), button groups, the ⋯ more-menu — and every sheet CTA ("Set time", "Continue") is a Liquid Glass button ([ADR-0010](../adr/0010-liquid-glass-buttons-for-chrome.md)). Chips, segmented controls and check rings stay flat.
 
-- **iOS 26+**: the system's native glass (`@expo/ui`), interactive — the system draws the press morph. Below iOS 26 the system's `bordered` button takes over. Primary CTAs use the prominent glass, tinted `accent`.
-- **Android**: the glass recipe drawn in React Native — `glass` veil over a real background blur on Android 12+ (API 31), the veil alone below it, plus the 1 px rim and top highlight. Press is scale 0.96.
+- **iOS 26+**: the system's native glass (`@expo/ui`), interactive — the system draws the press morph. Below iOS 26 the system's `bordered` button takes over. Primary CTAs use the prominent glass, tinted `accent`, with the coral glow (`glass.primaryGlow`): a soft `accent` shadow under the glass body, so the button reads as lit rather than flat.
+- **Android**: the glass recipe drawn in React Native — a solid `accent` veil on primary (buttons blur nothing, ADR-0010), the `glass` veil on others, plus the 1 px rim and top highlight and the same coral glow. Press is scale 0.96.
 - **Web**: the same recipe in CSS (`backdrop-filter`).
 
 Glass buttons float over content, so their veil follows the Glass rules above: mostly opaque, never a hue — an `accent` tint only on primary CTAs.

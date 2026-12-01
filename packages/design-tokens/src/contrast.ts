@@ -25,7 +25,7 @@ const TEXT_MINIMUM = 4.5;
 const ICON_MINIMUM = 3;
 
 /** Colors used as text on any surface, and the surfaces they must read on. */
-const SURFACE_TEXT = ['ink-subtle', 'danger', 'success'] as const;
+const SURFACE_TEXT = ['ink-subtle', 'danger', 'success', 'accent-text'] as const;
 const TEXT_SURFACES = ['canvas', 'surface', 'card', 'sunken', 'elevated'] as const;
 
 function channel(value: number): number {
