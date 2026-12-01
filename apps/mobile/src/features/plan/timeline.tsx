@@ -224,6 +224,7 @@ function TimelineContent({
           <TimelineRow
             key={row.activity.id}
             row={row}
+            // neckShapes returns exactly one shape per row, in layout.rows' order, so this index always resolves.
             neck={necks[index]!}
             isNew={row.activity.id === justCreatedId}
             dragging={drag.preview?.id === row.activity.id}

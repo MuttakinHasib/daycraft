@@ -5,6 +5,7 @@ import {
   movedTiming,
   type NeckSettle,
   PHONE_SCALE,
+  releasedStretch,
   resizedTiming,
   snapMinutes,
   SNAP_MINUTES,
@@ -72,13 +73,6 @@ export interface TimelineDrag {
 function commitMessage(mode: DragMode, timing: Timing): string {
   if (mode === DragMode.MOVE) return `Moved to ${formatRange(timing.start, timing.durationMinutes)}`;
   return `Now ${formatDuration(timing.durationMinutes)} · ends ${formatClock(timing.start + timing.durationMinutes)}`;
-}
-
-/** How far the released capsule sat from its rest slot, in points: a move pulls both edges, a resize the bottom. */
-function releasedStretch(drag: ActiveDrag, scale: number): number {
-  const moved = Math.abs(drag.preview.start - drag.original.start);
-  const resized = Math.abs(drag.preview.durationMinutes - drag.original.durationMinutes);
-  return Math.max(moved, resized) * scale;
 }
 
 export interface DragOptions {

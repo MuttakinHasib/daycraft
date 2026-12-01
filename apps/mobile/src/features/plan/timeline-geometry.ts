@@ -2,8 +2,9 @@ import { SPACING_UNIT } from '@daycraft/design-tokens';
 
 /**
  * The spine's visual constants and the timeline's dim, in one place so the Spine's views and the neck's SVG cannot
- * drift apart. The units here are the classes' own spacing unit, multiplied into points for JavaScript sizes:
- * inside `DesignSize`, which pins `--spacing` to `SPACING_UNIT`, the points are exact at every phone width.
+ * drift apart — the intro illustration's frozen spine deliberately keeps its own classes. The units here are the
+ * classes' own spacing unit, multiplied into points for JavaScript sizes: inside `DesignSize`, which pins
+ * `--spacing` to `SPACING_UNIT`, the points are exact at every phone width.
  */
 
 /** The spine's left offset from the timeline's left edge, in points at the design size. */

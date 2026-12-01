@@ -217,6 +217,7 @@ export {
 export {
   NeckPhase,
   neckShapes,
+  releasedStretch,
   type NeckInput,
   type NeckJunction,
   type NeckSettle,

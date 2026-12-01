@@ -1,4 +1,5 @@
 import type { ActivityColor } from '../activity-hue';
+import type { Timing } from './day-limits';
 import type { DragPreview, SpineSegment, TimelineRow } from './layout';
 
 // The Neck (proposed fluid timeline): the small liquid junction where the spine meets each capsule's edge. At rest
@@ -136,6 +137,25 @@ function edgeStretch(row: TimelineRow, rest: TimelineRow): { top: number; bottom
     top: Math.abs(row.top - rest.top),
     bottom: Math.abs(row.top + row.capsuleHeight - (rest.top + rest.capsuleHeight)),
   };
+}
+
+/** The timings a finished drag reports: where the capsule ended and the rest slot it began at. */
+export interface ReleasedDrag {
+  /** The drag's final timing. */
+  preview: Timing;
+  /** The timing the drag began from. */
+  original: Timing;
+}
+
+/**
+ * How far the released capsule sat from its rest slot, in points: a move pulls both edges, a resize the bottom,
+ * so the larger of the two is the stretch the settle relaxes from. This is the release-time counterpart of
+ * `edgeStretch`, the drag-time measurement of the same pull, and the two formulas must stay equal.
+ */
+export function releasedStretch({ preview, original }: ReleasedDrag, scale: number): number {
+  const moved = Math.abs(preview.start - original.start);
+  const resized = Math.abs(preview.durationMinutes - original.durationMinutes);
+  return Math.max(moved, resized) * scale;
 }
 
 /** Every row's neck, in the rows' order: one shape per row, junctions where its capsule touches the spine. */
