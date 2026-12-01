@@ -101,7 +101,7 @@ export function IconDrawer({ color, icon, title, onClose, onCommit }: IconDrawer
         </View>
         {suggestions.length > 0 && (
           <View className="gap-3">
-            <View className="h-8 flex-row items-center gap-1.5 self-start rounded-full bg-ink/8 px-3">
+            <View className="min-h-8 flex-row items-center gap-1.5 self-start rounded-full bg-ink/8 px-3 py-1">
               <Icon name="spark" size={14} colorClassName="text-ink-muted" />
               <Text className="type-control font-sans-semibold text-ink">Suggestions</Text>
             </View>
