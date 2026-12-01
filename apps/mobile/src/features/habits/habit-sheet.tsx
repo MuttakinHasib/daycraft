@@ -124,6 +124,9 @@ export function HabitSheet({ habit }: HabitSheetProps) {
             fieldLabel="Habit name"
             placeholder="e.g. Drink water, Stretch"
             onChangeTitle={(name) => change({ name })}
+            onOpenIcon={() =>
+              openPicker('/activity/pick-icon', { color: draft.hue, icon: draft.icon, title: draft.name })
+            }
           />
           <IconRow
             size={IconRowSize.LARGE}

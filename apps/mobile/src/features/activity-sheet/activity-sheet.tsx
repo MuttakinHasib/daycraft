@@ -12,7 +12,6 @@ import {
   validateActivity,
   VALIDATION_MESSAGES,
   type ActivityInput,
-  type IconName,
   type ISODate,
   type MinutesOfDay,
 } from '@daycraft/domain';
@@ -28,24 +27,10 @@ import { askScope, ScopeAction, scopeToastSuffix } from '@/features/repeat/ask-s
 import { openPicker, type PickResult, subscribePick } from './pick-channel';
 import { ChecklistSection, NotesSection } from './spine-checklist-notes';
 import { ColourRow } from './spine-colour-row';
-import { IconRow } from './spine-icon-row';
 import { IdentityRow } from './spine-identity';
 import { LocationSection } from './spine-location';
 import { SpineSheet } from './spine-sheet';
 import { WhenCard } from './spine-when-card';
-
-// Nine icons plus ⋯ match the COLOR row's ten columns.
-const TASK_ICON_ROW: readonly IconName[] = [
-  'list-plus',
-  'pen',
-  'book',
-  'briefcase',
-  'laptop',
-  'cart',
-  'phone',
-  'video',
-  'home',
-];
 
 interface ActivitySheetProps {
   initial: ActivityInput;
@@ -197,13 +182,7 @@ export function ActivitySheet({ initial, today, activityId }: ActivitySheetProps
             title={draft.title}
             placeholder={isEvent ? 'Event name' : 'What do you want to do?'}
             onChangeTitle={(title) => change({ title })}
-          />
-          <IconRow
-            choices={TASK_ICON_ROW}
-            icon={draft.icon}
-            hue={draft.hue}
-            onPick={(icon) => change({ icon })}
-            onOpenPicker={() =>
+            onOpenIcon={() =>
               openPicker('/activity/pick-icon', { color: draft.hue, icon: draft.icon, title: draft.title })
             }
           />

@@ -68,7 +68,7 @@ One ladder. Components that do the same job share a height. For a box that holds
 
 ### Activity sheet spine
 
-Sections sit 16 apart (`gap-4`), with each label 8 above its content (`gap-2`). The ICON and COLOR rows share the cards' 20pt insets and spread their cells evenly. Each row has ten cells, nine choices and a dashed button, so their columns line up. Every circle is 32pt, with a 16pt glyph and `hitSlop` up to 44. The picked color draws a 2pt `surface` ring inside the swatch, 2pt from its edge. The identity row is 56 tall with a 44pt tile.
+Sections sit 16 apart (`gap-4`), with each label 8 above its content (`gap-2`). The COLOR row is a horizontal scroll that runs edge to edge (`bleed-page`) and starts at the cards' 20pt inset (`px-page`). Its cells are a 32pt color wheel that opens the color drawer, a 2pt × 24pt divider, the nine named hues, then the custom swatch once one is set. Every circle is 32pt, with `hitSlop` up to 44. The picked color draws a 2pt `surface` ring inside the swatch, 2pt from its edge. An item that passes the page inset on either side turns soft (`SoftEdgeItem` in [components](components.md)). The identity row is 56 tall: a 56pt circle filled with the activity's color, its icon in `inkClassOn`, that opens the icon picker, beside a pill-shaped title field.
 
 Picker sheets (date, time, repeat, color, icon) sit on `elevated` with no grabber, with 20 above the header. Their fills are translucent ink (`bg-ink/8`, `ChipTone.TRANSLUCENT`). They keep the native home-indicator zone clear and add 8 below the last control (`Drawer`). Don't pull the body down into that zone. Color presets use the COLOR row's swatch. Every sheet header button is 44pt (`IconButtonSize.LG`).
 
