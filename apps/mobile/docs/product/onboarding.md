@@ -86,7 +86,7 @@ The example items are fixed demo content (for example Finish the slides 2 hr, Gr
 
 ## Ready
 
-The real Plan screen on today: date header, progress ring, week strip, habit row (the picked habits and + Habit; only + Habit with none), and the timeline from Rise and shine through the task (which pops in) to Wind down ([timeline-guide §2](timeline-guide.md#2-time-scale-and-range)). Plan lands as [timeline-guide §11](timeline-guide.md#11-scrolling) says, so the new task is in view; onboarding covers the whole tab bar, so it asks Plan to land again rather than waiting for Plan to do so when it closes. Toast "Today is set up" with a **Replay** action (a small accent pill inside the toast) that opens onboarding again. Skip shows no toast and ends on Plan too, as Replay does from whichever tab it was opened: onboarding is dismissed down to Plan (`router.dismissTo('/')`), or replaced by Plan when it is the only screen.
+The real Plan screen on today: date header, progress ring, week strip, habit row (the picked habits; empty spacing with none), and the timeline from Rise and shine through the task (which pops in) to Wind down ([timeline-guide §2](timeline-guide.md#2-time-scale-and-range)). Plan lands as [timeline-guide §11](timeline-guide.md#11-scrolling) says, so the new task is in view; onboarding covers the whole tab bar, so it asks Plan to land again rather than waiting for Plan to do so when it closes. Toast "Today is set up" with a **Replay** action (a small accent pill inside the toast) that opens onboarding again. Skip shows no toast and ends on Plan too, as Replay does from whichever tab it was opened: onboarding is dismissed down to Plan (`router.dismissTo('/')`), or replaced by Plan when it is the only screen.
 
 ## What it saves
 

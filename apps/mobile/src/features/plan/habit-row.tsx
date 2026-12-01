@@ -19,8 +19,7 @@ import { tapCounterLook } from '@/features/habits/habit-tap-counter-look';
 import { useThemeColors } from '@/theme/app-theme';
 
 // The row above the timeline (navigation-and-modules): horizontally scrolling 44pt circles 56pt apart, each
-// with an 11pt label below; the last one is "+ Habit". Dashed until done, solid once done. A habit done at least
-// once keeps its icon and shows a "×3" badge at its corner.
+// with an 11pt label below. Habits are added from the Habits tab, not from this row.
 
 // The circle keeps its size, so the count grows only a little with the text size; VoiceOver reads it in full.
 const COUNT_MAX_FONT_SCALE = 1.2;
@@ -126,33 +125,6 @@ function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) 
   );
 }
 
-interface AddHabitCircleProps {
-  onPress: () => void;
-}
-
-/** The dashed trailing circle that opens the New habit sheet. */
-function AddHabitCircle({ onPress }: AddHabitCircleProps) {
-  return (
-    <View style={{ width: COLUMN_WIDTH }} className="items-center gap-1.5">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="New habit"
-        onPress={onPress}
-        className="size-touch items-center justify-center rounded-full border-2 border-dashed border-line-strong active:opacity-80"
-      >
-        <Icon name="plus" size={18} colorClassName="text-ink-subtle" />
-      </Pressable>
-      <Text
-        numberOfLines={1}
-        maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
-        className="type-micro font-sans-medium text-ink"
-      >
-        Habit
-      </Text>
-    </View>
-  );
-}
-
 interface HabitRowProps {
   /** The habits to show, already picked for the date. */
   habits: readonly Habit[];
@@ -161,12 +133,10 @@ interface HabitRowProps {
   /** The check-ins of that date, from the repository. */
   checkIns: readonly CheckIn[];
   onTapHabit: (habit: Habit, change: HabitTap) => void;
-  /** Omitted in onboarding, where presets are the only way to pick habits (no + there). */
-  onAddHabit?: () => void;
 }
 
-/** Plan's habit row: always present, even with no habits, ending in the + circle when it can add. */
-export function HabitRow({ habits, date, checkIns, onTapHabit, onAddHabit }: HabitRowProps) {
+/** Plan's habit row: always present, even with no habits. Habits are added from the Habits tab. */
+export function HabitRow({ habits, date, checkIns, onTapHabit }: HabitRowProps) {
   return (
     <View className="border-b border-line">
       <ScrollView
@@ -183,7 +153,6 @@ export function HabitRow({ habits, date, checkIns, onTapHabit, onAddHabit }: Hab
             onTap={(change) => onTapHabit(habit, change)}
           />
         ))}
-        {onAddHabit && <AddHabitCircle onPress={onAddHabit} />}
       </ScrollView>
     </View>
   );
