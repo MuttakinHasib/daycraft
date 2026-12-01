@@ -7,6 +7,7 @@ import {
   habitDueOn,
   habitExistsOn,
   HISTORY_WEEKS,
+  isDayDone,
   historyWindowStart,
   type CheckIn,
   type Habit,
@@ -99,8 +100,8 @@ function heatmapOf(source: HeatmapSource): Heatmap {
 }
 
 /**
- * One habit's history from its own check-ins: each due day's times done over the count that date required, so a
- * once-a-day day is only missed or full. A deleted habit's days are empty from the day it was deleted.
+ * One habit's history from its own check-ins: each due day is missed or done, however many times it was done. A
+ * deleted habit's days are empty from the day it was deleted.
  */
 export function habitHeatmap(habit: Habit, { checkIns, today }: HabitHistoryInput): Heatmap {
   const byDate = new Map(checkIns.map((checkIn) => [checkIn.date, checkIn]));
@@ -112,8 +113,7 @@ export function habitHeatmap(habit: Habit, { checkIns, today }: HabitHistoryInpu
     shareOn: (date) => {
       if (!habitExistsOn(habit, date)) return null;
       if (!habitDueOn(habit, date)) return { done: 0, required: 0 };
-      const { timesDone, requiredCount } = habitDayOn(habit, byDate.get(date));
-      return { done: timesDone, required: requiredCount };
+      return { done: isDayDone(habitDayOn(byDate.get(date))) ? 1 : 0, required: 1 };
     },
   });
 }
