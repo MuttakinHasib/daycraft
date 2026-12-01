@@ -24,7 +24,7 @@ import {
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -55,10 +55,14 @@ import {
   recoverInterruptedSession,
   saveRunningSession,
 } from '@/features/focus/running-session-store';
-import { scaled } from '@/lib/scale';
+import { cn } from '@/lib/cn';
+import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 import { useTopInset } from '@/lib/use-top-inset';
 import { useThemeColors } from '@/theme/app-theme';
+
+// On a screen shorter than this (the iPhone SE), setup closes its gaps so the notification reason stays in view.
+const SHORT_SCREEN_HEIGHT = 700;
 
 // The setup's offered lengths (the spec's chips); a session opens on the prototype's default.
 const LENGTH_MINUTES = [15, 25, 45, 60, 90] as const;
@@ -74,6 +78,9 @@ const SOUND_SOURCES: Record<Exclude<AmbientSound, typeof AmbientSound.NONE>, num
   [AmbientSound.WAVES]: require('../../../assets/focus-sounds/waves.m4a'),
   [AmbientSound.BROWN_NOISE]: require('../../../assets/focus-sounds/brown-noise.m4a'),
 };
+
+// The 56pt clock still grows with the text size, but only as far as the ring has room for.
+const CLOCK_MAX_FONT_SCALE = 1.15;
 
 // The ring (navigation-and-modules, Focus): 250pt at the design size, a 10pt stroke around a 110pt-radius circle.
 const RING_SIZE = scaled(250);
@@ -141,10 +148,23 @@ function FocusRing({ hue, fill, clock, state, remainingLabel }: FocusRingProps) 
           transform={`rotate(-90 ${RING_CENTER} ${RING_CENTER})`}
         />
       </Svg>
-      <Text adjustsFontSizeToFit minimumFontScale={0.75} style={TABULAR} className="type-clock text-ink">
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        maxFontSizeMultiplier={CLOCK_MAX_FONT_SCALE}
+        style={TABULAR}
+        className="type-clock text-ink"
+      >
         {clock}
       </Text>
-      <Text className="mt-1 type-body-sm font-sans-semibold text-ink-muted">{state}</Text>
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+        className="mt-1 type-body-sm font-sans-semibold text-ink-muted"
+      >
+        {state}
+      </Text>
     </View>
   );
 }
@@ -155,8 +175,7 @@ interface ActivityCardProps {
 
 /** The header's card for the focused activity: its hue capsule with the icon, the time and the title. */
 function ActivityCard({ activity }: ActivityCardProps) {
-  const time =
-    activity.start === null ? 'Anytime' : formatRange(activity.start, activity.durationMinutes);
+  const time = activity.start === null ? 'Anytime' : formatRange(activity.start, activity.durationMinutes);
   return (
     <View className="mx-page mt-6 flex-row items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
       <View
@@ -307,6 +326,7 @@ interface FocusScreenProps {
 export function FocusScreen({ activityId }: FocusScreenProps) {
   const colors = useThemeColors();
   const topInset = useTopInset();
+  const isShort = useWindowDimensions().height < SHORT_SCREEN_HEIGHT;
   const activity = useActivity(activityId);
   const activityTitle = activity?.title ?? null;
   // What the first frame opens on, read once: a stored session for this activity restored as the
@@ -530,17 +550,21 @@ export function FocusScreen({ activityId }: FocusScreenProps) {
   return (
     <View style={{ paddingTop: topInset }} className="flex-1 bg-canvas">
       <View className="flex-row items-center justify-between px-page pt-6">
-        <IconButton
-          icon="x"
-          size={IconButtonSize.LG}
-          accessibilityLabel="Leave focus"
-          onPress={leaveFocus}
-        />
+        <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Leave focus" onPress={leaveFocus} />
         <Text className="type-label text-ink-subtle">FOCUS</Text>
         <View className="size-touch" />
       </View>
       {activity && <ActivityCard activity={activity} />}
-      <View className="flex-1 items-center justify-center gap-5.5 px-6 pb-10">
+      {/* Centered while it fits. On a short phone or at large text it scrolls, so the ring never covers the card. */}
+      <ScrollView
+        alwaysBounceVertical={false}
+        showsVerticalScrollIndicator={false}
+        className="flex-1"
+        contentContainerClassName={cn('grow items-center justify-center px-6', {
+          'gap-5.5 pb-10': !isShort,
+          'gap-2 pb-2': isShort,
+        })}
+      >
         {endedLine !== null ? (
           <DoneView
             hue={hue}
@@ -563,8 +587,8 @@ export function FocusScreen({ activityId }: FocusScreenProps) {
               }
             />
             {timer === null ? (
-              <View className="items-center gap-5.5">
-                <View className="flex-row gap-2">
+              <View className={cn('items-center', { 'gap-5.5': !isShort, 'gap-2.5': isShort })}>
+                <View className="flex-row flex-wrap justify-center gap-2">
                   {LENGTH_MINUTES.map((minutes) => (
                     <Chip
                       key={minutes}
@@ -605,11 +629,7 @@ export function FocusScreen({ activityId }: FocusScreenProps) {
             ) : (
               <View className="items-center gap-5.5">
                 <View className="flex-row items-center gap-4.5">
-                  <StepButton
-                    label="−5"
-                    accessibilityLabel="Five minutes less"
-                    onPress={adjust(subtractFiveMinutes)}
-                  />
+                  <StepButton label="−5" accessibilityLabel="Five minutes less" onPress={adjust(subtractFiveMinutes)} />
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={paused ? 'Resume' : 'Pause'}
@@ -623,11 +643,7 @@ export function FocusScreen({ activityId }: FocusScreenProps) {
                       colorClassName="text-on-accent"
                     />
                   </Pressable>
-                  <StepButton
-                    label="+5"
-                    accessibilityLabel="Five minutes more"
-                    onPress={adjust(addFiveMinutes)}
-                  />
+                  <StepButton label="+5" accessibilityLabel="Five minutes more" onPress={adjust(addFiveMinutes)} />
                 </View>
                 <View>
                   <Chip icon="stop" onPress={endSession}>
@@ -638,7 +654,7 @@ export function FocusScreen({ activityId }: FocusScreenProps) {
             )}
           </>
         )}
-      </View>
+      </ScrollView>
     </View>
   );
 }

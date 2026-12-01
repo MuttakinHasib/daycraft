@@ -15,7 +15,7 @@ import Animated, {
 import { withUniwind } from 'uniwind';
 
 import { cn } from '@/lib/cn';
-import { scaled } from '@/lib/scale';
+import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 import { GlassSurface } from './glass-surface';
@@ -122,7 +122,9 @@ function TabButton({ item, focused, onPress, onLayout }: TabButtonProps) {
       className="h-12.5 flex-1 items-center justify-center gap-0.75 rounded-full"
     >
       <Icon name={item.icon} size={22} colorClassName={color} />
-      <Text className={cn('type-micro', color)}>{item.label}</Text>
+      <Text numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} className={cn('type-micro', color)}>
+        {item.label}
+      </Text>
     </Pressable>
   );
 }

@@ -426,13 +426,13 @@ export function OnboardingScreen() {
         style={{ paddingTop: topInset }}
         className="flex-1"
       >
-        <View className="h-10 flex-row items-center justify-between px-3.5">
+        <View className="min-h-10 flex-row items-center justify-between px-3.5">
           {canGoBack ? (
             <Pressable
               accessibilityRole="button"
               hitSlop={scaledSlop(40, 8)}
               onPress={back}
-              className="h-10 flex-row items-center gap-0.5 active:opacity-70"
+              className="min-h-10 flex-row items-center gap-0.5 active:opacity-70"
             >
               <Icon name="chev-l" size={20} colorClassName="text-accent-text" />
               <Text className="type-body font-sans-semibold text-accent-text">Back</Text>
@@ -444,7 +444,7 @@ export function OnboardingScreen() {
             accessibilityRole="button"
             hitSlop={scaledSlop(40, 8)}
             onPress={() => send({ type: 'skip' })}
-            className="h-10 justify-center px-1.5 active:opacity-70"
+            className="min-h-10 justify-center px-1.5 active:opacity-70"
           >
             <Text className="type-body font-sans-semibold text-ink-muted">Skip</Text>
           </Pressable>

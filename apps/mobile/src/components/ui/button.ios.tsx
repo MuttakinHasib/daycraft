@@ -30,16 +30,17 @@ export function Button(props: ButtonProps) {
       glassEffectStyle="regular"
       isInteractive
       tintColor={isPrimary ? colors.accent : undefined}
-      style={{ borderRadius: 9999, height: HEIGHT_PX[size] }}
+      style={{ borderRadius: 9999, minHeight: HEIGHT_PX[size] }}
     >
       <Pressable
         accessibilityRole="button"
         disabled={disabled}
         onPress={onPress}
-        className="h-full w-full flex-row items-center justify-center gap-2 disabled:opacity-50"
+        style={{ minHeight: HEIGHT_PX[size] }}
+        className="w-full flex-row items-center justify-center gap-2 px-4 py-2 disabled:opacity-50"
       >
         {icon && <Icon name={icon} size={18} colorClassName={textColor} />}
-        <Text className={cn('type-body font-sans-semibold', textColor)}>{children}</Text>
+        <Text className={cn('shrink text-center type-body font-sans-semibold', textColor)}>{children}</Text>
       </Pressable>
     </GlassView>
   );

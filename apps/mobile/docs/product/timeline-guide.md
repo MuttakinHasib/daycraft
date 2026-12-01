@@ -32,7 +32,7 @@ The timeline sits inside the Today panel (`surface`, `radius-sheet` top corners)
 
 ## 2. Time scale and range
 
-- Range: from the first timed activity's start to where the last one ends, so the timeline opens and closes on an activity, never on a bare hour line. On today the range also stretches to the current time, so the now line always shows. An empty today shows the current hour and the next four; an empty other day shows 8:00 AM to 6:00 PM. The range never leaves 5:00 AM to midnight (`D0 = 300`, `D1 = 1440` minutes; call the range `R0` to `R1`), which is still where drag and the editor can place an activity. Before 5:00 AM the now line is hidden. Half-hour slots start on the first :00 or :30 inside the range.
+- Range: from the first timed activity's start to where the last one ends, so the timeline opens and closes on an activity, never on a bare hour line. On today the range also stretches to the current time, so the now line always shows on a day with activities (an [empty day](#13-empty-day) has none). An empty today shows the current hour and the next four; an empty other day shows 8:00 AM to 6:00 PM. The range never leaves 5:00 AM to midnight (`D0 = 300`, `D1 = 1440` minutes; call the range `R0` to `R1`), which is still where drag and the editor can place an activity. Before 5:00 AM the now line is hidden. Half-hour slots start on the first :00 or :30 inside the range.
 - Scale: **1.1 pt per minute** on phone (66 pt/hour), **1.25** on desktop.
 - Times are local wall-clock minutes of day (see [architecture](../development/architecture.md#dates-and-time)).
 
@@ -61,6 +61,7 @@ The timeline is proportional to time, but blocks never overlap visually. Impleme
 
 - **Activity start labels:** `micro` (11) / semibold / `ink-muted`, tabular figures, format `9:30` (no AM/PM). Each sits at the row's top + 3; a zero-duration activity without a meta line centers its start label and its text column on the circle instead. Hidden when within 16pt of the now line.
 - **Hour labels:** `micro` / medium weight / `ink-subtle`, format `9 AM`, at `mapTimeToY(h × 60)`. Each comes with a 1px `line` hairline from x 52 to the right padding. An hour label is **only shown in free space**: hide it if it falls within any row's `[top − 12, top + rowHeight + 6]` or within 18pt of the now line.
+- **Large text:** all three gutter labels (start, hour and now) stay on one line and stop growing at 1.05× the system's text size, so `10 AM` and `12 PM` fit the column (added 2026-12-01).
 - Hours shown: every whole hour inside `R0` to `R1`, never midnight.
 
 ## 5. The spine
@@ -98,7 +99,7 @@ The time text format is `9:30–11:30 AM (2 hr)`:
 
 ## 7. Now line (current-time indicator)
 
-- Only on today.
+- Only on today, and not on an [empty day](#13-empty-day).
 - Position: `mapTimeToY(now)`.
 - A 1.5pt `accent` line at 50% opacity spans from x 52 to the right padding. A 10pt `accent` dot with a 3pt `surface` halo sits on the spine.
 - The gutter label shows the time (`10:40`) in `micro` / extrabold / `accent-text`.

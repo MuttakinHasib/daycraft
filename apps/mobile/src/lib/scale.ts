@@ -11,6 +11,12 @@ export const UI_SCALE = uiScale(Dimensions.get('window').width);
 /** The scale icons are drawn at: `UI_SCALE`, or 1 inside `DesignSize`. */
 export const IconScaleContext = createContext(UI_SCALE);
 
+/**
+ * The largest text size multiplier for chrome whose width is fixed, such as tab labels and segments, which would
+ * otherwise cut their labels off. It is about the largest standard text size; the accessibility sizes go past it.
+ */
+export const MAX_CHROME_FONT_SCALE = 1.35;
+
 /** A design size in points, scaled for this phone. */
 export function scaled(points: number): number {
   return points * UI_SCALE;

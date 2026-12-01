@@ -141,14 +141,12 @@ export function HabitSheet({ habit }: HabitSheetProps) {
           <View className="overflow-hidden rounded-card bg-card">
             <ValueRow
               first
-              stacksAtLargeText
               icon="repeat"
               label="Repeat"
               value={weekdaySetSummary(draft.weekdays)}
               onPress={openRepeat}
             />
             <ValueRow
-              stacksAtLargeText
               icon="bell"
               label="Reminder"
               value={draft.reminderTime === null ? 'Off' : formatClock(draft.reminderTime)}

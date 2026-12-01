@@ -4,7 +4,7 @@ import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { cn } from '@/lib/cn';
-import { scaled, scaledSlop } from '@/lib/scale';
+import { MAX_CHROME_FONT_SCALE, scaled, scaledSlop } from '@/lib/scale';
 import { useColorScheme } from '@/theme/app-theme';
 
 interface SegmentedOption<TValue extends string> {
@@ -110,9 +110,11 @@ export function Segmented<TValue extends string>({
             disabled={disabled}
             hitSlop={{ top: scaledSlop(36, 6), bottom: scaledSlop(36, 6) }}
             onPress={() => onChange(option.value)}
-            className="h-9 flex-1 items-center justify-center"
+            className="min-h-9 flex-1 items-center justify-center px-1 py-1.5"
           >
             <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
               className={cn('type-control', {
                 'text-ink-muted': !selected && !onHue,
                 'font-sans-semibold text-on-accent': selected && !onHue,

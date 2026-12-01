@@ -80,10 +80,10 @@ export function ToastProvider({ children }: ToastProviderProps) {
               key={toast.id}
               entering={enter}
               exiting={FadeOut.duration(durations.press)}
-              className="h-10 max-w-full flex-row items-center gap-2 rounded-full bg-ink px-4 shadow-float"
+              className="min-h-10 max-w-full flex-row items-center gap-2 rounded-full bg-ink px-4 py-2 shadow-float"
             >
               <Icon name="check" size={15} strokeWidth={2.8} colorClassName="text-canvas" />
-              <Text numberOfLines={1} className="shrink type-body-sm font-sans-semibold text-canvas">
+              <Text numberOfLines={2} className="shrink type-body-sm font-sans-semibold text-canvas">
                 {toast.message}
               </Text>
               {toast.action && (
@@ -94,7 +94,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
                     setToast(null);
                     toast.action?.onPress();
                   }}
-                  className="-mr-2 ml-1 h-7 justify-center rounded-full bg-accent px-3 active:opacity-85"
+                  className="-mr-2 ml-1 min-h-7 justify-center rounded-full bg-accent px-3 py-1 active:opacity-85"
                 >
                   <Text className="type-control font-sans-semibold text-on-accent">{toast.action.label}</Text>
                 </Pressable>

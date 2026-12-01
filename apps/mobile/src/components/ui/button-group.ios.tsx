@@ -1,7 +1,7 @@
 import { GlassEffectContainer, Host, HStack, Image, Text } from '@expo/ui/swift-ui';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { font, foregroundStyle, frame, glassEffect } from '@expo/ui/swift-ui/modifiers';
+import { dynamicTypeSize, font, foregroundStyle, frame, glassEffect, lineLimit, minimumScaleFactor } from '@expo/ui/swift-ui/modifiers';
 
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
@@ -57,6 +57,10 @@ export function ButtonGroup(props: ButtonGroupProps) {
                     modifiers={[
                       font({ family: 'Onest-SemiBold', size: 17 }),
                       foregroundStyle(colors.ink),
+                      // The capsule is a fixed width in a header row, so its label stops growing early.
+                      dynamicTypeSize({ max: 'xxLarge' }),
+                      lineLimit(1),
+                      minimumScaleFactor(0.6),
                       frame({ width: TEXT_WIDTH, height: SIZE }),
                       glassEffect({ ...GLASS, shape: 'capsule' }),
                     ]}

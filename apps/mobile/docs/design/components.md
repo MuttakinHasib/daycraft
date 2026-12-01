@@ -11,16 +11,16 @@ Conventions for primitives:
 
 ## Existing primitives
 
-Specified once for both apps in the root [components](../../../../docs/design/components.md): `Button`, `Chip`, `Tag`, `Segmented`, `CheckRing`, `Capsule`, `SectionLabel`, `Sheet` and `Icon`, plus the hue class maps in `hues.ts`. Mobile-only gaps still open:
+Specified once for both apps in the root [components](../../../../docs/design/components.md): `Button`, `Chip`, `Tag`, `Segmented`, `CheckRing`, `Capsule`, `SectionLabel`, `Toast`, `TabBar`, `GlassPanel` and `Icon`, plus the hue class maps in `hues.ts`. Mobile-only gaps still open:
 
-- `Capsule`: the active **elapsed fill** (42% base + solid elapsed part) is not implemented; drag and resize belong to the timeline feature, not this primitive.
-- `Chip` and `Tag`: a `tone` (accent, accent-soft, hue-tinted) for the Plan, Event, Now and Due variants.
-- `CheckRing`: the pop animation on completion.
-- `Sheet`: no scrim, close or drag-to-dismiss yet; prefer Expo Router modal presentation for routed sheets and keep this for inline sheets.
+- `Capsule`: drag and resize belong to the timeline feature, not this primitive.
+- `Tag`: only the neutral and Now tones; the Event (hue-tinted) and Due tones are not built.
 
-## Components to build (specs from the prototype)
+Sheets are not one primitive: routed sheets use Expo Router's modal presentations, and the shared sheet parts are listed [below](#shared-sheet-and-header-parts).
 
-Build these as primitives in `src/components/ui/` when the first screen needs them, not before.
+## Component notes and specs still to build
+
+IconButton, TextButton and the tab bar are built; their mobile notes are here. For the rest, build a primitive in `src/components/ui/` when the first screen needs it, not before.
 
 ### IconButton and TextButton (native)
 
@@ -64,11 +64,6 @@ Small controls are the platform's own buttons, so they look and press like the s
 - **+:** a 56 circle, `bg-accent`, white 26pt plus (stroke 2.4), inset top highlight and a soft accent glow (`glass.plus`). It is the bar's only colored element. Its action and label follow the screen (New task / New habit / New goal / New routine); see [navigation](../product/navigation-and-modules.md#navigation-model).
 - Hidden on Focus.
 
-### Toast
-
-- 40 tall, pill, `bg-ink`, `text-canvas`, 14 semibold, 15pt check icon, 16 side padding, `shadow-float`.
-- Single instance, managed by a small provider. Copy rules in [interaction-patterns](../product/interaction-patterns.md#toast-copy).
-
 ### ProgressRing
 
 - Sizes:
@@ -90,7 +85,7 @@ These are composed parts that one module built and another reuses, so each stays
 | Part | File (under `src/features/`) | Used by |
 |---|---|---|
 | `SpineSheet`: scrim, slide-up, content-fit height that pulls up to full (and is full under the keyboard), pull-to-dismiss, glass panel, floating header, keyboard handling, unsaved-changes guard | `activity-sheet/spine-sheet.tsx` | Task, habit and goal sheets |
-| `IdentityRow` (the caller sets the placeholder and, with `fieldLabel`, the field's name), `IconRow` (the caller sets the icons; `IconRowSize.LARGE` is 38pt; `suggestion` offers an icon for the typed name), `ColourRow`, `ValueRow` (`stacksAtLargeText` moves the value under its label, set only by the habit sheet) | `activity-sheet/spine-*.tsx` | Task, habit and goal sheets |
+| `IdentityRow` (the caller sets the placeholder and, with `fieldLabel`, the field's name), `IconRow` (the caller sets the icons; `IconRowSize.LARGE` is 38pt; `suggestion` offers an icon for the typed name), `ColourRow`, `ValueRow` (at accessibility text sizes the value moves under its label) | `activity-sheet/spine-*.tsx` | Task, habit and goal sheets |
 | `ChecklistSection` (subtasks or milestones: round marks, inline titles, add row) and `NotesSection` | `activity-sheet/spine-checklist-notes.tsx` | Task and goal sheets |
 | Date, color, icon and Repeat drawers, which answer through `pick-channel.ts` (the newest subscriber gets the result). `clearable` adds **Clear** to the date drawer; `requiresDay` takes **Never** off the Repeat drawer and holds its check while no day is selected | `activity-sheet/` | Task and goal sheets; the habit sheet uses color, icon and Repeat |
 | `DateHeader` and `WeekStrip` (`onBrowse` for paging, `onSelectDate` for a day tap, `hideDots` on Habits) | `plan/` | Plan, Habits and Goals headers |
@@ -133,5 +128,5 @@ These are composed parts that one module built and another reuses, so each stays
 
 - The prototype uses **sheets** and **segmented controls** instead of dropdowns and dialogs. Keep it that way.
 - For a choice among ≤ 6 options, use a segmented control or chips. For more, open a sheet with a list.
-- System alerts only for irreversible, multi-item destruction (for example "Delete project and its 8 tasks"). One temporary exception: until the toast (ticket 06) and the editor (ticket 07) exist, the + shows a "Coming soon" alert.
+- System alerts only for irreversible, multi-item destruction (for example "Delete project and its 8 tasks").
 - Context menus (long-press) are **Proposed**, not in the prototype.

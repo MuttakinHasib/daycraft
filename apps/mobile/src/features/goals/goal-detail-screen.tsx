@@ -140,7 +140,7 @@ function GoalHero({ goal, today }: GoalHeroProps) {
         </View>
       </View>
       <GoalProgressBar hue={goal.hue} percent={percent} />
-      <View className="flex-row justify-between gap-3">
+      <View className="flex-row flex-wrap justify-between gap-x-3">
         <Text style={TABULAR} className="type-meta text-ink-muted">
           {milestoneCountLine(goal.milestones)}
         </Text>

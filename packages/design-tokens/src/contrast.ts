@@ -24,6 +24,10 @@ interface ContrastPair {
 const TEXT_MINIMUM = 4.5;
 const ICON_MINIMUM = 3;
 
+/** Colors used as text on any surface, and the surfaces they must read on. */
+const SURFACE_TEXT = ['ink-subtle', 'danger', 'success'] as const;
+const TEXT_SURFACES = ['canvas', 'surface', 'card', 'sunken', 'elevated'] as const;
+
 function channel(value: number): number {
   const c = value / 255;
   return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -45,10 +49,12 @@ function pairsFor(tokens: ContrastTokens): ContrastPair[] {
   const pairs: ContrastPair[] = [];
   for (const scheme of Object.values(ColorScheme)) {
     const colors = tokens.semantic[scheme];
+    for (const text of SURFACE_TEXT) {
+      for (const surface of TEXT_SURFACES) {
+        pairs.push({ pair: `${scheme}: ${text} on ${surface}`, foreground: colors[text], background: colors[surface], minimum: TEXT_MINIMUM });
+      }
+    }
     pairs.push(
-      { pair: `${scheme}: ink-subtle on canvas`, foreground: colors['ink-subtle'], background: colors.canvas, minimum: TEXT_MINIMUM },
-      { pair: `${scheme}: ink-subtle on surface`, foreground: colors['ink-subtle'], background: colors.surface, minimum: TEXT_MINIMUM },
-      { pair: `${scheme}: ink-subtle on card`, foreground: colors['ink-subtle'], background: colors.card, minimum: TEXT_MINIMUM },
       { pair: `${scheme}: ink on raised`, foreground: colors.ink, background: colors.raised, minimum: TEXT_MINIMUM },
       { pair: `${scheme}: on-accent on accent`, foreground: colors['on-accent'], background: colors.accent, minimum: TEXT_MINIMUM },
     );

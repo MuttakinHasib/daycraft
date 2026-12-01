@@ -74,8 +74,8 @@ export function Chip({
       hitSlop={hitSlop ?? CHIP_HIT_SLOP[size]}
       onPress={onPress}
       className={cn('shrink-0 flex-row items-center self-start rounded-full active:opacity-85', {
-        'h-9 gap-1.5 px-4': size === ChipSize.MD,
-        'h-8 gap-1 px-3': size === ChipSize.SM,
+        'min-h-9 gap-1.5 px-4 py-1.5': size === ChipSize.MD,
+        'min-h-8 gap-1 px-3 py-1': size === ChipSize.SM,
         'bg-sunken': neutral,
         'bg-ink/8': translucent,
         'bg-ink': selected,

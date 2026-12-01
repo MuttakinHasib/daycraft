@@ -14,10 +14,11 @@ import {
 } from '@daycraft/domain';
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { colorValue, Icon, IconButton, IconButtonSize, inkClassOn, SectionLabel, useHueInks } from '@/components/ui';
 import { useCheckIns, useHabit } from '@/data/habit-store';
+import { scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';
@@ -153,10 +154,19 @@ interface StatTileProps {
   value: string;
 }
 
+// A tile's width before it grows to fill the row, at the default text size.
+const STAT_TILE_WIDTH = 128;
+
 /** One number about the habit, read as one element. Tiles share a row and wrap when the text no longer fits. */
 function StatTile({ label, value }: StatTileProps) {
+  const { fontScale } = useWindowDimensions();
   return (
-    <View accessible accessibilityLabel={`${label}, ${value}`} className="grow basis-32 gap-1 rounded-card bg-card p-4">
+    <View
+      accessible
+      accessibilityLabel={`${label}, ${value}`}
+      style={{ flexBasis: scaled(STAT_TILE_WIDTH) * Math.max(1, fontScale) }}
+      className="grow gap-1 rounded-card bg-card p-4"
+    >
       <Text style={TABULAR} className="type-heading text-ink">
         {value}
       </Text>

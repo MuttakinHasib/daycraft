@@ -28,7 +28,7 @@ export function Tag({ icon, trailingIcon, tone = TagTone.NEUTRAL, children }: Ta
   const color = cn({ 'text-ink-muted': !now, 'text-accent-text': now });
   return (
     <View
-      className={cn('h-6 shrink flex-row items-center gap-1 self-start rounded-full px-2', {
+      className={cn('min-h-6 shrink flex-row items-center gap-1 self-start rounded-full px-2 py-0.5', {
         'bg-sunken': !now,
         'bg-accent-soft': now,
       })}

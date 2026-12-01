@@ -44,10 +44,11 @@ Do not use Tailwind's default `text-sm`/`text-lg`/… sizes for UI copy. Map str
 
 ## Weight
 
-- **800:** display, date, title, heading, numerals in rings and the week strip.
-- **700:** activity titles, buttons, labels, tags.
-- **600:** controls, nav labels, micro.
-- **500:** body, body-sm, meta.
+The `type-*` preset sets the weight. Nothing in the UI is bolder than 600.
+
+- **600:** display, date, title, heading, activity titles, section labels and the wordmark. Button labels and tag text add `font-semibold`.
+- **500:** controls, micro and the focus clock.
+- **400:** body, body-sm and meta.
 
 Emphasis comes from color contrast (`ink` vs `ink-muted`), not extra bold.
 

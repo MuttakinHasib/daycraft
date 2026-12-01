@@ -20,8 +20,8 @@
   --accent-text: #2f5fe0;
   --on-accent: #ffffff;
   --on-hue: #ffffff;
-  --success: #1e8a5c;
-  --danger: #d93d42;
+  --success: #1b7a51;
+  --danger: #c4373c;
   --scrim: rgba(20, 20, 20, 0.36);
   --shadow-float-color: rgba(20, 20, 20, 0.08);
   --thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
@@ -39,7 +39,7 @@
   --line-strong: #3b3b3b;
   --ink: #f4f4f2;
   --ink-muted: #b4b4b4;
-  --ink-subtle: #8f8f8f;
+  --ink-subtle: #919191;
   --accent: #3a6af2;
   --accent-hover: #3060e0;
   --accent-soft: #1d2a4d;

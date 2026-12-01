@@ -34,8 +34,8 @@ No other values in feature code (no 6, 10, 14, 18, 22…). Two exceptions:
 | Between cards | 12 |
 | Card padding | 16 (list-style cards with a leading ring: 12 vertical, 16 sides) |
 | Scroll content bottom | 120 on tab screens (`pb-30`): the bar's 24 offset + 60 pill + 36 breathing room, measured from the screen's bottom edge like the bar itself. |
-| Floating tab bar | 16 from each side, 24 from the screen's bottom edge (the home indicator sits under the bar, as with iOS 26's floating bars; not 24 above the safe area). The pill holds the four tabs; the 56 + circle sits 16 to its right |
-| + button | 64, 16 from the right, 24 from the bottom |
+| Floating tab bar | 16 from each side, 24 from the screen's bottom edge (the home indicator sits under the bar, as with iOS 26's floating bars; not 24 above the safe area). The 60 pill holds the four tabs; the 56 + circle sits 16 to its right |
+| + button | 56, to the right of the pill with a 16 gap, in the tab bar's row |
 | Toast | 40 tall, 104 from the bottom (16 above the tab bar), max width = screen − 40 |
 
 Use `react-native-safe-area-context`. Uniwind receives insets through `Uniwind.updateInsets` in `_layout.tsx`, so check the Uniwind docs for the safe-area utilities before hand-adding insets.
@@ -53,11 +53,11 @@ Use `react-native-safe-area-context`. Uniwind receives insets through `Uniwind.u
 
 ## Component dimensions
 
-One ladder. Components that do the same job share a height.
+One ladder. Components that do the same job share a height. For a box that holds text, the height is a minimum (`min-h-*` plus vertical padding), so larger text can grow it ([typography](typography.md#wrapping-and-truncation)).
 
 | pt | Class | Components |
 |---:|---|---|
-| 64 | `h-16` | Floating tab bar |
+| 60 | `h-15` | Floating tab bar pill |
 | 52 | `h-13` | Primary/secondary buttons (sheet footers), list rows (min) |
 | 48 | `h-12` | Inputs/fields, capsule (min, and width), subtask rows |
 | 44 | `h-11` | Medium buttons (in cards), steppers, habit check button, mood circles, icon picker grid cells, **minimum touch target** |

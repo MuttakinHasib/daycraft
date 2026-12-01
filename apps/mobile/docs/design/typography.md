@@ -49,12 +49,13 @@ The sizes are for screens 390 wide and up; narrower phones [scale them](../../..
 
 ## Weight
 
-- **800 (extrabold):** display, date, title, heading, and numerals inside progress rings.
-- **700 (bold):** activity titles, buttons, labels, tag text, badges.
-- **600 (semibold):** controls, micro, emphasised meta.
-- **400 (regular):** body, body-sm, meta.
+The `type-*` preset sets the weight. Nothing in the UI is bolder than 600.
 
-Do not bold body text for emphasis; use `ink` versus `ink-muted` contrast instead. Never put two extrabold elements next to each other in a row.
+- **600 (semibold):** display, date, title, heading, activity titles, section labels and the wordmark, through their presets. Button labels, tag text, selected segments and numerals in progress rings add `font-sans-semibold`.
+- **500 (medium):** controls, micro and the focus clock.
+- **400 (regular):** body, body-sm and meta.
+
+Do not bold body text for emphasis; use `ink` versus `ink-muted` contrast instead.
 
 ## Color pairing
 
@@ -76,4 +77,6 @@ Do not bold body text for emphasis; use `ink` versus `ink-muted` contrast instea
 - Journal history excerpts: one line until expanded.
 - Week-view block titles: clip.
 - Never shrink text to fit (`adjustsFontSizeToFit`) except the focus clock if a locale needs it.
-- Respect Dynamic Type up to the platform default maximum. Large text must not overlap the timeline ring: the text column truncates; it does not grow under the ring.
+- Text follows Dynamic Type. A box that holds text takes a minimum height and vertical padding (`min-h-9 py-1.5`), never a fixed height, so it grows with the text.
+- Chrome with a fixed width (tab labels, segments, the week strip, and the timeline gutter with its own lower cap) caps its text with `maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}` from `@/lib/scale` and truncates with `numberOfLines={1}`. Try wrapping or reflowing first; don't cap content.
+- Large text must not overlap the timeline ring: the text column truncates; it does not grow under the ring.

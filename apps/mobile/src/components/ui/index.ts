@@ -22,7 +22,6 @@ export { ButtonGroup } from './button-group';
 export { popIn } from './pop';
 export { SectionLabel } from './section-label';
 export { Segmented, SegmentedTone } from './segmented';
-export { Sheet, sheetUp } from './sheet';
 export { CreateAction, TabBar, TabRoute } from './tab-bar';
 export { Tag, TagTone } from './tag';
 export { asOneParagraph, ONE_LINE_FIELD } from './text-input';

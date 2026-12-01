@@ -31,6 +31,9 @@ import { DragMode, type DragNudge, type TimelineDrag } from './use-timeline-drag
 // Rows glide to their new place over 220ms; Reanimated skips layout animations under Reduce Motion.
 export const ROW_TRANSITION = LinearTransition.duration(durations.reflow);
 
+/** The largest text size multiplier for the gutter's times: past it, `10 AM` in Onest no longer fits the 40pt column. */
+export const GUTTER_MAX_FONT_SCALE = 1.05;
+
 // Movement under this many points is a tap, so scrolling and tapping still work (timeline guide §10).
 const DRAG_THRESHOLD: [number, number] = [-6, 6];
 const GRIP_HEIGHT = 18;
@@ -140,6 +143,8 @@ export function TimelineRow({
     >
       {row.showStartLabel && (
         <Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={GUTTER_MAX_FONT_SCALE}
           style={TABULAR}
           className={cn('absolute left-1 w-10 text-right type-micro font-sans-semibold text-ink-muted', {
             'top-0.75': !centered,
