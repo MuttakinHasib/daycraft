@@ -8,7 +8,6 @@ import {
   validateGoalName,
   type Goal,
   type GoalDraft,
-  type IconName,
   type MilestoneChange,
 } from '@daycraft/domain';
 import { useEffect, useState } from 'react';
@@ -19,16 +18,12 @@ import { goalRepository } from '@/data/goal-store';
 import { openPicker, type PickResult, subscribePick } from '@/features/activity-sheet/pick-channel';
 import { ChecklistSection, NotesSection } from '@/features/activity-sheet/spine-checklist-notes';
 import { ColourRow } from '@/features/activity-sheet/spine-colour-row';
-import { IconRow, IconRowSize } from '@/features/activity-sheet/spine-icon-row';
 import { IdentityRow } from '@/features/activity-sheet/spine-identity';
 import { SpineSheet } from '@/features/activity-sheet/spine-sheet';
 import { ValueRow } from '@/features/activity-sheet/spine-value-row';
 import { useNow } from '@/lib/use-now';
 
 import { deleteGoalMenu, useDeleteGoal } from './use-delete-goal';
-
-// Seven icons plus ⋯. An icon picked from the full picker takes the last slot.
-const GOAL_ICON_ROW: readonly IconName[] = ['target', 'trophy', 'flag', 'mountain', 'activity', 'cap', 'rocket'];
 
 /** A milestone row as the sheet lists it, always saying whether its mark is filled. */
 type MilestoneDraft = MilestoneChange & { done: boolean };
@@ -126,16 +121,6 @@ export function GoalSheet({ goal }: GoalSheetProps) {
             placeholder="e.g. Run a half marathon"
             onChangeTitle={(title) => change({ title })}
             onOpenIcon={() =>
-              openPicker('/activity/pick-icon', { color: draft.hue, icon: draft.icon, title: draft.title })
-            }
-          />
-          <IconRow
-            size={IconRowSize.LARGE}
-            choices={GOAL_ICON_ROW}
-            icon={draft.icon}
-            hue={draft.hue}
-            onPick={(icon) => change({ icon })}
-            onOpenPicker={() =>
               openPicker('/activity/pick-icon', { color: draft.hue, icon: draft.icon, title: draft.title })
             }
           />

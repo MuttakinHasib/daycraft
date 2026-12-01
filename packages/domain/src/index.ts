@@ -241,12 +241,10 @@ export { ColorScheme, isThemePreference, resolveColorScheme, ThemePreference } f
 export {
   ICON_CATEGORIES,
   iconLabel,
-  iconRowIcons,
   searchIcons,
   suggestedIcon,
   suggestIcons,
   type IconCategory,
-  type IconRowContents,
 } from './icon-catalog';
 export {
   changeSummary,

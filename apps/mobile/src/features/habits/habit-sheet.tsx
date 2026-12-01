@@ -4,13 +4,11 @@ import {
   habitDraftOf,
   Repeat,
   savedHabitDraft,
-  suggestedIcon,
   todayISO,
   validateHabitName,
   weekdaySetSummary,
   type Habit,
   type HabitInput,
-  type IconName,
 } from '@daycraft/domain';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -20,16 +18,12 @@ import { habitRepository } from '@/data/habit-store';
 import { openPicker, subscribePick, type PickResult } from '@/features/activity-sheet/pick-channel';
 import type { RepeatDrawerParams } from '@/features/activity-sheet/repeat-drawer';
 import { ColourRow } from '@/features/activity-sheet/spine-colour-row';
-import { IconRow, IconRowSize } from '@/features/activity-sheet/spine-icon-row';
 import { IdentityRow } from '@/features/activity-sheet/spine-identity';
 import { SpineSheet } from '@/features/activity-sheet/spine-sheet';
 import { ValueRow } from '@/features/activity-sheet/spine-value-row';
 
 import { deleteHabitMenu, useDeleteHabit } from './use-delete-habit';
 import { useReminderPermission } from './use-reminder-permission';
-
-// Seven icons plus ⋯. A suggested icon, or one picked from the full picker, takes a place at the end.
-const HABIT_ICON_ROW: readonly IconName[] = ['leaf', 'drop', 'book', 'dumbbell', 'moon', 'wind', 'coffee'];
 
 interface HabitSheetProps {
   /** The stored habit being edited; absent while creating one. */
@@ -125,17 +119,6 @@ export function HabitSheet({ habit }: HabitSheetProps) {
             placeholder="e.g. Drink water, Stretch"
             onChangeTitle={(name) => change({ name })}
             onOpenIcon={() =>
-              openPicker('/activity/pick-icon', { color: draft.hue, icon: draft.icon, title: draft.name })
-            }
-          />
-          <IconRow
-            size={IconRowSize.LARGE}
-            choices={HABIT_ICON_ROW}
-            suggestion={suggestedIcon(draft.name)}
-            icon={draft.icon}
-            hue={draft.hue}
-            onPick={(icon) => change({ icon })}
-            onOpenPicker={() =>
               openPicker('/activity/pick-icon', { color: draft.hue, icon: draft.icon, title: draft.name })
             }
           />
