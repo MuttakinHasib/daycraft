@@ -16,17 +16,17 @@ export function DrawnButton(props: ButtonProps) {
       disabled={disabled}
       onPress={onPress}
       className={cn(
-        'w-full flex-row items-center justify-center gap-2 rounded-full active:opacity-90 disabled:opacity-50',
+        'w-full flex-row items-center justify-center gap-2 rounded-full px-4 py-2 active:opacity-90 disabled:opacity-50',
         {
-          'h-13': size === ButtonSize.LG,
-          'h-touch': size === ButtonSize.MD,
+          'min-h-13': size === ButtonSize.LG,
+          'min-h-touch': size === ButtonSize.MD,
           'bg-accent': isPrimary,
           'bg-sunken': !isPrimary,
         },
       )}
     >
       {icon && <Icon name={icon} size={18} colorClassName={textColor} />}
-      <Text className={cn('type-body font-sans-semibold', textColor)}>{children}</Text>
+      <Text className={cn('shrink text-center type-body font-sans-semibold', textColor)}>{children}</Text>
     </Pressable>
   );
 }

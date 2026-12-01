@@ -24,19 +24,19 @@ export function Button(props: ButtonProps) {
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      className={cn('w-full disabled:opacity-50', {
-        'h-13': size === ButtonSize.LG,
-        'h-touch': size === ButtonSize.MD,
-      })}
+      className="w-full disabled:opacity-50"
       style={({ pressed }) => ({ transform: [{ scale: pressed ? PRESS_SCALE[variant] : 1 }] })}
     >
       <DrawnGlass
         radius="full"
         veilColor={isPrimary ? colors.accent : undefined}
-        className="h-full w-full flex-row items-center justify-center gap-2"
+        className={cn('w-full flex-row items-center justify-center gap-2 px-4 py-2', {
+          'min-h-13': size === ButtonSize.LG,
+          'min-h-touch': size === ButtonSize.MD,
+        })}
       >
         {icon && <Icon name={icon} size={18} colorClassName={textColor} />}
-        <Text className={cn('type-body font-sans-semibold', textColor)}>{children}</Text>
+        <Text className={cn('shrink text-center type-body font-sans-semibold', textColor)}>{children}</Text>
       </DrawnGlass>
     </Pressable>
   );
