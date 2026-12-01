@@ -6,6 +6,7 @@ import {
   EditScope,
   EntryPoint,
   habitTapMessage,
+  HabitTap,
   layoutDay,
   minutesOfDay,
   PHONE_SCALE,
@@ -81,7 +82,7 @@ export function PlanScreen() {
       toast('Habits can be checked in on or before today');
       return;
     }
-    const day = tapCheckIn(habit, date);
+    const day = tapCheckIn({ habit, date, change: HabitTap.ADD });
     if (day) toast(habitTapMessage(habit.name, day));
   };
   const drag = useTimelineDrag(async ({ id, timing, message }) => {
