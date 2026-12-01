@@ -17,8 +17,8 @@ import { TABULAR } from '@/lib/tabular';
 import { useThemeColors } from '@/theme/app-theme';
 
 // The row above the timeline (navigation-and-modules): horizontally scrolling 44pt circles 56pt apart, each
-// with an 11pt label below; the last one is "+ Habit". Dashed until done, solid with a badge once done. A habit
-// done more than once shows "×3" in place of its icon.
+// with an 11pt label below; the last one is "+ Habit". Dashed until done, solid once done. A habit done at least
+// once shows "×3" in place of its icon.
 
 // The circle keeps its size, so the count grows only a little with the text size; VoiceOver reads it in full.
 const COUNT_MAX_FONT_SCALE = 1.2;
@@ -54,15 +54,14 @@ function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) 
       }
       className="size-touch items-center justify-center rounded-full border-2"
     >
-      {day.timesDone < 2 && done && <Icon name={habit.icon} size={18} colorClassName={inkClassOn(habit.hue)} />}
-      {day.timesDone < 2 && !done && <Icon name={habit.icon} size={18} color={line} />}
-      {day.timesDone >= 2 && (
+      {!done && <Icon name={habit.icon} size={18} color={line} />}
+      {done && (
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit
           maxFontSizeMultiplier={COUNT_MAX_FONT_SCALE}
-          style={[TABULAR, !done && { color: inks.text }]}
-          className={cn('px-0.5 type-micro font-sans-semibold', { [inkClassOn(habit.hue)]: done })}
+          style={TABULAR}
+          className={cn('px-0.5 type-micro font-sans-semibold', inkClassOn(habit.hue))}
         >
           {`×${day.timesDone}`}
         </Text>

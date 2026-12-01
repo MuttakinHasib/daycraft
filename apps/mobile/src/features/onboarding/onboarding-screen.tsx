@@ -386,12 +386,11 @@ export function OnboardingScreen() {
               <HabitRow
                 habits={stripHabits}
                 date={today}
-                // Every picked preset shows as done.
+                // Picked presets start at 0 times done.
                 checkIns={stripHabits.map((habit) => ({
                   habitId: habit.id,
                   date: today,
-                  timesDone: habit.count,
-                  requiredCount: habit.count,
+                  timesDone: 0,
                 }))}
                 onTapHabit={(habit) => send({ type: 'toggleHabit', title: habit.name })}
               />
