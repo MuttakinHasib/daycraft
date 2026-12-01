@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 
 interface SectionLabelProps {
   children: string;
-  /** `ink-muted`, for an `elevated` background, where `ink-subtle` falls under 4.5:1 in dark. */
+  /** `ink-muted`, for an `elevated` background, where `ink-subtle` only just reaches 4.5:1 in dark. */
   muted?: boolean;
 }
 
