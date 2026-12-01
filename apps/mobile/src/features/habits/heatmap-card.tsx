@@ -47,7 +47,7 @@ function HeatmapGrid({ heatmap, color }: HeatmapGridProps) {
   const [width, setWidth] = useState(0);
   const pitch = width / HISTORY_WEEKS;
   const cell = Math.max(pitch - CELL_GAP, 0);
-  const latest = heatmap.weeks.length - HISTORY_WEEKS;
+  const latest = Math.max(heatmap.weeks.length - HISTORY_WEEKS, 0);
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={heatmap.summary} className="flex-row gap-1.5">
       <View style={{ gap: CELL_GAP }}>
@@ -102,6 +102,7 @@ function WeekColumn({ week, cell, color }: WeekColumnProps) {
             key={day.date}
             style={[{ width: cell, height: cell }, fill]}
             className={cn('rounded-check', {
+              'bg-line/40': day.cell === HeatmapCell.EMPTY,
               'bg-line': day.cell === HeatmapCell.MISSED,
               'border border-line-strong': day.cell === HeatmapCell.DAY_OFF,
             })}
