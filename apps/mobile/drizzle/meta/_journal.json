@@ -85,6 +85,13 @@
       "when": 1796031860001,
       "tag": "0011_weekday_habits",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796116433082,
+      "tag": "0012_no_limit_habits",
+      "breakpoints": true
     }
   ]
 }
