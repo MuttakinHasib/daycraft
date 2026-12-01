@@ -13,7 +13,6 @@ import * as Haptics from 'expo-haptics';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components/ui';
-import { cn } from '@/lib/cn';
 import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 import { tapCounterLook } from '@/features/habits/habit-tap-counter-look';
@@ -21,7 +20,7 @@ import { useThemeColors } from '@/theme/app-theme';
 
 // The row above the timeline (navigation-and-modules): horizontally scrolling 44pt circles 56pt apart, each
 // with an 11pt label below; the last one is "+ Habit". Dashed until done, solid once done. A habit done at least
-// once shows "×3" in place of its icon.
+// once keeps its icon and shows a "×3" badge at its corner.
 
 // The circle keeps its size, so the count grows only a little with the text size; VoiceOver reads it in full.
 const COUNT_MAX_FONT_SCALE = 1.2;
@@ -58,17 +57,23 @@ function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) 
       }
       className="size-touch items-center justify-center rounded-full border-2"
     >
-      {!done && <Icon name={habit.icon} size={18} color={line} />}
+      <Icon
+        name={habit.icon}
+        size={18}
+        color={done ? undefined : line}
+        colorClassName={done ? inkClassOn(habit.hue) : undefined}
+      />
       {done && (
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={COUNT_MAX_FONT_SCALE}
-          style={TABULAR}
-          className={cn('px-0.5 type-micro font-sans-semibold', inkClassOn(habit.hue))}
-        >
-          {`×${day.timesDone}`}
-        </Text>
+        <View className="absolute -bottom-0.5 -right-0.5 h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1">
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={COUNT_MAX_FONT_SCALE}
+            style={TABULAR}
+            className="type-micro font-sans-semibold text-canvas"
+          >
+            {`×${day.timesDone}`}
+          </Text>
+        </View>
       )}
     </View>
   );
