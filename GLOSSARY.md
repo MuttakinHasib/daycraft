@@ -74,15 +74,15 @@ A checklist line inside an activity.
 _Avoid_: step (steps belong to routines)
 
 **Habit**:
-A recurring behavior that is due on its Repeat weekdays (at least one), with a check-in per date. A day is done after one tap, or for a count habit after its Count.
-_Avoid_: streak (the streak is derived)
+A recurring behavior that is due on its Repeat weekdays (at least one), with a check-in per date. A day is done after at least one tap. A habit has no limit on how many times it can be done in a day.
+_Avoid_: streak (the streak is derived), count habit, one-tap habit
 
 **Check-in**:
-A habit's record for one date: done, or for a count habit how many times so far. Only a day that reaches the full Count is done. A past day with a check-in keeps the Count it needed then; today takes a changed Count at once. A lowered Count keeps the times done, which show no higher than the Count.
+A habit's record for one date: how many times it was done that day. Any day with at least one time done is done.
 
-**Count**:
-How many times in one day a count habit must be done: 2 to 20.
-_Avoid_: target, goal
+**Times done**:
+How many times a habit was tapped on one date. Each tap adds one; a long-press removes one, and the number never goes below zero.
+_Avoid_: count, target, goal
 
 **Inbox item**:
 A raw capture in the Inbox, not yet an activity.
