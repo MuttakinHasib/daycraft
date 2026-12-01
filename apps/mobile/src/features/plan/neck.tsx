@@ -95,6 +95,7 @@ function Junction({ junction, reachesUp, settling }: JunctionProps) {
  * the far edge, curving between them like liquid meeting a boundary.
  */
 function meniscusPath(junction: Pick<NeckJunction, 'baseWidth' | 'height' | 'mouthWidth'>, reachesUp: boolean): string {
+  'worklet';
   const { baseWidth, height, mouthWidth } = junction;
   const center = mouthWidth / 2;
   const halfBase = baseWidth / 2;
