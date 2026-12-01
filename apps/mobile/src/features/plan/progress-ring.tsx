@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { Icon } from '@/components/ui';
-import { scaled } from '@/lib/scale';
+import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 import { useThemeColors } from '@/theme/app-theme';
 
@@ -75,7 +75,11 @@ export function ProgressRing({ percent, accessibilityLabel }: ProgressRingProps)
       {percent >= 100 ? (
         <Icon name="check" size={18} strokeWidth={3} colorClassName="text-accent-text" />
       ) : (
-        <Text style={TABULAR} className="type-control font-sans-semibold text-ink">
+        <Text
+          maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+          style={TABULAR}
+          className="type-control font-sans-semibold text-ink"
+        >
           {percent}
         </Text>
       )}

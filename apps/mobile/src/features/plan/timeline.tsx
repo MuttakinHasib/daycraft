@@ -17,7 +17,7 @@ import Animated from 'react-native-reanimated';
 import { Chip, ChipTone, colorValue, DesignSize, Icon } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
 
-import { ROW_TRANSITION, TimelineRow } from './timeline-row';
+import { GUTTER_MAX_FONT_SCALE, ROW_TRANSITION, TimelineRow } from './timeline-row';
 import type { TimelineDrag } from './use-timeline-drag';
 
 const DASH = 5;
@@ -126,6 +126,8 @@ function NowLine({ y, now }: NowLineProps) {
   return (
     <View pointerEvents="none" style={{ top: y }} className="absolute inset-x-0 h-0">
       <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={GUTTER_MAX_FONT_SCALE}
         style={{ fontVariant: ['tabular-nums'] }}
         className="absolute -top-2 left-1 w-10 text-right type-micro font-sans-semibold text-accent-text"
       >
@@ -178,6 +180,8 @@ function TimelineContent({
           layout.hours.map((label) => (
             <View key={label.hour} pointerEvents="none" style={{ top: label.y }} className="absolute right-5 left-0">
               <Text
+                numberOfLines={1}
+                maxFontSizeMultiplier={GUTTER_MAX_FONT_SCALE}
                 style={{ fontVariant: ['tabular-nums'] }}
                 className="absolute -top-2 left-1 w-10 text-right type-micro text-ink-subtle"
               >
@@ -189,7 +193,8 @@ function TimelineContent({
         {layout.spine.map((segment, index) => (
           <Spine key={index} segment={segment} />
         ))}
-        {layout.nowY !== null && <NowLine y={layout.nowY} now={now} />}
+        {/* An empty day shows no timeline chrome but the slots, so no now line crosses its message. */}
+        {!empty && layout.nowY !== null && <NowLine y={layout.nowY} now={now} />}
         {layout.freeTime.map((hint) => (
           <FreeTime key={hint.next.id} hint={hint} onAdd={onAddInGap} />
         ))}

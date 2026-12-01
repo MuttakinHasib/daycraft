@@ -15,7 +15,7 @@ import Animated from 'react-native-reanimated';
 import { ButtonGroup, colorValue, Icon, Wheel, type WheelOption } from '@/components/ui';
 import { useWeekDots } from '@/data/activity-store';
 import { cn } from '@/lib/cn';
-import { scaledSlop } from '@/lib/scale';
+import { MAX_CHROME_FONT_SCALE, scaledSlop } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 
 import { useHorizontalSwipe } from './use-horizontal-swipe';
@@ -77,6 +77,7 @@ function DayGrid({ shown, selected, today, onPick, elevated }: DayGridProps) {
       <View className="flex-row">
         {WEEKDAY_SHORT.map((weekday) => (
           <Text
+            maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
             key={weekday}
             className={cn('flex-1 text-center type-meta font-sans-medium', {
               'text-ink-subtle': !elevated,
@@ -112,6 +113,8 @@ function DayGrid({ shown, selected, today, onPick, elevated }: DayGridProps) {
                   })}
                 >
                   <Text
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
                     style={TABULAR}
                     className={cn('type-activity', {
                       'text-on-accent': isSelected,
@@ -191,9 +194,15 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, elevate
           onPress={() => setView(months ? PickerView.DAYS : PickerView.MONTHS)}
           // The title line is under 30pt tall.
           hitSlop={TITLE_SLOP}
-          className="flex-row items-center gap-1 active:opacity-70"
+          // The title gives way to the buttons, which keep their size.
+          className="min-w-0 shrink flex-row items-center gap-1 active:opacity-70"
         >
-          <Text className="type-heading text-ink">
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+            className="shrink type-heading text-ink"
+          >
             {`${monthName(shown.month)} `}
             <Text className="text-accent-text">{shown.year}</Text>
           </Text>

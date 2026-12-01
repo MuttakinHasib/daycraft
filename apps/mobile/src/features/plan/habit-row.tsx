@@ -14,7 +14,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { scaled } from '@/lib/scale';
+import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 import { useThemeColors } from '@/theme/app-theme';
 
@@ -86,7 +86,11 @@ function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) 
         className="items-center gap-1.5 opacity-60"
       >
         {circle}
-        <Text numberOfLines={1} className="type-micro font-sans-medium text-ink">
+        <Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+          className="type-micro font-sans-medium text-ink"
+        >
           {habit.name}
         </Text>
       </View>
@@ -105,7 +109,11 @@ function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) 
       >
         {circle}
       </Pressable>
-      <Text numberOfLines={1} className="type-micro font-sans-medium text-ink">
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+        className="type-micro font-sans-medium text-ink"
+      >
         {habit.name}
       </Text>
     </View>
@@ -128,7 +136,13 @@ function AddHabitCircle({ onPress }: AddHabitCircleProps) {
       >
         <Icon name="plus" size={18} colorClassName="text-ink-subtle" />
       </Pressable>
-      <Text className="type-micro font-sans-medium text-ink">Habit</Text>
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+        className="type-micro font-sans-medium text-ink"
+      >
+        Habit
+      </Text>
     </View>
   );
 }

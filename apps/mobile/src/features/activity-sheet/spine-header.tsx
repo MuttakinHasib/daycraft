@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { IconButton, IconButtonSize } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import type { IconButtonMenu } from '@/components/ui/icon-button-types';
-import { scaled } from '@/lib/scale';
+import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 
 /** The header floats over the sheet's scroll, so the content starts this far down. */
 export const SPINE_HEADER_HEIGHT = scaled(76);
@@ -32,17 +32,12 @@ export function SpineHeader(props: SpineHeaderProps) {
   return (
     <View style={{ height: SPINE_HEADER_HEIGHT }} className="flex-row items-center gap-3 px-4">
       <View className={cn('flex-row', side)}>
-        <IconButton
-          icon="x"
-          size={IconButtonSize.LG}
-          accessibilityLabel="Close"
-          onPress={onClose}
-          menu={closeMenu}
-        />
+        <IconButton icon="x" size={IconButtonSize.LG} accessibilityLabel="Close" onPress={onClose} menu={closeMenu} />
       </View>
       <Text
         accessibilityRole="header"
         numberOfLines={1}
+        maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
         className="min-w-0 flex-1 text-center type-heading text-ink"
       >
         {title}
@@ -50,7 +45,13 @@ export function SpineHeader(props: SpineHeaderProps) {
       <View className={cn('flex-row justify-end gap-2', side)}>
         {moreMenu && (
           // The menu opens on tap, so there is nothing for onPress to do.
-          <IconButton icon="more" size={IconButtonSize.LG} accessibilityLabel="More" onPress={() => {}} menu={moreMenu} />
+          <IconButton
+            icon="more"
+            size={IconButtonSize.LG}
+            accessibilityLabel="More"
+            onPress={() => {}}
+            menu={moreMenu}
+          />
         )}
         {onConfirm && (
           <IconButton

@@ -14,6 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { DesignSize, Icon } from '@/components/ui';
+import { MAX_CHROME_FONT_SCALE } from '@/lib/scale';
 import { useThemeColors } from '@/theme/app-theme';
 
 // The intro's three beats (onboarding doc, canvas "v3 · Onboarding"): a short list, the same list at its real length
@@ -228,13 +229,14 @@ function StoryRow({ item, index, beat, width }: StoryRowProps) {
       <Animated.View style={box} className="absolute overflow-hidden">
         <Animated.View style={checklist} className="absolute inset-y-0 right-3 left-2 h-12 flex-row items-center gap-3">
           <View className="size-6 rounded-full border-2 border-line-strong" />
-          <Text numberOfLines={1} className="type-heading text-ink">
+          <Text maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} numberOfLines={1} className="type-heading text-ink">
             {item.title}
           </Text>
         </Animated.View>
         <Animated.View style={bar} className="absolute top-0 right-3 left-3 h-9.5 flex-row items-center gap-2">
           <Icon name={item.icon} size={16} color={tray ? hue : onBar} />
           <Text
+            maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
             numberOfLines={1}
             style={{ color: tray ? colors['ink-muted'] : onBar }}
             className="flex-1 type-body-sm font-sans-semibold"
@@ -243,6 +245,7 @@ function StoryRow({ item, index, beat, width }: StoryRowProps) {
           </Text>
           {!tray && (
             <Text
+              maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
               style={{ color: onBar, fontVariant: ['tabular-nums'] }}
               className="type-meta font-sans-semibold opacity-85"
             >
@@ -275,6 +278,7 @@ function TimelineLabels({ item, y, delay }: TimelineLabelsProps) {
   return (
     <>
       <Animated.Text
+        maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
         entering={entering}
         style={{ top: y + 2, fontVariant: ['tabular-nums'] }}
         className="absolute left-1 w-10 text-right type-micro font-sans-semibold text-ink-muted"
@@ -282,10 +286,14 @@ function TimelineLabels({ item, y, delay }: TimelineLabelsProps) {
         {formatGutterTime(start)}
       </Animated.Text>
       <Animated.View entering={entering} style={{ top: y + 2 }} className="absolute right-14 left-28 gap-px">
-        <Text style={{ fontVariant: ['tabular-nums'] }} className="type-meta font-sans-medium text-ink-muted">
+        <Text
+          maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+          style={{ fontVariant: ['tabular-nums'] }}
+          className="type-meta font-sans-medium text-ink-muted"
+        >
           {`${formatClock(start)} – ${formatClock(start + item.minutes)}`}
         </Text>
-        <Text numberOfLines={1} className="type-activity text-ink">
+        <Text maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} numberOfLines={1} className="type-activity text-ink">
           {item.title}
         </Text>
       </Animated.View>
@@ -318,7 +326,11 @@ function IntroStoryContent({ beat }: IntroStoryProps) {
         <Animated.View entering={late} style={{ top: BARS.limitY }} className="absolute inset-x-3 z-10 h-0">
           <View className="absolute inset-x-0 -top-px border-t-2 border-dashed border-danger" />
           <View className="absolute -top-3 right-2 h-6 justify-center rounded-full border border-danger bg-canvas px-2.5">
-            <Text style={{ fontVariant: ['tabular-nums'] }} className="type-meta font-sans-semibold text-danger">
+            <Text
+              maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+              style={{ fontVariant: ['tabular-nums'] }}
+              className="type-meta font-sans-semibold text-danger"
+            >
               5 hr left today
             </Text>
           </View>
@@ -337,11 +349,18 @@ function IntroStoryContent({ beat }: IntroStoryProps) {
             className="absolute left-28 flex-row items-center gap-1.5"
           >
             <Icon name="clock" size={15} colorClassName="text-ink-muted" />
-            <Text className="type-body-sm font-sans-medium text-ink-muted">
-              <Text className="font-sans-semibold text-accent-text">30 min</Text> free
+            <Text
+              maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+              className="type-body-sm font-sans-medium text-ink-muted"
+            >
+              <Text maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} className="font-sans-semibold text-accent-text">
+                30 min
+              </Text>{' '}
+              free
             </Text>
           </Animated.View>
           <Animated.Text
+            maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
             entering={late}
             style={{ top: TRAY_Y }}
             className="absolute left-5 type-label text-ink-subtle uppercase"

@@ -5,6 +5,7 @@ import { FlatList, Pressable, Text, View, type NativeScrollEvent, type NativeSyn
 import { colorValue, Icon } from '@/components/ui';
 import { useWeekDots } from '@/data/activity-store';
 import { cn } from '@/lib/cn';
+import { MAX_CHROME_FONT_SCALE } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 
 const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -60,9 +61,17 @@ function WeekPage({ week, markedDate, today, width, dots, onSelectDate }: WeekPa
             onPress={() => onSelectDate(day)}
             className="flex-1 items-center gap-1.25 py-0.5 active:opacity-70"
           >
-            <Text className="type-meta font-sans-semibold text-ink-subtle">{WEEKDAY_SHORT[index]}</Text>
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+              className="type-meta font-sans-semibold text-ink-subtle"
+            >
+              {WEEKDAY_SHORT[index]}
+            </Text>
             <View className={cn('size-9 items-center justify-center rounded-full', { 'bg-accent': selected })}>
               <Text
+                numberOfLines={1}
+                maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
                 style={TABULAR}
                 className={cn('type-activity', {
                   'text-on-accent': selected,

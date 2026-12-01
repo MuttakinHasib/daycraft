@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { useHueInks } from '@/components/ui';
 import { RING_STROKE, RingArcs } from '@/features/plan/progress-ring';
+import { MAX_CHROME_FONT_SCALE } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 import { useThemeColors } from '@/theme/app-theme';
 
@@ -27,7 +28,11 @@ export function GoalRing({ hue, percent, size }: GoalRingProps) {
         trackColor={colors.sunken}
         arcColor={line}
       />
-      <Text style={TABULAR} className="type-control font-sans-semibold text-ink">
+      <Text
+        maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+        style={TABULAR}
+        className="type-control font-sans-semibold text-ink"
+      >
         {`${percent}%`}
       </Text>
     </View>
