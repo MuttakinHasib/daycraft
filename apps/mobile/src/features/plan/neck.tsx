@@ -1,5 +1,5 @@
-import type { NeckJunction, NeckShape } from '@daycraft/domain';
-import { durations } from '@daycraft/design-tokens';
+import { NeckPhase, type NeckJunction, type NeckShape } from '@daycraft/domain';
+import { durations, springs } from '@daycraft/design-tokens';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
@@ -7,6 +7,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -28,10 +29,11 @@ interface NeckProps {
  */
 export function Neck({ shape }: NeckProps) {
   if (!shape.top && !shape.bottom) return null;
+  const settling = shape.phase === NeckPhase.SETTLING;
   return (
     <View pointerEvents="none" className="absolute inset-0">
-      {shape.top && <Junction junction={shape.top} reachesUp />}
-      {shape.bottom && <Junction junction={shape.bottom} reachesUp={false} />}
+      {shape.top && <Junction junction={shape.top} reachesUp settling={settling} />}
+      {shape.bottom && <Junction junction={shape.bottom} reachesUp={false} settling={settling} />}
     </View>
   );
 }
@@ -40,24 +42,32 @@ interface JunctionProps {
   junction: NeckJunction;
   /** True when the spine runs above this edge (a row's top): the neck reaches up instead of down. */
   reachesUp: boolean;
+  /** True while this row settles a release: the reabsorb plays on the snap spring instead of the reflow ease. */
+  settling: boolean;
 }
 
 /** One junction's meniscus, narrow at the spine and flaring onto the capsule edge. */
-function Junction({ junction, reachesUp }: JunctionProps) {
+function Junction({ junction, reachesUp, settling }: JunctionProps) {
   const reduceMotion = useReducedMotion();
   // The day relayouts in snapped steps while dragging; the junction's shape eases between the steps over the
-  // reflow, so a stretch reads as fluid. Its place does not ease: the row's own transition already moves the
+  // reflow, so a stretch reads as fluid. A settling junction reabsorbs on the snap spring instead, whose soft
+  // landing is the release's wobble. Its place does not ease: the row's own transition already moves the
   // capsule edge the neck hangs from, and the dragged row travels with the finger.
   const height = useSharedValue(junction.height);
   const mouthWidth = useSharedValue(junction.mouthWidth);
   const baseWidth = useSharedValue(junction.baseWidth);
 
   useEffect(() => {
-    const duration = reduceMotion ? 0 : durations.reflow;
-    height.set(withTiming(junction.height, { duration }));
-    mouthWidth.set(withTiming(junction.mouthWidth, { duration }));
-    baseWidth.set(withTiming(junction.baseWidth, { duration }));
-  }, [baseWidth, height, mouthWidth, reduceMotion, junction.baseWidth, junction.height, junction.mouthWidth]);
+    // Reduce Motion lands on the new shape with no animation at all — the domain already reports a settling
+    // row resting under it, so a settle never reaches the spring.
+    const easeTo = (to: number) =>
+      settling && !reduceMotion
+        ? withSpring(to, springs.snap)
+        : withTiming(to, { duration: reduceMotion ? 0 : durations.reflow });
+    height.set(easeTo(junction.height));
+    mouthWidth.set(easeTo(junction.mouthWidth));
+    baseWidth.set(easeTo(junction.baseWidth));
+  }, [baseWidth, height, mouthWidth, reduceMotion, settling, junction.baseWidth, junction.height, junction.mouthWidth]);
 
   const box = useAnimatedStyle(() => ({
     position: 'absolute',

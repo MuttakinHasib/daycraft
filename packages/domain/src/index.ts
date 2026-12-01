@@ -219,6 +219,7 @@ export {
   neckShapes,
   type NeckInput,
   type NeckJunction,
+  type NeckSettle,
   type NeckShape,
 } from './timeline/neck';
 export {

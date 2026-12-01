@@ -3,6 +3,7 @@ import {
   formatDuration,
   formatRange,
   movedTiming,
+  type NeckSettle,
   PHONE_SCALE,
   resizedTiming,
   snapMinutes,
@@ -29,6 +30,9 @@ export type DragMode = (typeof DragMode)[keyof typeof DragMode];
 const SUPPRESS_PRESS_MS = 80;
 // An accessibility action moves or resizes by this many minutes (timeline guide §14).
 const NUDGE_MINUTES = 15;
+// How long a release is reported while its neck settles, matching the snap spring's visual rest (proposed
+// fluid timeline): the settle must land under about half a second.
+const SETTLE_WINDOW_MS = 500;
 
 interface ActiveDrag {
   id: string;
@@ -54,6 +58,8 @@ export interface DragNudge {
 export interface TimelineDrag {
   /** The activity being dragged and its preview timing, for the layout. */
   preview: DragPreview | null;
+  /** The row just released and the stretch it ended at, reported while its neck settles (proposed fluid timeline). */
+  settle: NeckSettle | null;
   begin: (activity: Activity, mode: DragMode) => void;
   update: (deltaY: number) => void;
   end: (canceled: boolean) => void;
@@ -66,6 +72,13 @@ export interface TimelineDrag {
 function commitMessage(mode: DragMode, timing: Timing): string {
   if (mode === DragMode.MOVE) return `Moved to ${formatRange(timing.start, timing.durationMinutes)}`;
   return `Now ${formatDuration(timing.durationMinutes)} · ends ${formatClock(timing.start + timing.durationMinutes)}`;
+}
+
+/** How far the released capsule sat from its rest slot, in points: a move pulls both edges, a resize the bottom. */
+function releasedStretch(drag: ActiveDrag, scale: number): number {
+  const moved = Math.abs(drag.preview.start - drag.original.start);
+  const resized = Math.abs(drag.preview.durationMinutes - drag.original.durationMinutes);
+  return Math.max(moved, resized) * scale;
 }
 
 export interface DragOptions {
@@ -84,14 +97,25 @@ export function useTimelineDrag(
   // Gesture callbacks read the latest drag synchronously, between renders.
   const activeRef = useRef<ActiveDrag | null>(null);
   const suppressUntil = useRef(0);
+  // The release outlives the drag that made it, so its settle is state with a timer to clear it.
+  const [settle, setSettle] = useState<NeckSettle | null>(null);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const set = (next: ActiveDrag | null) => {
     activeRef.current = next;
     setActive(next);
   };
 
+  // A release is reported for the settle window and cleared after it; a newer release replaces one still open.
+  const startSettle = (released: NeckSettle) => {
+    if (settleTimer.current !== null) clearTimeout(settleTimer.current);
+    setSettle(released);
+    settleTimer.current = setTimeout(() => setSettle(null), SETTLE_WINDOW_MS);
+  };
+
   return {
     preview: active ? { id: active.id, ...active.preview } : null,
+    settle,
 
     begin(activity, mode) {
       if (activity.start === null) return;
@@ -114,6 +138,9 @@ export function useTimelineDrag(
       const current = activeRef.current;
       set(null);
       suppressUntil.current = Date.now() + SUPPRESS_PRESS_MS;
+      // A placed drag and a canceled one settle alike: the neck reabsorbs from wherever the drag ended
+      // (proposed fluid timeline). The commit below is the only place the two part ways.
+      if (current) startSettle({ rowId: current.id, stretch: releasedStretch(current, scale) });
       if (!current || canceled) return;
       const { original, preview } = current;
       if (preview.start === original.start && preview.durationMinutes === original.durationMinutes) return;

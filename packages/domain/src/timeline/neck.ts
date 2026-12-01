@@ -36,12 +36,20 @@ export interface NeckJunction {
 export interface NeckShape {
   rowId: string;
   phase: NeckPhase;
-  /** How far the capsule sits from its rest slot, in points; 0 at rest. */
+  /** How far the capsule sits from its rest slot, in points; 0 at rest. A settling shape carries the stretch it was released at, which the rendered settle decays to 0. */
   stretch: number;
   /** A junction where a segment ends at this row's top, or null when none does. */
   top: NeckJunction | null;
   /** A junction where a segment starts at this capsule's bottom, or null when none does. */
   bottom: NeckJunction | null;
+}
+
+/** One row just released from a drag: the app reports it for the settle window while its neck reabsorbs. */
+export interface NeckSettle {
+  /** The released row's activity id. */
+  rowId: string;
+  /** The stretch the row was released at, in points: what the settle relaxes from toward 0. */
+  stretch: number;
 }
 
 /** Everything the neck decides from: the day layout's rows and spine, the app's spine geometry, and the drag. */
@@ -56,6 +64,10 @@ export interface NeckInput {
   preview?: DragPreview | null;
   /** The same day laid out without the preview, so the dragged row's stretch reads against where it rests. */
   restRows?: readonly TimelineRow[];
+  /** The row just released, settling back. The app reports it for about half a second after a drag ends, whether the drag placed the capsule or was canceled: the domain never learns which. */
+  settle?: NeckSettle | null;
+  /** True under Reduce Motion: a release returns to rest with no settle, the resting shape reported immediately. */
+  reduceMotion?: boolean;
 }
 
 /** The resting neck's mouth, in points: wider than its base, so it flares onto the capsule edge. */
@@ -137,19 +149,28 @@ export function neckShapes(input: NeckInput): NeckShape[] {
       ? input.restRows.find((row) => row.activity.id === dragged.activity.id)
       : undefined;
   const pull = dragged && rested ? edgeStretch(dragged, rested) : null;
+  // A released row settles from the stretch it was released at, for the app's settle window. A release at
+  // zero stretch has nothing to reabsorb, and under Reduce Motion there is no settle at all: the release
+  // reports the resting shape immediately. The domain cannot tell a placed drag from a canceled one, and
+  // never needs to: both end in the same descriptor.
+  const release = !input.reduceMotion && input.settle && input.settle.stretch > 0 ? input.settle : undefined;
 
   return input.rows.map((row) => {
     // Junctions hang from the row's own edges, matched to the segments at their places in the day layout.
     const starting = segmentStartingAt(row.top + row.capsuleHeight, input);
     const ending = segmentEndingAt(row.top, input);
     const isDragged = row.activity.id === input.preview?.id;
+    const settling = !isDragged && release?.rowId === row.activity.id ? release : undefined;
     const topStretch = pull !== null && isDragged ? pull.top : 0;
     const bottomStretch = pull !== null && isDragged ? pull.bottom : 0;
     const stretch = Math.max(topStretch, bottomStretch);
+    // A settling row dragged again before its window ends is stretching once more: the drag wins over the
+    // stale release. The settling shape's junctions already sit at rest — the target the rendered spring
+    // decays the still-stretched values toward.
     return {
       rowId: row.activity.id,
-      phase: stretch > 0 ? NeckPhase.STRETCHING : NeckPhase.RESTING,
-      stretch,
+      phase: stretch > 0 ? NeckPhase.STRETCHING : settling ? NeckPhase.SETTLING : NeckPhase.RESTING,
+      stretch: settling ? settling.stretch : stretch,
       top: ending ? junction({ y: 0, segment: ending, at: 'end', stretch: topStretch }, input) : null,
       bottom: starting
         ? junction({ y: row.capsuleHeight, segment: starting, at: 'start', stretch: bottomStretch }, input)

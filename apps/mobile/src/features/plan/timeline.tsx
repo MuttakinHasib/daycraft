@@ -13,7 +13,7 @@ import {
 } from '@daycraft/domain';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { Chip, ChipTone, colorValue, DesignSize, Icon } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
@@ -165,7 +165,9 @@ function TimelineContent({
   const empty = layout.rows.length === 0;
   // One neck per row, in the rows' order, hanging each capsule from the spine (proposed fluid timeline).
   // During a drag the neck reads the day without the preview too, so the dragged row's stretch is its
-  // distance from where that row would rest.
+  // distance from where that row would rest; just after a drag ends it reads the release, so the neck
+  // settles. Under Reduce Motion the release reports rest itself, with no settle to render.
+  const reduceMotion = useReducedMotion();
   const necks = neckShapes({
     rows: layout.rows,
     spine: layout.spine,
@@ -173,6 +175,8 @@ function TimelineContent({
     spineWidth: SPINE_WIDTH,
     preview: drag.preview,
     restRows: restLayout?.rows,
+    settle: drag.settle,
+    reduceMotion,
   });
   return (
     <ScrollView
