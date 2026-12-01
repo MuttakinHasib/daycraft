@@ -1,9 +1,8 @@
 import { getRandomBytes } from 'expo-crypto';
 
 import {
-  habitDayAt,
   HabitTap,
-  habitTapOn,
+  todayISO,
   uuidV7,
   type CheckIn,
   type Habit,
@@ -68,12 +67,8 @@ export function useHabit(id: string): Habit | null {
   return useLive({ read: () => habitRepository.readHabit(id), key: `habit:${id}`, repository: habitRepository });
 }
 
-/**
- * A tap on a habit's check control for one date: a once-a-day day checks in or out, and a count day gains one.
- * Returns the day the tap left, for the caller's toast, or null when the tap changed nothing (a full count).
- */
-export function tapCheckIn(habit: Habit, date: ISODate): HabitDay | null {
-  const tap = habitTapOn(habitDayAt(habit, { checkIns: habitRepository.readCheckInsOn(date), date }));
-  if (tap === HabitTap.NONE) return null;
-  return tap === HabitTap.ADD ? habitRepository.addOne(habit.id, date) : habitRepository.removeOne(habit.id, date);
+/** A tap on a habit's check control for today: one more time done, or one less and never below zero. Returns the day the tap left. */
+export function tapCheckIn(habit: Habit, change: HabitTap): HabitDay {
+  const date = todayISO(new Date());
+  return change === HabitTap.ADD ? habitRepository.addOne(habit.id, date) : habitRepository.removeOne(habit.id, date);
 }
