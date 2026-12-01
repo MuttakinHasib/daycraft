@@ -4,6 +4,7 @@ import {
   DEFAULT_DAY_EDGES,
   formatDuration,
   HABIT_PRESETS,
+  HabitTap,
   layoutDay,
   MAX_ONBOARDING_HABITS,
   minutesOfDay,
@@ -386,14 +387,15 @@ export function OnboardingScreen() {
               <HabitRow
                 habits={stripHabits}
                 date={today}
-                // Every picked preset shows as done.
+                // Picked presets seed one check-in so every picked preset shows as done.
                 checkIns={stripHabits.map((habit) => ({
                   habitId: habit.id,
                   date: today,
-                  timesDone: habit.count,
-                  requiredCount: habit.count,
+                  timesDone: 1,
                 }))}
-                onTapHabit={(habit) => send({ type: 'toggleHabit', title: habit.name })}
+                onTapHabit={(habit, change) => {
+                  if (change === HabitTap.ADD) send({ type: 'toggleHabit', title: habit.name });
+                }}
               />
             )}
             <ScrollView bounces={false}>

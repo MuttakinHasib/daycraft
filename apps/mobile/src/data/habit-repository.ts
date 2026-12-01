@@ -1,10 +1,8 @@
 import {
   checkInId,
-  dayWithCount,
-  dayWithOneLess,
-  dayWithOneMore,
-  habitCount,
   habitDayOn,
+  HabitTap,
+  habitTapOn,
   habitWeekdays,
   todayISO,
   type CheckIn,
@@ -55,7 +53,6 @@ function toCheckIn(row: HabitCheckInRow): CheckIn {
     habitId: row.habitId,
     date: row.checkInDate as ISODate,
     timesDone: row.timesDone,
-    requiredCount: row.requiredCount,
   };
 }
 
@@ -66,7 +63,6 @@ function toHabit(row: HabitRow): Habit {
     icon: row.icon as Habit['icon'],
     hue: row.hue as Habit['hue'],
     weekdays: JSON.parse(row.weekdays) as number[],
-    count: row.count,
     reminderTime: row.reminderMinute,
     createdDate: row.createdDate as ISODate,
     deletedDate: (row.deletedDate as ISODate | null) ?? null,
@@ -83,10 +79,7 @@ export interface HabitRepository {
   readHabitsOn(date: ISODate): Habit[];
   /** One habit by id, or null when it is gone. */
   readHabit(id: string): Habit | null;
-  /**
-   * Applies the changes to the habit; the streak is re-derived from the check-ins, which stay. A changed Count
-   * reaches today's check-in at once; earlier ones keep the count they required.
-   */
+  /** Applies the changes to the habit; the streak is re-derived from the check-ins, which stay. */
   update(id: string, changes: HabitChanges): Habit;
   /** Soft delete: the habit leaves today onward; its check-ins are kept for the dates it existed. */
   remove(id: string): void;
@@ -95,13 +88,9 @@ export interface HabitRepository {
    * and the task), each created on `date`, in the order given. The listeners are called before the caller commits.
    */
   createOnboardingHabits(input: { habits: readonly HabitInput[]; date: ISODate; tx: AppDatabase }): void;
-  /**
-   * Does the habit once more on the date, never past the count the date requires: a full day is left alone. A
-   * date's first check-in requires the habit's current Count, and its id is derived, so a date has one row.
-   * Returns the day as it now is.
-   */
+  /** Adds one time done on the date; a date's check-in id is derived, so a date has one row. Returns the day as it now is. */
   addOne(habitId: string, date: ISODate): HabitDay;
-  /** Takes one back from the date; reaching zero removes the check-in. Returns the day as it now is. */
+  /** Takes one time done back from the date; reaching zero removes the check-in. Returns the day as it now is. */
   removeOne(habitId: string, date: ISODate): HabitDay;
   /** One habit's check-ins, oldest first. */
   readCheckIns(habitId: string): CheckIn[];
@@ -124,7 +113,6 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
       icon: input.icon,
       hue: input.hue,
       weekdays: JSON.stringify(habitWeekdays(input.weekdays)),
-      count: habitCount(input.count),
       reminderMinute: input.reminderTime,
       createdDate,
       deletedDate: null,
@@ -154,7 +142,7 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
       return;
     }
     const now = deps.now().toISOString();
-    const values = { timesDone: day.timesDone, requiredCount: day.requiredCount, updatedAt: now };
+    const values = { timesDone: day.timesDone, updatedAt: now };
     db.insert(habitCheckIn)
       .values({ id, habitId, checkInDate: date, createdAt: now, deletedAt: null, ...values })
       .onConflictDoUpdate({ target: habitCheckIn.id, set: values })
@@ -165,7 +153,7 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
   const changeDay = ({ habitId, date, change }: DayChange): HabitDay => {
     const found = findHabit(habitId);
     if (!found) throw new Error(`No habit ${habitId}`);
-    const day = habitDayOn(found, findCheckIn(habitId, date));
+    const day = habitDayOn(findCheckIn(habitId, date));
     const next = change(day);
     if (next.timesDone !== day.timesDone) {
       writeDay({ habitId, date, day: next });
@@ -216,17 +204,8 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
       if (changes.icon !== undefined) values.icon = changes.icon;
       if (changes.hue !== undefined) values.hue = changes.hue;
       if (changes.weekdays !== undefined) values.weekdays = JSON.stringify(habitWeekdays(changes.weekdays));
-      if (changes.count !== undefined) values.count = habitCount(changes.count);
       if (changes.reminderTime !== undefined) values.reminderMinute = changes.reminderTime;
-      const { count } = changes;
-      db.transaction(() => {
-        const countBefore = findHabit(id)?.count;
-        db.update(habit).set(values).where(eq(habit.id, id)).run();
-        if (count === undefined || count === countBefore) return;
-        const today = todayISO(deps.now());
-        const checkIn = findCheckIn(id, today);
-        if (checkIn) writeDay({ habitId: id, date: today, day: dayWithCount(checkIn, count) });
-      });
+      db.update(habit).set(values).where(eq(habit.id, id)).run();
       notify();
       return findHabit(id) as Habit;
     },
@@ -241,11 +220,11 @@ export function createHabitRepository(db: AppDatabase, deps: RepositoryDeps): Ha
     },
 
     addOne(habitId, date) {
-      return changeDay({ habitId, date, change: dayWithOneMore });
+      return changeDay({ habitId, date, change: (day) => habitTapOn(day, HabitTap.ADD) });
     },
 
     removeOne(habitId, date) {
-      return changeDay({ habitId, date, change: dayWithOneLess });
+      return changeDay({ habitId, date, change: (day) => habitTapOn(day, HabitTap.REMOVE) });
     },
 
     readCheckIns(habitId) {

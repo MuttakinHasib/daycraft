@@ -6,6 +6,7 @@ import {
   EditScope,
   EntryPoint,
   habitTapMessage,
+  HabitTap,
   layoutDay,
   minutesOfDay,
   PHONE_SCALE,
@@ -76,13 +77,13 @@ export function PlanScreen() {
   // No habit row during onboarding: no habits exist yet, and the + is not on the sheet there (Q26).
   const showHabitRow = useHasOnboarded();
   // The row checks in the date Plan selects, on or before today (Q16); a future date is blocked.
-  const tapHabit = (habit: Habit) => {
+  const tapHabit = (habit: Habit, tap: HabitTap) => {
     if (date > today) {
       toast('Habits can be checked in on or before today');
       return;
     }
-    const day = tapCheckIn(habit, date);
-    if (day) toast(habitTapMessage(habit.name, day));
+    const day = tapCheckIn({ habit, date, tap });
+    toast(habitTapMessage(habit.name, day));
   };
   const drag = useTimelineDrag(async ({ id, timing, message }) => {
     const moved = activities.find((item) => item.id === id);

@@ -1,19 +1,16 @@
 import { getRandomBytes } from 'expo-crypto';
 
-import {
-  habitDayAt,
-  HabitTap,
-  habitTapOn,
-  uuidV7,
-  type CheckIn,
-  type Habit,
-  type HabitDay,
-  type ISODate,
-} from '@daycraft/domain';
+import { HabitTap, uuidV7, type CheckIn, type Habit, type HabitDay, type ISODate } from '@daycraft/domain';
 
 import { database } from './database';
 import { createHabitRepository } from './habit-repository';
 import { useLive } from './use-live';
+
+interface TapCheckInInput {
+  habit: Habit;
+  date: ISODate;
+  tap: HabitTap;
+}
 
 /** The app's habit repository: every read and write of habits and check-ins goes through it. */
 export const habitRepository = createHabitRepository(database, {
@@ -68,12 +65,7 @@ export function useHabit(id: string): Habit | null {
   return useLive({ read: () => habitRepository.readHabit(id), key: `habit:${id}`, repository: habitRepository });
 }
 
-/**
- * A tap on a habit's check control for one date: a once-a-day day checks in or out, and a count day gains one.
- * Returns the day the tap left, for the caller's toast, or null when the tap changed nothing (a full count).
- */
-export function tapCheckIn(habit: Habit, date: ISODate): HabitDay | null {
-  const tap = habitTapOn(habitDayAt(habit, { checkIns: habitRepository.readCheckInsOn(date), date }));
-  if (tap === HabitTap.NONE) return null;
+/** A tap on a habit's check control for a date: one more time done, or one less and never below zero. Returns the day the tap left. */
+export function tapCheckIn({ habit, date, tap }: TapCheckInInput): HabitDay {
   return tap === HabitTap.ADD ? habitRepository.addOne(habit.id, date) : habitRepository.removeOne(habit.id, date);
 }

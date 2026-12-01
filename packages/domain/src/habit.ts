@@ -8,13 +8,6 @@ import { formatClock } from './timeline/format';
 /** The weekdays of a habit that is due every day (weekdayOf numbers, 0 = Sunday): what a new one starts with. */
 export const EVERY_DAY: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
 
-/** The Count of a habit that is done with one tap. */
-export const ONCE_A_DAY = 1;
-
-/** The range of a count habit's Count. */
-export const MIN_COUNT = 2;
-export const MAX_COUNT = 20;
-
 /** A recurring behavior with a check-in per date, never an activity and never on the timeline. */
 export interface Habit {
   id: string;
@@ -24,8 +17,6 @@ export interface Habit {
   hue: ActivityColor;
   /** The weekdays it is due on, its Repeat: at least one, weekdayOf numbers (0 = Sunday) in order. */
   weekdays: readonly number[];
-  /** How many times a due day needs it done: 1 is "Once a day". */
-  count: number;
   /** The local time of day to be reminded at, or null for no reminder. */
   reminderTime: MinutesOfDay | null;
   /** The local date the habit was created on; nothing before it counts. */
@@ -35,7 +26,7 @@ export interface Habit {
 }
 
 /** What creating a habit starts from: everything but what the repository sets. */
-export type HabitInput = Pick<Habit, 'name' | 'icon' | 'hue' | 'weekdays' | 'count' | 'reminderTime'>;
+export type HabitInput = Pick<Habit, 'name' | 'icon' | 'hue' | 'weekdays' | 'reminderTime'>;
 
 /** What editing a habit may change; a field left out stays, and a null reminder time clears it. */
 export type HabitChanges = Partial<HabitInput>;
@@ -47,19 +38,6 @@ export function habitWeekdays(days: readonly number[]): number[] {
   return weekdays;
 }
 
-/** A Count as a habit stores it: once a day, or 2 to 20 times. Anything else throws. */
-export function habitCount(count: number): number {
-  if (!Number.isInteger(count) || count < ONCE_A_DAY || count > MAX_COUNT) {
-    throw new Error(`A habit's Count is ${ONCE_A_DAY} to ${MAX_COUNT}, not ${count}`);
-  }
-  return count;
-}
-
-/** A count habit's times per day one step up or down, kept from 2 to 20. */
-export function steppedCount(count: number, by: 1 | -1): number {
-  return Math.min(MAX_COUNT, Math.max(MIN_COUNT, count + by));
-}
-
 /** What the sheet opens with: the habit's own values, or what a new habit starts from. The sheet edits every one. */
 export function habitDraftOf(habit?: Habit): HabitInput {
   if (!habit) {
@@ -68,12 +46,11 @@ export function habitDraftOf(habit?: Habit): HabitInput {
       icon: 'leaf',
       hue: ActivityHue.SAGE,
       weekdays: EVERY_DAY,
-      count: ONCE_A_DAY,
       reminderTime: null,
     };
   }
-  const { name, icon, hue, weekdays, count, reminderTime } = habit;
-  return { name, icon, hue, weekdays, count, reminderTime };
+  const { name, icon, hue, weekdays, reminderTime } = habit;
+  return { name, icon, hue, weekdays, reminderTime };
 }
 
 /** The draft as saving writes it: the name trimmed. */
@@ -83,8 +60,8 @@ export function savedHabitDraft(draft: HabitInput): HabitInput {
 
 // Listed field by field, so two equal drafts always compare equal whatever order their keys are in.
 function writtenFields(draft: HabitInput): string {
-  const { name, icon, hue, weekdays, count, reminderTime } = savedHabitDraft(draft);
-  return JSON.stringify([name, icon, hue, canonicalDays(weekdays), count, reminderTime]);
+  const { name, icon, hue, weekdays, reminderTime } = savedHabitDraft(draft);
+  return JSON.stringify([name, icon, hue, canonicalDays(weekdays), reminderTime]);
 }
 
 /** Whether the habit sheet holds changes that saving would write. */
@@ -147,29 +124,20 @@ export function dayCount(days: number): string {
   return days === 1 ? '1 day' : `${days} days`;
 }
 
-/** How far a habit got on one date: the times it was done, and the count that date requires. */
+/** How many times a habit was done on one date. A date with none has no times done. */
 export interface HabitDay {
   timesDone: number;
-  requiredCount: number;
 }
 
-/**
- * A habit's stored record for one date. A date with none has not been done at all. After the Count is lowered it can
- * keep more times done than it requires; `habitDayOn` gives the number to show.
- */
+/** A habit's stored record for one date. A date with none has not been done at all. */
 export interface CheckIn extends HabitDay {
   habitId: string;
   date: ISODate;
 }
 
-/**
- * A habit's day from the date's check-in, which keeps the count it required; with none, the current Count applies.
- * The times done are capped at the required count: the day as it is shown, compared and changed.
- */
-export function habitDayOn(habit: Pick<Habit, 'count'>, checkIn: HabitDay | undefined): HabitDay {
-  if (!checkIn) return { timesDone: 0, requiredCount: habit.count };
-  const { timesDone, requiredCount } = checkIn;
-  return { timesDone: Math.min(timesDone, requiredCount), requiredCount };
+/** A habit's day from the date's check-in: the times done it stored, or none. */
+export function habitDayOn(checkIn: HabitDay | undefined): HabitDay {
+  return { timesDone: checkIn?.timesDone ?? 0 };
 }
 
 /** A date, and check-ins to find a habit's among. They may hold other habits and dates. */
@@ -179,24 +147,21 @@ export interface HabitDayQuery {
 }
 
 /** `habitDayOn` for a habit and date, from check-ins not yet narrowed to them. */
-export function habitDayAt(habit: Pick<Habit, 'id' | 'count'>, { checkIns, date }: HabitDayQuery): HabitDay {
-  return habitDayOn(
-    habit,
-    checkIns.find((checkIn) => checkIn.habitId === habit.id && checkIn.date === date),
-  );
+export function habitDayAt(habit: Pick<Habit, 'id'>, { checkIns, date }: HabitDayQuery): HabitDay {
+  return habitDayOn(checkIns.find((checkIn) => checkIn.habitId === habit.id && checkIn.date === date));
 }
 
-/** A day is done only when the full required count is reached. */
-export function isDayDone({ timesDone, requiredCount }: HabitDay): boolean {
-  return timesDone >= requiredCount;
+/** A day is done once it has at least one time done. */
+export function isDayDone({ timesDone }: HabitDay): boolean {
+  return timesDone >= 1;
 }
 
-/** The dates of the done check-ins, in the order given; partial ones are left out. */
+/** The dates of the done check-ins, in the order given; a check-in with no time done is left out. */
 export function doneDatesOf(checkIns: readonly CheckIn[]): ISODate[] {
   return checkIns.filter(isDayDone).map((checkIn) => checkIn.date);
 }
 
-/** The ids of the habits done in full on each date. A date with none has no entry. */
+/** The ids of the habits done on each date. A date with none has no entry. */
 export function doneIdsByDate(checkIns: readonly CheckIn[]): Map<ISODate, Set<string>> {
   const byDate = new Map<ISODate, Set<string>>();
   for (const checkIn of checkIns) {
@@ -208,41 +173,18 @@ export function doneIdsByDate(checkIns: readonly CheckIn[]): Map<ISODate, Set<st
   return byDate;
 }
 
-/** The day, as `habitDayOn` gives it, with one more, never past the required count. */
-export function dayWithOneMore({ timesDone, requiredCount }: HabitDay): HabitDay {
-  return { timesDone: Math.min(timesDone + 1, requiredCount), requiredCount };
-}
-
-/** The day, as `habitDayOn` gives it, with one less, never below zero. A day at zero has no check-in. */
-export function dayWithOneLess({ timesDone, requiredCount }: HabitDay): HabitDay {
-  return { timesDone: Math.max(timesDone - 1, 0), requiredCount };
-}
-
-/**
- * A check-in's day under a new Count, which today's takes at once. The times done are kept, past a lowered Count too,
- * so raising it again brings them back.
- */
-export function dayWithCount({ timesDone }: HabitDay, count: number): HabitDay {
-  return { timesDone, requiredCount: count };
-}
-
-/** What a tap on a habit's check control does. */
+/** What a tap on a habit's check control does: one more time done, or one less. */
 export const HabitTap = {
   ADD: 'add',
   REMOVE: 'remove',
-  NONE: 'none',
 } as const;
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- const + same-named type is intentional
 export type HabitTap = (typeof HabitTap)[keyof typeof HabitTap];
 
-/**
- * A once-a-day day checks in and out. A count day gains one until it is full, and then a tap does nothing, so an
- * extra tap cannot wipe it. The date's required count decides which of the two it is.
- */
-export function habitTapOn(day: HabitDay): HabitTap {
-  if (!isDayDone(day)) return HabitTap.ADD;
-  return day.requiredCount === ONCE_A_DAY ? HabitTap.REMOVE : HabitTap.NONE;
+/** The day after a tap: one more time done, or one less and never below zero. */
+export function habitTapOn({ timesDone }: HabitDay, tap: HabitTap): HabitDay {
+  return { timesDone: tap === HabitTap.ADD ? timesDone + 1 : Math.max(timesDone - 1, 0) };
 }
 
 /** A current streak in words, as the Habits tab's rows show it. */
@@ -250,24 +192,18 @@ export function habitStreakLine(streak: number): string {
   return streak === 0 ? 'Start a streak' : `${streak} day streak`;
 }
 
-/** What a screen reader hears on a habit's check control: the name, a count day's count, and the state. */
+/** `Read, 3 times done`: what a screen reader hears on a habit's check control. */
 export function habitControlLabel(name: string, day: HabitDay): string {
-  const count = day.requiredCount > ONCE_A_DAY ? `, ${day.timesDone} of ${day.requiredCount}` : '';
-  return `${name}${count}, ${isDayDone(day) ? 'done' : 'not done yet'}`;
-}
-
-/** What a screen reader hears a tap on the check control will do; nothing for a full count, which it leaves alone. */
-export function habitTapHint(day: HabitDay): string | undefined {
-  const tap = habitTapOn(day);
-  if (tap === HabitTap.NONE) return undefined;
-  if (tap === HabitTap.REMOVE) return 'Unchecks';
-  return day.requiredCount === ONCE_A_DAY ? 'Checks in' : 'Adds one';
+  return `${name}, ${timesDoneLine(day)}`;
 }
 
 /** The toast after a tap, from the day it left. */
 export function habitTapMessage(name: string, day: HabitDay): string {
-  if (isDayDone(day)) return `${name} · checked in`;
-  return day.timesDone === 0 ? `${name} · unchecked` : `${name} · ${day.timesDone} of ${day.requiredCount}`;
+  return day.timesDone === 0 ? `${name} · unchecked` : `${name} · ${timesDoneLine(day)}`;
+}
+
+function timesDoneLine({ timesDone }: HabitDay): string {
+  return `${timesDone} ${timesDone === 1 ? 'time' : 'times'} done`;
 }
 
 /** What the streaks read: the habit's check-ins, as of today. */

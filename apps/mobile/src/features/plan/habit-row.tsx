@@ -2,25 +2,26 @@ import { hueTints, withOpacity } from '@daycraft/design-tokens';
 import {
   habitControlLabel,
   habitDayAt,
-  habitTapHint,
+  HabitTap,
   isDayDone,
-  ONCE_A_DAY,
   type CheckIn,
   type Habit,
   type HabitDay,
   type ISODate,
 } from '@daycraft/domain';
+import * as Haptics from 'expo-haptics';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
+import { tapCounterLook } from '@/features/habits/habit-tap-counter-look';
 import { useThemeColors } from '@/theme/app-theme';
 
 // The row above the timeline (navigation-and-modules): horizontally scrolling 44pt circles 56pt apart, each
-// with an 11pt label below; the last one is "+ Habit". Dashed until done, solid with a badge once done. A count
-// habit shows "5/8" in place of its icon until its day is full.
+// with an 11pt label below; the last one is "+ Habit". Dashed until done, solid once done. A habit done at least
+// once shows "×3" in place of its icon.
 
 // The circle keeps its size, so the count grows only a little with the text size; VoiceOver reads it in full.
 const COUNT_MAX_FONT_SCALE = 1.2;
@@ -31,19 +32,19 @@ interface HabitCircleProps {
   day: HabitDay;
   /** A deleted habit is shown on the dates it existed as it was, not a button. */
   readOnly?: boolean;
-  onTap?: () => void;
+  /** A tap reports ADD; a long-press reports REMOVE. */
+  onTap?: (change: HabitTap) => void;
 }
 
 const COLUMN_WIDTH = scaled(56);
 
-/** One habit's circle and label: dashed in its hue until its day is done, then solid with a check badge. */
+/** One habit's circle and label: dashed in its hue until its day is done, then solid. */
 function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) {
   const colors = useThemeColors();
   // The ring and the pending icon or count are shaded until they read on the tint over the row, in either theme.
   const inks = useHueInks(habit.hue, tintOn(habit.hue, { surface: colors.surface, share: hueTints.habitCircle }));
   const { line } = inks;
   const done = isDayDone(day);
-  const hint = habitTapHint(day);
   const circle = (
     <View
       style={
@@ -57,23 +58,17 @@ function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) 
       }
       className="size-touch items-center justify-center rounded-full border-2"
     >
-      {done && <Icon name={habit.icon} size={18} colorClassName={inkClassOn(habit.hue)} />}
-      {!done && day.requiredCount === ONCE_A_DAY && <Icon name={habit.icon} size={18} color={line} />}
-      {!done && day.requiredCount > ONCE_A_DAY && (
+      {!done && <Icon name={habit.icon} size={18} color={line} />}
+      {done && (
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit
           maxFontSizeMultiplier={COUNT_MAX_FONT_SCALE}
-          style={[TABULAR, { color: inks.text }]}
-          className="px-0.5 type-micro font-sans-semibold"
+          style={TABULAR}
+          className={cn('px-0.5 type-micro font-sans-semibold', inkClassOn(habit.hue))}
         >
-          {day.timesDone}/{day.requiredCount}
+          {`×${day.timesDone}`}
         </Text>
-      )}
-      {done && (
-        <View className="absolute -bottom-0.5 -right-0.5 size-5 items-center justify-center rounded-full bg-ink">
-          <Icon name="check" size={11} strokeWidth={3} colorClassName="text-canvas" />
-        </View>
       )}
     </View>
   );
@@ -102,10 +97,16 @@ function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) 
         accessibilityRole="checkbox"
         accessibilityState={{ checked: done }}
         accessibilityLabel={habitControlLabel(habit.name, day)}
-        accessibilityHint={hint}
-        onPress={onTap}
-        // A full count does not answer a press: there is nothing left to add.
-        className={cn({ 'active:opacity-80': hint !== undefined })}
+        accessibilityHint={tapCounterLook(habit.name, day).hint}
+        onPress={() => {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          onTap?.(HabitTap.ADD);
+        }}
+        onLongPress={() => {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          onTap?.(HabitTap.REMOVE);
+        }}
+        className="active:opacity-80"
       >
         {circle}
       </Pressable>
@@ -154,7 +155,7 @@ interface HabitRowProps {
   date: ISODate;
   /** The check-ins of that date, from the repository. */
   checkIns: readonly CheckIn[];
-  onTapHabit: (habit: Habit) => void;
+  onTapHabit: (habit: Habit, change: HabitTap) => void;
   /** Omitted in onboarding, where presets are the only way to pick habits (no + there). */
   onAddHabit?: () => void;
 }
@@ -174,7 +175,7 @@ export function HabitRow({ habits, date, checkIns, onTapHabit, onAddHabit }: Hab
             habit={habit}
             day={habitDayAt(habit, { checkIns, date })}
             readOnly={habit.deletedDate !== null}
-            onTap={() => onTapHabit(habit)}
+            onTap={(change) => onTapHabit(habit, change)}
           />
         ))}
         {onAddHabit && <AddHabitCircle onPress={onAddHabit} />}

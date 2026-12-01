@@ -15,7 +15,7 @@ import { useCheckIns } from '@/data/habit-store';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
-import { HabitCheckButton, HabitCheckLook } from './habit-check-button';
+import { HabitTapCounter } from './habit-tap-counter';
 import { openHabit } from './open-habit';
 
 /** How a row's icon tile is drawn. */
@@ -53,8 +53,8 @@ interface HabitListRowProps {
 }
 
 /**
- * One habit in the Habits tab's list: icon tile, name, current streak and, when due, the date's check ring. The ring
- * and the rest of the row are separate touches; the rest opens Habit detail.
+ * One habit in the Habits tab's list: icon tile, name, current streak and, when due, the date's tap counter. The
+ * counter and the rest of the row are separate touches; the rest opens Habit detail.
  */
 export function HabitListRow({ habit, date, today, due }: HabitListRowProps) {
   const checkIns = useCheckIns(habit.id);
@@ -83,11 +83,10 @@ export function HabitListRow({ habit, date, today, due }: HabitListRowProps) {
         </View>
       </Pressable>
       {due && (
-        <HabitCheckButton
+        <HabitTapCounter
           habit={habit}
           day={day}
           date={date}
-          look={HabitCheckLook.RING}
           readOnly={!canCheckInHabit(habit, { date, today })}
         />
       )}
