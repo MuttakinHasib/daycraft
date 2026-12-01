@@ -25,6 +25,6 @@ export {
   TOUCH_TARGET,
   uiScale,
 } from './layout';
-export { durations, easing, popScale, springs } from './motion';
+export { durations, easing, jellyScale, popScale, springs } from './motion';
 export { Radius, radii, shadows } from './shape';
 export { describeTypeStyle, fontFamilies, TypePreset, typeScale } from './typography';

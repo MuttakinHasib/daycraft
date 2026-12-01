@@ -31,7 +31,16 @@ export const springs = {
    * visualDuration 0.35s, bounce 0.1 (damping ratio 0.9): no visible overshoot.
    */
   snap: { stiffness: 224, damping: 27, mass: 1 },
+  /**
+   * The jelly wobble after a tap, one spring per axis. Both overshoot, and they run at different speeds, so the
+   * shape squashes and stretches before it settles.
+   */
+  jellyWide: { stiffness: 340, damping: 10, mass: 0.8 },
+  jellyTall: { stiffness: 230, damping: 9, mass: 0.8 },
 } as const satisfies Record<string, SpringConfig>;
+
+/** How far a jelly control swells while pressed, like the system's interactive glass. */
+export const jellyScale = 1.18;
 
 export interface CssSpring {
   /** A `linear()` easing that traces the spring from 0 to 1. */
