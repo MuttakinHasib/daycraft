@@ -34,7 +34,7 @@ interface HabitCircleProps {
 
 const COLUMN_WIDTH = scaled(56);
 
-/** One habit's circle and label: dashed in its hue until its day is done, then solid with a check badge. */
+/** One habit's circle and label: dashed in its hue until its day is done, then solid. */
 function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) {
   const colors = useThemeColors();
   // The ring and the pending icon or count are shaded until they read on the tint over the row, in either theme.
@@ -65,11 +65,6 @@ function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) 
         >
           {`×${day.timesDone}`}
         </Text>
-      )}
-      {done && (
-        <View className="absolute -bottom-0.5 -right-0.5 size-5 items-center justify-center rounded-full bg-ink">
-          <Icon name="check" size={11} strokeWidth={3} colorClassName="text-canvas" />
-        </View>
       )}
     </View>
   );
