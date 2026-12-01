@@ -27,6 +27,8 @@ const NOW_LINE_WIDTH = 1.5;
 
 interface TimelineProps {
   layout: DayLayout;
+  /** The day laid out without the drag preview: where the dragged row would rest, for its neck's stretch (proposed fluid timeline). */
+  restLayout?: DayLayout | null;
   /** Minutes of day for the now line's gutter label. */
   now: MinutesOfDay;
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
@@ -145,6 +147,7 @@ function NowLine({ y, now }: NowLineProps) {
 
 function TimelineContent({
   layout,
+  restLayout,
   now,
   scrollRef,
   justCreatedId,
@@ -161,11 +164,15 @@ function TimelineContent({
 }: TimelineProps) {
   const empty = layout.rows.length === 0;
   // One neck per row, in the rows' order, hanging each capsule from the spine (proposed fluid timeline).
+  // During a drag the neck reads the day without the preview too, so the dragged row's stretch is its
+  // distance from where that row would rest.
   const necks = neckShapes({
     rows: layout.rows,
     spine: layout.spine,
     spineCenterX: SPINE_CENTER_X,
     spineWidth: SPINE_WIDTH,
+    preview: drag.preview,
+    restRows: restLayout?.rows,
   });
   return (
     <ScrollView

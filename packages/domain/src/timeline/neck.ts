@@ -1,5 +1,5 @@
 import type { ActivityColor } from '../activity-hue';
-import type { SpineSegment, TimelineRow } from './layout';
+import type { DragPreview, SpineSegment, TimelineRow } from './layout';
 
 // The Neck (proposed fluid timeline): the small liquid junction where the spine meets each capsule's edge. At rest
 // it is a calm meniscus; dragging stretches it and releasing settles it (tickets 02 and 03). The geometry is pure:
@@ -44,7 +44,7 @@ export interface NeckShape {
   bottom: NeckJunction | null;
 }
 
-/** Everything the neck decides from: the day layout's rows and spine, and the app's spine geometry. */
+/** Everything the neck decides from: the day layout's rows and spine, the app's spine geometry, and the drag. */
 export interface NeckInput {
   rows: readonly TimelineRow[];
   spine: readonly SpineSegment[];
@@ -52,12 +52,36 @@ export interface NeckInput {
   spineCenterX: number;
   /** The spine's width in points; a resting neck's base is as wide as the spine. */
   spineWidth: number;
+  /** The drag in progress, if any: the rows and spine already come laid out with it. */
+  preview?: DragPreview | null;
+  /** The same day laid out without the preview, so the dragged row's stretch reads against where it rests. */
+  restRows?: readonly TimelineRow[];
 }
 
 /** The resting neck's mouth, in points: wider than its base, so it flares onto the capsule edge. */
 const RESTING_MOUTH_WIDTH = 10;
 /** The resting neck's reach from the capsule edge toward the spine, in points: a few, small and calm. */
 const RESTING_HEIGHT = 5;
+/** The stretched neck's narrowest mouth, in points: a long pull thins it to a thread, never thinner. */
+const STRETCHED_MOUTH_WIDTH = 3;
+/** The pull in points at which a neck is half-thinned: thinning eases in with the pull instead of stepping. */
+const HALF_THINNED_PULL = 24;
+
+/** A width a neck narrows across as it is pulled: `from` at rest, easing to `to`. */
+interface WidthRange {
+  from: number;
+  to: number;
+}
+
+/** How thinned a neck is at this pull, from 0 at rest toward 1 as the pull grows. */
+function thinning(pull: number): number {
+  return pull / (pull + HALF_THINNED_PULL);
+}
+
+/** The width a neck shows at this pull: its resting width easing toward the range's floor as the pull grows. */
+function thinned(pull: number, range: WidthRange): number {
+  return range.from + (range.to - range.from) * thinning(pull);
+}
 
 /** Segments match rows by position, and the layout's arithmetic can land a hair off, so positions compare loosely. */
 const POSITION_EPSILON = 0.5;
@@ -72,38 +96,64 @@ function segmentEndingAt(y: number, input: NeckInput): SpineSegment | undefined 
   return input.spine.find((segment) => Math.abs(segment.top + segment.height - y) < POSITION_EPSILON);
 }
 
-/** A junction to build: the edge's row-local y, and the segment end touching it. */
-interface RestingJunction {
+/** A junction to build: the edge's row-local y, the segment end touching it, and how far the edge is pulled. */
+interface JunctionSite {
   y: number;
   segment: SpineSegment;
   /** Which end of the segment touches the edge: its start (below a capsule bottom) or its end (above a row top). */
   at: 'start' | 'end';
+  /** How far this capsule edge sits from where it rests, in points; 0 at rest. */
+  stretch: number;
 }
 
-function restingJunction({ y, segment, at }: RestingJunction, input: NeckInput): NeckJunction {
+function junction({ y, segment, at, stretch }: JunctionSite, input: NeckInput): NeckJunction {
   return {
     x: input.spineCenterX,
     y,
-    baseWidth: input.spineWidth,
-    mouthWidth: RESTING_MOUTH_WIDTH,
-    height: RESTING_HEIGHT,
+    baseWidth: thinned(stretch, { from: input.spineWidth, to: input.spineWidth / 2 }),
+    mouthWidth: thinned(stretch, { from: RESTING_MOUTH_WIDTH, to: STRETCHED_MOUTH_WIDTH }),
+    height: RESTING_HEIGHT + stretch,
     hue: at === 'start' ? segment.fromHue : segment.toHue,
     dimmed: segment.dimmed,
   };
 }
 
+/** How far the dragged capsule's two edges sit from where they rest, in points: a move pulls both, a resize only the bottom. */
+function edgeStretch(row: TimelineRow, rest: TimelineRow): { top: number; bottom: number } {
+  return {
+    top: Math.abs(row.top - rest.top),
+    bottom: Math.abs(row.top + row.capsuleHeight - (rest.top + rest.capsuleHeight)),
+  };
+}
+
 /** Every row's neck, in the rows' order: one shape per row, junctions where its capsule touches the spine. */
 export function neckShapes(input: NeckInput): NeckShape[] {
+  // The previewed row is the dragged one. The layout already puts it where it heads, so its pull is the
+  // distance from the row it would rest as, read from the same day laid out without the preview.
+  const dragged =
+    input.preview == null ? undefined : input.rows.find((row) => row.activity.id === input.preview?.id);
+  const rested =
+    dragged && input.restRows
+      ? input.restRows.find((row) => row.activity.id === dragged.activity.id)
+      : undefined;
+  const pull = dragged && rested ? edgeStretch(dragged, rested) : null;
+
   return input.rows.map((row) => {
     // Junctions hang from the row's own edges, matched to the segments at their places in the day layout.
     const starting = segmentStartingAt(row.top + row.capsuleHeight, input);
     const ending = segmentEndingAt(row.top, input);
+    const isDragged = row.activity.id === input.preview?.id;
+    const topStretch = pull !== null && isDragged ? pull.top : 0;
+    const bottomStretch = pull !== null && isDragged ? pull.bottom : 0;
+    const stretch = Math.max(topStretch, bottomStretch);
     return {
       rowId: row.activity.id,
-      phase: NeckPhase.RESTING,
-      stretch: 0,
-      top: ending ? restingJunction({ y: 0, segment: ending, at: 'end' }, input) : null,
-      bottom: starting ? restingJunction({ y: row.capsuleHeight, segment: starting, at: 'start' }, input) : null,
+      phase: stretch > 0 ? NeckPhase.STRETCHING : NeckPhase.RESTING,
+      stretch,
+      top: ending ? junction({ y: 0, segment: ending, at: 'end', stretch: topStretch }, input) : null,
+      bottom: starting
+        ? junction({ y: row.capsuleHeight, segment: starting, at: 'start', stretch: bottomStretch }, input)
+        : null,
     };
   });
 }
