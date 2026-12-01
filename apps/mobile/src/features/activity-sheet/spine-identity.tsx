@@ -1,5 +1,5 @@
-import type { ActivityColor, IconName } from '@daycraft/domain';
-import { TextInput, View } from 'react-native';
+import { iconLabel, type ActivityColor, type IconName } from '@daycraft/domain';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { asOneParagraph, colorValue, Icon, inkClassOn } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
@@ -13,22 +13,30 @@ interface IdentityRowProps {
   /** What VoiceOver calls the field. */
   fieldLabel?: string;
   onChangeTitle: (title: string) => void;
+  /** Opens the icon picker drawer. */
+  onOpenIcon: () => void;
 }
 
-/** The identity row on the spine: the hue tile and icon beside the name — the live preview of what is being made. */
+/** The identity row on the spine: the icon, which opens the icon picker, beside the name. */
 export function IdentityRow(props: IdentityRowProps) {
-  const { hue, icon, title, placeholder, fieldLabel = 'Title', onChangeTitle } = props;
+  const { hue, icon, title, placeholder, fieldLabel = 'Title', onChangeTitle, onOpenIcon } = props;
   const colors = useThemeColors();
   return (
-    <View className="min-h-14 flex-row items-center gap-3 rounded-field bg-card pl-2 pr-4">
-      <View style={{ backgroundColor: colorValue(hue) }} className="size-11 items-center justify-center rounded-full">
-        <Icon name={icon} size={22} colorClassName={inkClassOn(hue)} />
-      </View>
+    <View className="flex-row items-center gap-3">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Icon, ${iconLabel(icon)}`}
+        onPress={onOpenIcon}
+        style={{ backgroundColor: colorValue(hue) }}
+        className="size-14 items-center justify-center rounded-full"
+      >
+        <Icon name={icon} size={24} colorClassName={inkClassOn(hue)} />
+      </Pressable>
       <TextInput
         accessibilityLabel={fieldLabel}
         value={title}
         onChangeText={(text) => onChangeTitle(asOneParagraph(text))}
-        // Wraps instead of crowding a long title into the tile, and grows the tile with it.
+        // Wraps instead of crowding the icon, and grows the pill with it.
         multiline
         scrollEnabled={false}
         submitBehavior="blurAndSubmit"
@@ -36,7 +44,7 @@ export function IdentityRow(props: IdentityRowProps) {
         placeholder={placeholder}
         placeholderTextColor={colors['ink-subtle']}
         returnKeyType="done"
-        className="min-w-0 flex-1 pt-3.75 pb-4.25 type-activity font-sans-semibold text-ink"
+        className="min-h-14 min-w-0 flex-1 rounded-full bg-card px-5 pt-3.75 pb-4.25 type-activity font-sans-semibold text-ink"
       />
     </View>
   );

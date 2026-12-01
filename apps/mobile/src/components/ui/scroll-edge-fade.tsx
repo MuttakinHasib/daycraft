@@ -5,6 +5,7 @@ import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { cn } from '@/lib/cn';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 
 // A progressive blur from stacked layers: each is shorter than the one before, so the strength builds
@@ -20,6 +21,19 @@ const TAIL = 24;
 const SOLID_STOP = 0.68;
 // Light enough that the blurred colors still show through.
 const VEIL_OPACITY = 0.72;
+
+const SIDE_WIDTH = 32;
+// An ease from solid to clear, flat at the inner end. A straight ramp stops abruptly there and reads as a line.
+const SIDE_STOPS = [
+  { offset: 0, opacity: 1 },
+  { offset: 0.15, opacity: 0.93 },
+  { offset: 0.3, opacity: 0.77 },
+  { offset: 0.45, opacity: 0.54 },
+  { offset: 0.6, opacity: 0.31 },
+  { offset: 0.74, opacity: 0.15 },
+  { offset: 0.87, opacity: 0.04 },
+  { offset: 1, opacity: 0 },
+] as const;
 
 const BLUR_TINT = { light: 'light', dark: 'dark' } as const;
 
@@ -98,6 +112,48 @@ export function ScrollEdgeFade({ height, scrollY }: ScrollEdgeFadeProps) {
           opacity={Platform.OS === 'ios' ? VEIL_OPACITY : 0.96}
         />
       </View>
+    </Animated.View>
+  );
+}
+
+interface HorizontalScrollEdgeFadeProps {
+  /** The row's edge the fade sits on. */
+  side: 'start' | 'end';
+  /** How far the row has scrolled. */
+  scrollX: SharedValue<number>;
+  /** How far the row can scroll in all. */
+  maxScrollX: SharedValue<number>;
+}
+
+/**
+ * A narrow, eased fade into `surface` on a horizontal row's edge, for a row on `surface`. It has no blur: a blur view tints
+ * its whole rectangle, which shows over so narrow a strip. It shows only while the row can scroll that way, coming
+ * in over the first `TAIL` of scroll. Takes no touches.
+ */
+export function HorizontalScrollEdgeFade({ side, scrollX, maxScrollX }: HorizontalScrollEdgeFadeProps) {
+  const colors = useThemeColors();
+  const visibility = useAnimatedStyle(() => {
+    const distance = side === 'start' ? scrollX.get() : maxScrollX.get() - scrollX.get();
+    return { opacity: Math.min(Math.max(distance, 0), TAIL) / TAIL };
+  });
+  return (
+    <Animated.View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      className={cn('absolute inset-y-0', { 'left-0': side === 'start', 'right-0': side === 'end' })}
+      style={[{ width: SIDE_WIDTH }, visibility]}
+    >
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={`row-${side}`} x1={side === 'start' ? 0 : 1} y1={0} x2={side === 'start' ? 1 : 0} y2={0}>
+            {SIDE_STOPS.map((stop) => (
+              <Stop key={stop.offset} offset={stop.offset} stopColor={colors.surface} stopOpacity={stop.opacity} />
+            ))}
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#row-${side})`} />
+      </Svg>
     </Animated.View>
   );
 }

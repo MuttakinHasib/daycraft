@@ -125,6 +125,9 @@ export function GoalSheet({ goal }: GoalSheetProps) {
             title={draft.title}
             placeholder="e.g. Run a half marathon"
             onChangeTitle={(title) => change({ title })}
+            onOpenIcon={() =>
+              openPicker('/activity/pick-icon', { color: draft.hue, icon: draft.icon, title: draft.title })
+            }
           />
           <IconRow
             size={IconRowSize.LARGE}
