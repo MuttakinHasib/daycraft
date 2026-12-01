@@ -4,6 +4,7 @@ import {
   DEFAULT_DAY_EDGES,
   formatDuration,
   HABIT_PRESETS,
+  HabitTap,
   layoutDay,
   MAX_ONBOARDING_HABITS,
   minutesOfDay,
@@ -392,7 +393,9 @@ export function OnboardingScreen() {
                   date: today,
                   timesDone: 1,
                 }))}
-                onTapHabit={(habit) => send({ type: 'toggleHabit', title: habit.name })}
+                onTapHabit={(habit, change) => {
+                  if (change === HabitTap.ADD) send({ type: 'toggleHabit', title: habit.name });
+                }}
               />
             )}
             <ScrollView bounces={false}>

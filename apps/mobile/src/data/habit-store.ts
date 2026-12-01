@@ -9,7 +9,7 @@ import { useLive } from './use-live';
 interface TapCheckInInput {
   habit: Habit;
   date: ISODate;
-  change: HabitTap;
+  tap: HabitTap;
 }
 
 /** The app's habit repository: every read and write of habits and check-ins goes through it. */
@@ -66,6 +66,6 @@ export function useHabit(id: string): Habit | null {
 }
 
 /** A tap on a habit's check control for a date: one more time done, or one less and never below zero. Returns the day the tap left. */
-export function tapCheckIn({ habit, date, change }: TapCheckInInput): HabitDay {
-  return change === HabitTap.ADD ? habitRepository.addOne(habit.id, date) : habitRepository.removeOne(habit.id, date);
+export function tapCheckIn({ habit, date, tap }: TapCheckInInput): HabitDay {
+  return tap === HabitTap.ADD ? habitRepository.addOne(habit.id, date) : habitRepository.removeOne(habit.id, date);
 }

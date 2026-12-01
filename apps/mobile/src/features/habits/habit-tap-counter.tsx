@@ -41,6 +41,10 @@ export function HabitTapCounter({ habit, day, date, readOnly = false }: HabitTap
       )}
     </View>
   );
+  const tapWith = (tap: HabitTap) => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    tapCheckIn({ habit, date, tap });
+  };
   if (readOnly) {
     return (
       <View
@@ -57,14 +61,8 @@ export function HabitTapCounter({ habit, day, date, readOnly = false }: HabitTap
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={hint}
-      onPress={() => {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        tapCheckIn({ habit, date, change: HabitTap.ADD });
-      }}
-      onLongPress={() => {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        tapCheckIn({ habit, date, change: HabitTap.REMOVE });
-      }}
+      onPress={() => tapWith(HabitTap.ADD)}
+      onLongPress={() => tapWith(HabitTap.REMOVE)}
       className="size-touch items-center justify-center active:opacity-80"
     >
       {face}
