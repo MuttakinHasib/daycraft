@@ -52,7 +52,6 @@ Everything you can do by dragging can also be done without dragging:
   - sheets fade instead of sliding;
   - no pop or scale effects;
   - timeline reflow is instant;
-  - the timeline's neck (proposed) is decorative and hidden from accessibility — no focusable elements — and renders static;
   - progress rings jump to their value.
 - No autoplaying or looping animation, except the focus timer's progress, which reflects real time.
 

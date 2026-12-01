@@ -3,7 +3,6 @@ import {
   formatGutterTime,
   formatHour,
   formatShortDuration,
-  neckShapes,
   SpineKind,
   type DayLayout,
   type FreeTimeHint,
@@ -13,12 +12,11 @@ import {
 } from '@daycraft/domain';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { Chip, ChipTone, colorValue, DesignSize, Icon } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
 
-import { DIMMED_OPACITY, SPINE_CENTER_X, SPINE_LEFT, SPINE_WIDTH } from './timeline-geometry';
 import { GUTTER_MAX_FONT_SCALE, ROW_TRANSITION, TimelineRow } from './timeline-row';
 import type { TimelineDrag } from './use-timeline-drag';
 
@@ -27,8 +25,6 @@ const NOW_LINE_WIDTH = 1.5;
 
 interface TimelineProps {
   layout: DayLayout;
-  /** The day laid out without the drag preview: where the dragged row would rest, for its neck's stretch (proposed fluid timeline). */
-  restLayout?: DayLayout | null;
   /** Minutes of day for the now line's gutter label. */
   now: MinutesOfDay;
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
@@ -76,15 +72,13 @@ function Spine({ segment }: SpineProps) {
       style={{
         top: segment.top,
         height: segment.height,
-        width: SPINE_WIDTH,
-        left: SPINE_LEFT,
-        opacity: segment.dimmed ? DIMMED_OPACITY : 1,
+        opacity: segment.dimmed ? 0.45 : 1,
         backgroundImage:
           segment.kind === SpineKind.GRADIENT
             ? `linear-gradient(to bottom, ${colorValue(segment.fromHue)}, ${colorValue(segment.toHue)})`
             : undefined,
       }}
-      className="absolute overflow-hidden"
+      className="absolute left-18.75 w-0.5 overflow-hidden"
     >
       {Array.from({ length: dashes }, (_, index) => (
         <View
@@ -147,7 +141,6 @@ function NowLine({ y, now }: NowLineProps) {
 
 function TimelineContent({
   layout,
-  restLayout,
   now,
   scrollRef,
   justCreatedId,
@@ -163,21 +156,6 @@ function TimelineContent({
   onContentSizeChange,
 }: TimelineProps) {
   const empty = layout.rows.length === 0;
-  // One neck per row, in the rows' order, hanging each capsule from the spine (proposed fluid timeline).
-  // During a drag the neck reads the day without the preview too, so the dragged row's stretch is its
-  // distance from where that row would rest; just after a drag ends it reads the release, so the neck
-  // settles. Under Reduce Motion the release reports rest itself, with no settle to render.
-  const reduceMotion = useReducedMotion();
-  const necks = neckShapes({
-    rows: layout.rows,
-    spine: layout.spine,
-    spineCenterX: SPINE_CENTER_X,
-    spineWidth: SPINE_WIDTH,
-    preview: drag.preview,
-    restRows: restLayout?.rows,
-    settle: drag.settle,
-    reduceMotion,
-  });
   return (
     <ScrollView
       ref={scrollRef}
@@ -220,12 +198,10 @@ function TimelineContent({
         {layout.freeTime.map((hint) => (
           <FreeTime key={hint.next.id} hint={hint} onAdd={onAddInGap} />
         ))}
-        {layout.rows.map((row, index) => (
+        {layout.rows.map((row) => (
           <TimelineRow
             key={row.activity.id}
             row={row}
-            // neckShapes returns exactly one shape per row, in layout.rows' order, so this index always resolves.
-            neck={necks[index]!}
             isNew={row.activity.id === justCreatedId}
             dragging={drag.preview?.id === row.activity.id}
             drag={drag}

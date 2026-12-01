@@ -103,10 +103,6 @@ export function PlanScreen() {
     toast(`${message}${scopeToastSuffix(scope)}`);
   });
   const layout = layoutDay({ activities, scale: PHONE_SCALE, isToday: date === today, now, preview: drag.preview });
-  // Where the dragged row would rest: the same day laid out without the preview, for its neck's stretch.
-  const restLayout = drag.preview
-    ? layoutDay({ activities, scale: PHONE_SCALE, isToday: date === today, now, preview: null })
-    : null;
   const toggleDone = (id: string) => {
     const activity = activityRepository.toggleDone(id);
     toast(activity.done ? `Done · ${activity.title}` : 'Marked as not done');
@@ -167,7 +163,6 @@ export function PlanScreen() {
         )}
         <Timeline
           layout={layout}
-          restLayout={restLayout}
           now={now}
           scrollRef={scrollRef}
           // The kind picks how the sheet is presented, so the route doesn't have to look it up.

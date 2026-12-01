@@ -256,8 +256,6 @@ export function OnboardingScreen() {
     ? [...edgeActivities(edges, today), ...saved, taskActivity(task, today)]
     : edgeActivities(edges, today);
   const layout = layoutDay({ activities, scale, isToday: placing, now, preview: drag.preview });
-  // Where the dragged row would rest: the same day laid out without the preview, for its neck's stretch.
-  const restLayout = drag.preview ? layoutDay({ activities, scale, isToday: placing, now, preview: null }) : null;
 
   // A light tap on each 15-minute step while dragging a day edge.
   const lastStart = useRef<number | null>(null);
@@ -414,7 +412,6 @@ export function OnboardingScreen() {
         {screen !== Screen.HABITS && (
           <Timeline
             layout={layout}
-            restLayout={restLayout}
             now={now}
             scrollRef={scrollRef}
             justCreatedId={poppedId}
