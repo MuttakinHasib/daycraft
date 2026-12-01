@@ -72,9 +72,9 @@ export interface NeckInput {
 }
 
 /** The resting neck's mouth, in points: wider than its base, so it flares onto the capsule edge. */
-const RESTING_MOUTH_WIDTH = 10;
-/** The resting neck's reach from the capsule edge toward the spine, in points: a few, small and calm. */
-const RESTING_HEIGHT = 5;
+const RESTING_MOUTH_WIDTH = 16;
+/** The resting neck's reach from the capsule edge toward the spine, in points: a clear drop, still calm. */
+const RESTING_HEIGHT = 10;
 /** The stretched neck's narrowest mouth, in points: a long pull thins it to a thread, never thinner. */
 const STRETCHED_MOUTH_WIDTH = 3;
 /** The pull in points at which a neck is half-thinned: thinning eases in with the pull instead of stepping. */
