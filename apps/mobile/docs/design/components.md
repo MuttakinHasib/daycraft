@@ -55,7 +55,7 @@ Small controls are the platform's own buttons, so they look and press like the s
 
 - Built as a custom Expo Router `tabBar` ([ADR-0003](../../../../docs/adr/0003-custom-floating-pill-tab-bar.md), [ADR-0009](../../../../docs/adr/0009-tab-bar-plus-beside-the-pill.md)). On iOS 26+ the pill's background is Liquid Glass (`expo-glass-effect`, `colorScheme` from the app theme); elsewhere it is the frosted pill below.
 - **Row:** 16 from each side and 24 above the bottom inset: the pill (`flex-1`), a 16 gap, then the + circle.
-- **Pill:** h 60, p 5, frosted per the `glass` token: `expo-blur` (`systemUltraThinMaterial`) under `surface` 88% (light) or `elevated` 82% (dark), 1px hairline rim, brighter top highlight, two-layer shadow.
+- **Pill:** h 60, p 5, frosted per the `glass` token's `tabBarVeil`: `expo-blur` (`systemUltraThinMaterial`) under `surface` 60% (light) or `elevated` 50% (dark), so the blur shows through, 1px hairline rim, brighter top highlight, two-layer shadow.
 - **Fade:** a `canvas` gradient behind the bar, 128 plus the bottom inset, solid for its lower 30%, so content dissolves before it reaches the glass.
 - **Tabs:** Plan · Habits · Goals · More, `flex-1`, 50 tall, 22pt icon over an 11pt semibold label, gap 3.
   - Icons: Plan `timeline`, Habits `flame`, Goals `target`, More `grid`.

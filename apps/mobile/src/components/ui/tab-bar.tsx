@@ -158,11 +158,11 @@ const PILL_RADIUS = scaled(30);
 function Pill({ behind, children }: PillProps) {
   const scheme = useColorScheme();
   const colors = useThemeColors();
-  const veil = glass.veil[scheme];
+  const veil = glass.tabBarVeil[scheme];
   if (Platform.OS === 'android') {
     return (
       <View accessibilityRole="tablist" style={{ boxShadow: glass.shadow[scheme] }} className={PILL_CLASS}>
-        <GlassSurface behind={behind} radius={PILL_RADIUS} />
+        <GlassSurface behind={behind} radius={PILL_RADIUS} veilColor={veil.color} veilOpacity={veil.opacity} />
         {children}
       </View>
     );

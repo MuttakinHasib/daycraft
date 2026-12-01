@@ -13,6 +13,11 @@ export const glass = {
     light: { color: SemanticColor.SURFACE, opacity: 0.88 },
     dark: { color: SemanticColor.ELEVATED, opacity: 0.82 },
   },
+  /** The tab bar's veil: lighter than the sheets' so the pill reads as glass over the content, not as a solid chip. */
+  tabBarVeil: {
+    light: { color: SemanticColor.SURFACE, opacity: 0.6 },
+    dark: { color: SemanticColor.ELEVATED, opacity: 0.5 },
+  },
   /** The veil's share on Android's menus and dialogs, which are small enough to let more of the blur through. */
   overlayVeilOpacity: { light: 0.72, dark: 0.64 },
   /** The veil's share where dimmed text sits on the glass, such as the month grid's neighbouring days. */
@@ -49,6 +54,7 @@ export const glass = {
   fadeSolidStop: 0.3,
 } as const satisfies {
   veil: Record<ColorScheme, { color: SemanticColor; opacity: number }>;
+  tabBarVeil: Record<ColorScheme, { color: SemanticColor; opacity: number }>;
   overlayVeilOpacity: Record<ColorScheme, number>;
   denseVeilOpacity: number;
   blurPx: number;
