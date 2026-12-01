@@ -1,7 +1,7 @@
 import type { Activity } from '../activity';
 import type { ActivityColor, ActivityHue } from '../activity-hue';
 import type { MinutesOfDay } from '../calendar';
-import { EVERY_DAY, ONCE_A_DAY, type HabitInput } from '../habit';
+import { EVERY_DAY, type HabitInput } from '../habit';
 import { suggestedIcon } from '../icon-catalog';
 import type { IconName } from '../icon-name';
 import { clampToDay, DAY_END, DAY_START } from '../timeline/day-limits';
@@ -161,9 +161,9 @@ export const HABIT_PRESETS: readonly OnboardingHabitPreset[] = [
   { title: 'Take vitamins', icon: 'heart', hue: 'rose' },
 ];
 
-/** The habit a picked preset is saved as: once a day, every day, with no reminder. */
+/** The habit a picked preset is saved as: every day, with no reminder. */
 export function onboardingHabitInput({ title, icon, hue }: OnboardingHabitPreset): HabitInput {
-  return { name: title, icon, hue, weekdays: EVERY_DAY, count: ONCE_A_DAY, reminderTime: null };
+  return { name: title, icon, hue, weekdays: EVERY_DAY, reminderTime: null };
 }
 
 /** At most four presets can be picked (onboarding doc). */
