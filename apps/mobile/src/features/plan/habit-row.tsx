@@ -2,18 +2,21 @@ import { hueTints, withOpacity } from '@daycraft/design-tokens';
 import {
   habitControlLabel,
   habitDayAt,
+  HabitTap,
   isDayDone,
   type CheckIn,
   type Habit,
   type HabitDay,
   type ISODate,
 } from '@daycraft/domain';
+import * as Haptics from 'expo-haptics';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
+import { tapCounterLook } from '@/features/habits/habit-tap-counter-look';
 import { useThemeColors } from '@/theme/app-theme';
 
 // The row above the timeline (navigation-and-modules): horizontally scrolling 44pt circles 56pt apart, each
@@ -29,7 +32,8 @@ interface HabitCircleProps {
   day: HabitDay;
   /** A deleted habit is shown on the dates it existed as it was, not a button. */
   readOnly?: boolean;
-  onTap?: () => void;
+  /** A tap reports ADD; a long-press reports REMOVE. */
+  onTap?: (change: HabitTap) => void;
 }
 
 const COLUMN_WIDTH = scaled(56);
@@ -93,7 +97,15 @@ function HabitCircle({ habit, day, readOnly = false, onTap }: HabitCircleProps) 
         accessibilityRole="checkbox"
         accessibilityState={{ checked: done }}
         accessibilityLabel={habitControlLabel(habit.name, day)}
-        onPress={onTap}
+        accessibilityHint={tapCounterLook(habit.name, day).hint}
+        onPress={() => {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          onTap?.(HabitTap.ADD);
+        }}
+        onLongPress={() => {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          onTap?.(HabitTap.REMOVE);
+        }}
         className="active:opacity-80"
       >
         {circle}
@@ -143,7 +155,7 @@ interface HabitRowProps {
   date: ISODate;
   /** The check-ins of that date, from the repository. */
   checkIns: readonly CheckIn[];
-  onTapHabit: (habit: Habit) => void;
+  onTapHabit: (habit: Habit, change: HabitTap) => void;
   /** Omitted in onboarding, where presets are the only way to pick habits (no + there). */
   onAddHabit?: () => void;
 }
@@ -163,7 +175,7 @@ export function HabitRow({ habits, date, checkIns, onTapHabit, onAddHabit }: Hab
             habit={habit}
             day={habitDayAt(habit, { checkIns, date })}
             readOnly={habit.deletedDate !== null}
-            onTap={() => onTapHabit(habit)}
+            onTap={(change) => onTapHabit(habit, change)}
           />
         ))}
         {onAddHabit && <AddHabitCircle onPress={onAddHabit} />}
