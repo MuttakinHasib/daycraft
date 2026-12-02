@@ -44,15 +44,13 @@ Toast behavior:
 ## Sheets
 
 - Every create and edit flow opens in a **bottom sheet**. Full-screen screens are reserved for Focus.
-- **Opening:** the sheet slides up (`sheet-up`: 48pt, 340ms, `ease-snap`) and the scrim fades in.
-- **Closing:** tap the scrim or × (top-left), or swipe down (native sheet).
-- **Height of the creation sheets (New task, New goal, New habit, and their edit forms on the same sheet):**
-  - It opens at the height of its content, up to 94%.
-  - Pulling it up makes it full height. The header is what you pull.
-  - While the keyboard is open it is full height; when the keyboard closes it goes back to what it was before.
-  - Closing by ×, a tap outside, a pull-down or the check slides the sheet down as it slid up, while the dimmed screen clears. These sheets take no touches while closing. Android's back button with nothing to lose only fades.
-  - A sheet pulled up before typing stays full when a pull-down closes the keyboard.
-  - Pulling down steps back one level first: a full sheet closes the keyboard or returns to its content's height, and the next pull closes the sheet.
+- **On iOS the create and edit sheets (Activity, Habit and Goal) are the system's form sheet** ([ADR-0012](../../../../docs/adr/0012-native-form-sheets-for-create-and-edit.md)):
+  - **Opening:** the sheet slides up with the system's spring at the height of its content, up to three quarters of the screen; longer content scrolls inside it. The screen behind dims.
+  - **Expand and collapse:** content that already fills the screen opens the sheet full height with nothing to expand. A scrolled sheet grows to full height when its content reaches the bottom edge and shrinks back to its content's height at the content's top edge (the Apple Maps pattern). Adding rows or note text raises the sheet's height as far as the three-quarter mark; removing it lowers the sheet again.
+  - **Keyboard:** the system raises the sheet above the keyboard at its fitted height and settles it back where it was when the keyboard closes; a focused field that would sit under the keyboard scrolls into view.
+  - **Closing:** swipe down anywhere on the sheet, or × (top-left), or the check. Tapping the dimmed screen does not close these sheets on iOS — they behave like the pickers and every system sheet. Motion follows the OS Reduce Motion setting; there is no app-specific easing.
+- **On Android the sheets keep their drawn host:** the sheet slides up (`sheet-up`: 48pt, 340ms, `ease-snap`) over a scrim, and the scrim, ×, or a pull on the header closes it. Pulling the header up makes it full height, and so does the keyboard while it is open. Closing slides the sheet down as it slid up while the dimmed screen clears, and the sheet takes no touches while closing. Pulling down steps back one level first: a full sheet closes the keyboard or returns to its content's height, and the next pull closes the sheet. Android's back button with nothing to lose only fades. The Android system form sheet is not used because it takes the vertical drags the wheels need.
+- **Unsaved changes (both platforms):** a sheet with unsaved changes resists every way of leaving — the swipe included — and shows an action sheet: "You have unsaved changes." · **Discard changes** (`danger`) · **Keep editing**. Keep editing leaves the sheet exactly where it was; Discard saves nothing and goes on to whatever was asked.
 - **Sheet types:**
   - **Activity sheet** (one sheet to open, edit and create tasks and events; canvas row "Activity sheet" on the v3 page):
     - **Opens editable.** Tapping a capsule, a list row or a search result opens the sheet with every field live. There is no read-only view, no pencil and no separate edit screen.

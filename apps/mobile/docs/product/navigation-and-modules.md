@@ -22,7 +22,7 @@ The animated splash, then [onboarding](onboarding.md) on the first run (Plan on 
 - **Goal detail** is pushed inside the Goals tab, so the tab bar stays. Switching tabs keeps it open; tapping the Goals tab again goes back to the list.
 - **Habit detail** is pushed inside the Habits tab the same way. A habit reminder's tap closes it and shows the list.
 - **Focus** is full-screen: the tab bar is hidden. Close (×) returns to Plan.
-- **Sheets** (detail, editor, new habit, new goal, new routine, month picker) slide up over the current screen with a scrim. Tapping the scrim closes them.
+- **Sheets** (detail, editor, new habit, new goal, new routine, month picker) slide up over the current screen. On Android they carry a scrim and tapping it closes them; on iOS the create and edit sheets (Activity, Habit and Goal) are the system's form sheet ([ADR-0012](../../../../docs/adr/0012-native-form-sheets-for-create-and-edit.md)), where a tap on the dimmed screen does not close — dismissal is the swipe, × or the check. The pickers keep their own conventions on every platform.
 - No screen has top tabs. Segmented controls appear only inside content (All tasks filters, Project List/Board, editor Task/Event).
 - Implementation: a custom floating pill tab bar, decided in [ADR-0003](../../../../docs/adr/0003-custom-floating-pill-tab-bar.md) (D1).
 
@@ -57,11 +57,11 @@ src/app/
       journal.tsx
   focus/index.tsx             # full-screen modal, no activity
   focus/[activityId].tsx      # full-screen modal, on one activity
-  activity/new.tsx            # activity sheet, creating (formSheet presentation)
+  activity/new.tsx            # activity sheet, creating (native form sheet on iOS, ADR-0012)
   activity/[activityId].tsx   # activity sheet, opened editable; no separate edit route
-  habit/new.tsx               # habit sheet, creating and editing (?id=), transparent modal
+  habit/new.tsx               # habit sheet, creating and editing (?id=); native form sheet on iOS, transparent modal on Android
   habit/pick-reminder.tsx     # the habit sheet's reminder drawer
-  goal/new.tsx                # goal sheet, creating and editing (?id=), transparent modal
+  goal/new.tsx                # goal sheet, creating and editing (?id=); native form sheet on iOS, transparent modal on Android
   routine/new.tsx
   month-picker.tsx
 ```
