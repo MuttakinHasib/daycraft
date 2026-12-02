@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, {
   runOnJS,
@@ -23,6 +23,28 @@ const indexOfOption = (options: readonly WheelOption[], value: number): number =
     options.findIndex((option) => option.value === value),
   );
 
+interface WheelRowProps {
+  label: string;
+  selected: boolean;
+}
+
+/** One dial row: memoized, so a tick re-renders only the two rows that changed emphasis, not all 60. */
+const WheelRow = memo(function WheelRow({ label, selected }: WheelRowProps) {
+  return (
+    <View style={{ height: WHEEL_ROW_HEIGHT }} className="items-center justify-center">
+      <Text
+        style={{ fontVariant: ['tabular-nums' as const] }}
+        className={cn('text-center', {
+          'type-title font-sans-semibold text-ink': selected,
+          'type-activity text-ink-muted': !selected,
+        })}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+});
+
 interface SnapWheelColumnProps {
   options: readonly WheelOption[];
   /** The opening selection, as an index into `options`. */
@@ -42,7 +64,7 @@ interface SnapWheelColumnProps {
  * up, and reports each tick with a selection haptic. Reduce Motion makes programmatic steps land
  * instantly.
  */
-export function SnapWheelColumn(props: SnapWheelColumnProps) {
+export function SnapWheelColumnBase(props: SnapWheelColumnProps) {
   const { options, initialIndex, scrollViewRef, onChange, onRest, accessibilityLabel, visibleRows } = props;
   const height = WHEEL_ROW_HEIGHT * visibleRows;
   const reduceMotion = useReducedMotion();
@@ -103,19 +125,12 @@ export function SnapWheelColumn(props: SnapWheelColumnProps) {
         contentContainerStyle={{ paddingVertical: (height - WHEEL_ROW_HEIGHT) / 2 }}
       >
         {options.map((option, at) => (
-          <View key={option.value} style={{ height: WHEEL_ROW_HEIGHT }} className="items-center justify-center">
-            <Text
-              style={{ fontVariant: ['tabular-nums' as const] }}
-              className={cn('text-center', {
-                'type-title font-sans-semibold text-ink': at === index,
-                'type-activity text-ink-muted': at !== index,
-              })}
-            >
-              {option.label}
-            </Text>
-          </View>
+          <WheelRow key={option.value} label={option.label} selected={at === index} />
         ))}
       </Animated.ScrollView>
     </View>
   );
 }
+
+/** A dial only re-renders when its own props change, so sibling dials' ticks don't re-render it. */
+export const SnapWheelColumn = memo(SnapWheelColumnBase);

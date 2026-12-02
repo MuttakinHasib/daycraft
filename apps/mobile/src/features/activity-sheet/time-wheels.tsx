@@ -9,7 +9,7 @@ import {
   type MinutesOfDay,
 } from '@daycraft/domain';
 import { glass } from '@daycraft/design-tokens';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { useAnimatedRef, useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -120,7 +120,7 @@ interface WheelGroupProps {
  * stays inside the day window, the end never rests at or before the start or past midnight — and a
  * wheel left outside them is scrolled back, instantly under Reduce Motion.
  */
-function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupProps) {
+function WheelGroupBase({ side, initial, afterStart, onTick, onRest }: WheelGroupProps) {
   const reduceMotion = useReducedMotion();
   const partsRef = useRef(initial);
   const minutesRef = useRef(minutesOf(side, initial));
@@ -133,24 +133,34 @@ function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupPro
     [hourRef, minuteRef, periodRef],
   );
 
-  const move = (parts: ClockParts) => {
-    partsRef.current = parts;
-    minutesRef.current = minutesOf(side, parts);
-    onTick(minutesRef.current);
-  };
-  const snapTo = (minutes: MinutesOfDay) => {
-    partsRef.current = dialParts(side, minutes);
-    minutesRef.current = minutes;
-    landDials({ refs, side, minutes, animated: !reduceMotion });
-  };
-  const rest = () => {
+  const move = useCallback(
+    (parts: ClockParts) => {
+      partsRef.current = parts;
+      minutesRef.current = minutesOf(side, parts);
+      onTick(minutesRef.current);
+    },
+    [side, onTick],
+  );
+  // Stable per group: a tick in one dial must not re-render the two sibling dials.
+  const onHour = useCallback((hour: number) => move({ ...partsRef.current, hour }), [move]);
+  const onMinute = useCallback((minute: number) => move({ ...partsRef.current, minute }), [move]);
+  const onPeriod = useCallback((value: number) => move({ ...partsRef.current, pm: value === 1 }), [move]);
+  const snapTo = useCallback(
+    (minutes: MinutesOfDay) => {
+      partsRef.current = dialParts(side, minutes);
+      minutesRef.current = minutes;
+      landDials({ refs, side, minutes, animated: !reduceMotion });
+    },
+    [refs, side, reduceMotion],
+  );
+  const rest = useCallback(() => {
     const minutes = minutesRef.current;
     let clamped = minutes;
     if (side === WheelSide.START) clamped = clampStart(minutes);
     if (side === WheelSide.END) clamped = clampEnd(afterStart ?? 0, minutes);
     if (clamped !== minutesRef.current) snapTo(clamped);
     onRest?.(clamped);
-  };
+  }, [side, afterStart, snapTo, onRest]);
   // The start wheel rested closer: pull this end wheel after it.
   useEffect(() => {
     if (afterStart === undefined) return;
@@ -170,7 +180,7 @@ function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupPro
         initialIndex={indexOfOption(HOURS, initial.hour)}
         scrollViewRef={hourRef}
         accessibilityLabel="Hour"
-        onChange={(hour) => move({ ...partsRef.current, hour })}
+        onChange={onHour}
         onRest={rest}
       />
       <SnapWheelColumn
@@ -179,7 +189,7 @@ function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupPro
         initialIndex={indexOfOption(MINUTES, initial.minute)}
         scrollViewRef={minuteRef}
         accessibilityLabel="Minute"
-        onChange={(minute) => move({ ...partsRef.current, minute })}
+        onChange={onMinute}
         onRest={rest}
       />
       <SnapWheelColumn
@@ -188,12 +198,15 @@ function WheelGroup({ side, initial, afterStart, onTick, onRest }: WheelGroupPro
         initialIndex={indexOfOption(PERIODS, initial.pm ? 1 : 0)}
         scrollViewRef={periodRef}
         accessibilityLabel="AM or PM"
-        onChange={(value) => move({ ...partsRef.current, pm: value === 1 })}
+        onChange={onPeriod}
         onRest={rest}
       />
     </View>
   );
 }
+
+/** Memoized: a tick in the other group, or the drawer re-rendering, doesn't rebuild this group's three dials. */
+const WheelGroup = memo(WheelGroupBase);
 
 /** The quiet pill behind the selected row, spanning both wheel groups. */
 function SelectionPill() {
@@ -294,18 +307,25 @@ interface TimeWheelsProps {
 export function TimeWheels({ initialStart, initialEnd, startOnly = false, onTick }: TimeWheelsProps) {
   const [startRest, setStartRest] = useState(() => clampStart(initialStart));
   const pairRef = useRef({ start: initialStart, end: initialEnd });
-  const report = (side: WheelSide, minutes: MinutesOfDay) => {
-    pairRef.current =
-      side === WheelSide.START ? { ...pairRef.current, start: minutes } : { ...pairRef.current, end: minutes };
-    onTick(pairRef.current.start, pairRef.current.end);
-  };
+  const report = useCallback(
+    (side: WheelSide, minutes: MinutesOfDay) => {
+      pairRef.current =
+        side === WheelSide.START ? { ...pairRef.current, start: minutes } : { ...pairRef.current, end: minutes };
+      onTick(pairRef.current.start, pairRef.current.end);
+    },
+    [onTick],
+  );
+  // Stable per side: a tick in one group must not re-render the other's three dials.
+  const reportStart = useCallback((minutes: MinutesOfDay) => report(WheelSide.START, minutes), [report]);
+  const reportEnd = useCallback((minutes: MinutesOfDay) => report(WheelSide.END, minutes), [report]);
+  const restStart = useCallback((minutes: MinutesOfDay) => setStartRest(minutes), []);
   return (
     <WheelStage>
       <WheelGroup
         side={WheelSide.START}
         initial={clockParts(initialStart)}
-        onTick={(minutes) => report(WheelSide.START, minutes)}
-        onRest={(minutes) => setStartRest(minutes)}
+        onTick={reportStart}
+        onRest={restStart}
       />
       {!startOnly && (
         <>
@@ -316,7 +336,7 @@ export function TimeWheels({ initialStart, initialEnd, startOnly = false, onTick
             side={WheelSide.END}
             initial={endClockParts(initialEnd)}
             afterStart={startRest}
-            onTick={(minutes) => report(WheelSide.END, minutes)}
+            onTick={reportEnd}
           />
         </>
       )}

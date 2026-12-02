@@ -107,7 +107,10 @@ export function SoftEdgeItem({ edge, size, soft, children }: SoftEdgeItemProps) 
     const past = Math.max(inset - position, position - (viewWidth.get() - inset), 0);
     return Math.min(past / RAMP, 1);
   });
-  const sharpStyle = useAnimatedStyle(() => ({ opacity: soft ? 1 - softness.get() : 1 - softness.get() * 0.6 }));
+  // A boolean crosses into the worklet; the `soft` element itself must not, or Reanimated would try
+  // to copy the whole React element (FiberNode and all) to the UI thread on every frame.
+  const hasSoft = soft !== undefined;
+  const sharpStyle = useAnimatedStyle(() => ({ opacity: hasSoft ? 1 - softness.get() : 1 - softness.get() * 0.6 }));
   const softStyle = useAnimatedStyle(() => ({ opacity: softness.get() * SOFT_OPACITY }));
   return (
     <View

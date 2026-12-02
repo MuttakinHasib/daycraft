@@ -7,7 +7,7 @@ import {
   type TimelineRow as Row,
 } from '@daycraft/domain';
 import { durations, radii, shadows } from '@daycraft/design-tokens';
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { LinearTransition } from 'react-native-reanimated';
@@ -86,7 +86,7 @@ interface TimelineRowProps {
 }
 
 /** One activity on the timeline: start label, capsule, text column and check ring (timeline guide §1, §6). */
-export function TimelineRow({
+function TimelineRowBase({
   row,
   isNew,
   dragging,
@@ -246,3 +246,29 @@ export function TimelineRow({
     </Animated.View>
   );
 }
+
+/**
+ * `layoutDay` re-runs on every drag snap step and hands back fresh row objects, so rows are compared
+ * by value: only rows whose drawn fields actually moved re-render, and `drag` is ignored because its
+ * handlers read nothing but refs and behave the same however often they are rebuilt.
+ */
+export const TimelineRow = memo(
+  TimelineRowBase,
+  (before: TimelineRowProps, after: TimelineRowProps) =>
+    before.isNew === after.isNew &&
+    before.dragging === after.dragging &&
+    before.draggable === after.draggable &&
+    before.dragActions === after.dragActions &&
+    before.onOpen === after.onOpen &&
+    before.onToggle === after.onToggle &&
+    before.accessory === after.accessory &&
+    before.row.activity === after.row.activity &&
+    before.row.top === after.row.top &&
+    before.row.rowHeight === after.row.rowHeight &&
+    before.row.capsuleHeight === after.row.capsuleHeight &&
+    before.row.state === after.row.state &&
+    before.row.elapsed === after.row.elapsed &&
+    before.row.minutesLeft === after.row.minutesLeft &&
+    before.row.hasMeta === after.row.hasMeta &&
+    before.row.showStartLabel === after.row.showStartLabel,
+);

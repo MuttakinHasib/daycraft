@@ -1,5 +1,5 @@
 import { usePanGesture } from 'react-native-gesture-handler';
-import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 // A swipe counts once the finger travels this far, or flicks this fast.
 const SWIPE_DISTANCE = 50;
@@ -13,17 +13,21 @@ const FOLLOW = 0.35;
  */
 export function useHorizontalSwipe(onPage: (step: 1 | -1) => void) {
   const offset = useSharedValue(0);
+  // The gesture runs on the UI thread; only the page change crosses to JavaScript, once per swipe.
   const gesture = usePanGesture({
     activeOffsetX: [-12, 12],
     failOffsetY: [-12, 12],
-    runOnJS: true,
-    onUpdate: (event) => offset.set(event.translationX * FOLLOW),
+    onUpdate: (event) => {
+      'worklet';
+      offset.set(event.translationX * FOLLOW);
+    },
     onDeactivate: (event) => {
+      'worklet';
       offset.set(withTiming(0, { duration: 180 }));
       if (event.canceled) return;
       const { translationX, velocityX } = event;
-      if (translationX <= -SWIPE_DISTANCE || velocityX <= -SWIPE_VELOCITY) onPage(1);
-      else if (translationX >= SWIPE_DISTANCE || velocityX >= SWIPE_VELOCITY) onPage(-1);
+      if (translationX <= -SWIPE_DISTANCE || velocityX <= -SWIPE_VELOCITY) runOnJS(onPage)(1);
+      else if (translationX >= SWIPE_DISTANCE || velocityX >= SWIPE_VELOCITY) runOnJS(onPage)(-1);
     },
   });
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));

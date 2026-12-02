@@ -13,6 +13,7 @@ import {
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import Svg, { Line } from 'react-native-svg';
 
 import { Chip, ChipTone, colorValue, DesignSize, Icon } from '@/components/ui';
 import { useThemeColors } from '@/theme/app-theme';
@@ -21,6 +22,7 @@ import { GUTTER_MAX_FONT_SCALE, ROW_TRANSITION, TimelineRow } from './timeline-r
 import type { TimelineDrag } from './use-timeline-drag';
 
 const DASH = 5;
+const SPINE_WIDTH = 2;
 const NOW_LINE_WIDTH = 1.5;
 
 interface TimelineProps {
@@ -64,7 +66,6 @@ interface SpineProps {
 /** One stretch of spine between two capsules: a hue gradient, or dashes for a long gap (timeline guide §5). */
 function Spine({ segment }: SpineProps) {
   const colors = useThemeColors();
-  const dashes = segment.kind === SpineKind.DASHED ? Math.ceil(segment.height / (DASH * 2)) : 0;
   return (
     <Animated.View
       layout={ROW_TRANSITION}
@@ -80,13 +81,20 @@ function Spine({ segment }: SpineProps) {
       }}
       className="absolute left-18.75 w-0.5 overflow-hidden"
     >
-      {Array.from({ length: dashes }, (_, index) => (
-        <View
-          key={index}
-          style={{ top: index * DASH * 2, height: DASH, backgroundColor: colors['line-strong'] }}
-          className="absolute inset-x-0"
-        />
-      ))}
+      {/* One SVG line draws the dashes instead of a View per dash, which mounted ~100 children on long gaps. */}
+      {segment.kind === SpineKind.DASHED && (
+        <Svg width={SPINE_WIDTH} height={segment.height} className="absolute inset-0">
+          <Line
+            x1={SPINE_WIDTH / 2}
+            x2={SPINE_WIDTH / 2}
+            y1={DASH / 2}
+            y2={segment.height}
+            stroke={colors['line-strong']}
+            strokeWidth={SPINE_WIDTH}
+            strokeDasharray={`${DASH} ${DASH}`}
+          />
+        </Svg>
+      )}
     </Animated.View>
   );
 }
@@ -190,8 +198,8 @@ function TimelineContent({
               <View className="absolute right-0 left-13 top-0 h-px bg-line" />
             </View>
           ))}
-        {layout.spine.map((segment, index) => (
-          <Spine key={index} segment={segment} />
+        {layout.spine.map((segment) => (
+          <Spine key={segment.id} segment={segment} />
         ))}
         {/* An empty day shows no timeline chrome but the slots, so no now line crosses its message. */}
         {!empty && layout.nowY !== null && <NowLine y={layout.nowY} now={now} />}

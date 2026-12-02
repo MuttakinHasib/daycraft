@@ -17,12 +17,12 @@ import {
   type Timing,
 } from '@daycraft/domain';
 import { router, useNavigation } from 'expo-router';
-import { useCallback, useEffect, useRef, type ComponentRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { TabRoute, useToast } from '@/components/ui';
 import { activityRepository, useDayActivities } from '@/data/activity-store';
-import { habitRepository, tapCheckIn, useCheckInsOn, useHabitsOn } from '@/data/habit-store';
+import { tapCheckIn, useCheckInsOn, useHabitsOn } from '@/data/habit-store';
 import { useHasOnboarded } from '@/features/onboarding/onboarding-store';
 import { askScope, ScopeAction, scopeToastSuffix } from '@/features/repeat/ask-scope';
 import { useNow } from '@/lib/use-now';
@@ -56,6 +56,8 @@ function planDay() {
   router.push({ pathname: '/activity/new', params: { entry: EntryPoint.PLAN_DAY } });
 }
 
+const addHabit = () => router.push('/habit/new');
+
 function landingY(layout: DayLayout): number {
   if (layout.nowY !== null) return Math.max(0, layout.nowY - NOW_OFFSET);
   const first = layout.rows[0];
@@ -77,14 +79,17 @@ export function PlanScreen() {
   // No habit row during onboarding: no habits exist yet, and the + is not on the sheet there (Q26).
   const showHabitRow = useHasOnboarded();
   // The row checks in the date Plan selects, on or before today (Q16); a future date is blocked.
-  const tapHabit = (habit: Habit, tap: HabitTap) => {
-    if (date > today) {
-      toast('Habits can be checked in on or before today');
-      return;
-    }
-    const day = tapCheckIn({ habit, date, tap });
-    toast(habitTapMessage(habit.name, day));
-  };
+  const tapHabit = useCallback(
+    (habit: Habit, tap: HabitTap) => {
+      if (date > today) {
+        toast('Habits can be checked in on or before today');
+        return;
+      }
+      const day = tapCheckIn({ habit, date, tap });
+      toast(habitTapMessage(habit.name, day));
+    },
+    [date, today, toast],
+  );
   const drag = useTimelineDrag(async ({ id, timing, message }) => {
     const moved = activities.find((item) => item.id === id);
     // A repeating activity asks first whether the move is for this date only or for the series too.
@@ -102,11 +107,23 @@ export function PlanScreen() {
     activityRepository.reschedule(id, timing, scope);
     toast(`${message}${scopeToastSuffix(scope)}`);
   });
-  const layout = layoutDay({ activities, scale: PHONE_SCALE, isToday: date === today, now, preview: drag.preview });
-  const toggleDone = (id: string) => {
+  // Re-layouting runs on every drag snap step, so it is memoized to keep that the only work a step does.
+  const layout = useMemo(
+    () => layoutDay({ activities, scale: PHONE_SCALE, isToday: date === today, now, preview: drag.preview }),
+    [activities, date, today, now, drag.preview],
+  );
+  const toggleDone = useCallback((id: string) => {
     const activity = activityRepository.toggleDone(id);
     toast(activity.done ? `Done · ${activity.title}` : 'Marked as not done');
-  };
+  }, [toast]);
+  const openActivity = useCallback(
+    (id: string) =>
+      router.push({
+        pathname: '/activity/[id]',
+        params: { id, kind: activities.find((item) => item.id === id)?.kind },
+      }),
+    [activities],
+  );
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   // Read by the scroll effects below without making every layout change scroll the timeline.
@@ -121,6 +138,9 @@ export function PlanScreen() {
   const land = useCallback(() => {
     landedAt.current = Date.now();
     scrollToLanding();
+  }, [scrollToLanding]);
+  const landOnSize = useCallback(() => {
+    if (Date.now() - landedAt.current < LANDED_GRACE_MS) scrollToLanding();
   }, [scrollToLanding]);
 
   useEffect(land, [date, landings, land]);
@@ -159,29 +179,21 @@ export function PlanScreen() {
             date={date}
             checkIns={checkIns}
             onTapHabit={tapHabit}
-            onAddHabit={() => router.push('/habit/new')}
+            onAddHabit={addHabit}
           />
         )}
         <Timeline
           layout={layout}
           now={now}
           scrollRef={scrollRef}
-          // The kind picks how the sheet is presented, so the route doesn't have to look it up.
-          onOpen={(id) =>
-            router.push({
-              pathname: '/activity/[id]',
-              params: { id, kind: activities.find((item) => item.id === id)?.kind },
-            })
-          }
+          onOpen={openActivity}
           onToggle={toggleDone}
           justCreatedId={justCreatedId}
           drag={drag}
           onCreateAt={openEditorAt}
           onPlanDay={planDay}
           onAddInGap={openEditorInGap}
-          onContentSizeChange={() => {
-            if (Date.now() - landedAt.current < LANDED_GRACE_MS) scrollToLanding();
-          }}
+          onContentSizeChange={landOnSize}
         />
       </View>
     </View>

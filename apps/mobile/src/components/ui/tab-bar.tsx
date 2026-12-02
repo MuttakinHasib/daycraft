@@ -66,7 +66,8 @@ interface PillProps {
 
 interface SelectionProps {
   x: SharedValue<number>;
-  width: SharedValue<number>;
+  /** The focused tab's slot width, in points. Tabs are `flex-1`, so this rarely changes. */
+  width: number;
 }
 
 /** A tab's position in the tab row, from its layout. */
@@ -224,14 +225,12 @@ function Pill({ behind, children }: PillProps) {
 /** The translucent pill behind the focused tab. It springs to the next tab with `springs.snap`. */
 function Selection({ x, width }: SelectionProps) {
   const scheme = useColorScheme();
-  const style = useAnimatedStyle(() => ({
-    width: width.get(),
-    transform: [{ translateX: x.get() }],
-  }));
+  // Only translateX animates: a per-frame width re-lays-out the pill inside the glass on every frame.
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
   return (
     <Animated.View
       pointerEvents="none"
-      style={[style, { backgroundColor: glass.selection[scheme] }]}
+      style={[style, { width, backgroundColor: glass.selection[scheme] }]}
       className="absolute top-0 bottom-0 left-0 rounded-full"
     />
   );
@@ -264,7 +263,8 @@ export function TabBar({ state, emitter, navigateToTab, onCreate }: TabBarProps)
   const [slots, setSlots] = useState<Slot[]>([]);
   const placed = useRef(false);
   const selectionX = useSharedValue(0);
-  const selectionWidth = useSharedValue(0);
+  // The pill's width is a plain style: tabs are `flex-1`, so it is the same for every tab.
+  const selectionWidth = slots[focusedIndex]?.width ?? 0;
   const reduceMotion = useReducedMotion();
 
   const selectTab = (index: number) => {
@@ -286,8 +286,7 @@ export function TabBar({ state, emitter, navigateToTab, onCreate }: TabBarProps)
     const jump = reduceMotion || !placed.current;
     placed.current = true;
     selectionX.set(jump ? slot.x : withSpring(slot.x, springs.snap));
-    selectionWidth.set(jump ? slot.width : withSpring(slot.width, springs.snap));
-  }, [focusedIndex, slots, selectionX, selectionWidth, reduceMotion]);
+  }, [focusedIndex, slots, selectionX, reduceMotion]);
 
   const onSlotLayout = (index: number, event: LayoutChangeEvent) => {
     const { x, width } = event.nativeEvent.layout;

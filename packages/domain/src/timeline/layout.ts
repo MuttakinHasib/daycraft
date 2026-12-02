@@ -62,6 +62,8 @@ export interface TimelineRow {
 }
 
 export interface SpineSegment {
+  /** The two neighbors this stretch of spine sits between, as `earlierId:laterId`; stable across reflows. */
+  id: string;
   top: number;
   height: number;
   kind: SpineKind;
@@ -257,6 +259,7 @@ export function layoutDay(input: LayoutDayInput): DayLayout {
     const capsuleBottom = a.top + a.capsuleHeight;
     if (b.top > capsuleBottom) {
       spine.push({
+        id: `${a.activity.id}:${b.activity.id}`,
         top: capsuleBottom,
         height: b.top - capsuleBottom,
         kind: gapMinutes >= DASHED_GAP_MINUTES ? SpineKind.DASHED : SpineKind.GRADIENT,
