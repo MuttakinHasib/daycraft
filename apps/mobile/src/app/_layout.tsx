@@ -175,8 +175,8 @@ function RootStack() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="activity/new" options={sheetOptions.formSheet} />
       <Stack.Screen name="activity/[id]/index" options={sheetOptions.formSheet} />
-      <Stack.Screen name="habit/new" options={createSheet} />
-      <Stack.Screen name="goal/new" options={createSheet} />
+      <Stack.Screen name="habit/new" options={sheetOptions.formSheet} />
+      <Stack.Screen name="goal/new" options={sheetOptions.formSheet} />
       <Stack.Screen name="month-picker" options={monthPickerSheet} />
       <Stack.Screen name="activity/pick-date" options={pickerSheet} />
       <Stack.Screen name="activity/pick-time" options={pickerSheet} />

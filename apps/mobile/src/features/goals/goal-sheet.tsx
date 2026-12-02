@@ -15,11 +15,11 @@ import { View } from 'react-native';
 
 import { SectionLabel, useToast } from '@/components/ui';
 import { goalRepository } from '@/data/goal-store';
+import { FormSheet } from '@/features/activity-sheet/form-sheet';
 import { openPicker, type PickResult, subscribePick } from '@/features/activity-sheet/pick-channel';
 import { ChecklistSection, NotesSection } from '@/features/activity-sheet/spine-checklist-notes';
 import { ColourRow } from '@/features/activity-sheet/spine-colour-row';
 import { IdentityRow } from '@/features/activity-sheet/spine-identity';
-import { SpineSheet } from '@/features/activity-sheet/spine-sheet';
 import { ValueRow } from '@/features/activity-sheet/spine-value-row';
 import { useNow } from '@/lib/use-now';
 
@@ -96,7 +96,7 @@ export function GoalSheet({ goal }: GoalSheetProps) {
   const dirty = goalDraftChanged(saved, draft);
 
   return (
-    <SpineSheet
+    <FormSheet
       title={isNew ? 'New goal' : 'Edit goal'}
       moreMenu={moreMenu}
       // A new goal always has the check, disabled until it has a title.
@@ -154,6 +154,6 @@ export function GoalSheet({ goal }: GoalSheetProps) {
           <NotesSection notes={draft.notes} onChangeNotes={(notes) => change({ notes })} onFieldFocus={onFieldFocus} />
         </>
       )}
-    </SpineSheet>
+    </FormSheet>
   );
 }

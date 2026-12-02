@@ -15,11 +15,11 @@ import { Text, View } from 'react-native';
 
 import { useToast } from '@/components/ui';
 import { habitRepository } from '@/data/habit-store';
+import { FormSheet } from '@/features/activity-sheet/form-sheet';
 import { openPicker, subscribePick, type PickResult } from '@/features/activity-sheet/pick-channel';
 import type { RepeatDrawerParams } from '@/features/activity-sheet/repeat-drawer';
 import { ColourRow } from '@/features/activity-sheet/spine-colour-row';
 import { IdentityRow } from '@/features/activity-sheet/spine-identity';
-import { SpineSheet } from '@/features/activity-sheet/spine-sheet';
 import { ValueRow } from '@/features/activity-sheet/spine-value-row';
 
 import { deleteHabitMenu, useDeleteHabit } from './use-delete-habit';
@@ -94,7 +94,7 @@ export function HabitSheet({ habit }: HabitSheetProps) {
   const dirty = habitDraftChanged(saved, draft);
 
   return (
-    <SpineSheet
+    <FormSheet
       title={isNew ? 'New habit' : 'Edit habit'}
       moreMenu={isNew ? undefined : deleteHabitMenu(remove)}
       // A new habit's check stays enabled, so tapping it can say that the habit needs a name.
@@ -149,6 +149,6 @@ export function HabitSheet({ habit }: HabitSheetProps) {
           />
         </>
       )}
-    </SpineSheet>
+    </FormSheet>
   );
 }
