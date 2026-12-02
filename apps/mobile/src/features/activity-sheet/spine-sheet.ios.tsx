@@ -1,7 +1,7 @@
 import { useNavigation, usePreventRemove, useRoute } from 'expo-router';
 import { StackActions } from 'expo-router/react-navigation';
 import { useEffect, useMemo, useRef } from 'react';
-import { Keyboard, View } from 'react-native';
+import { Keyboard, View, useWindowDimensions } from 'react-native';
 import Animated, { runOnJS, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +9,7 @@ import type { IconButtonMenu } from '@/components/ui/icon-button-types';
 import { ScrollEdgeFade } from '@/components/ui/scroll-edge-fade';
 
 import { confirmDiscard } from './discard';
+import { planDetents } from './sheet-detents';
 import type { SheetHostProps } from './sheet-host-types';
 import { SPINE_HEADER_HEIGHT, SpineHeader } from './spine-header';
 import { useKeyboardInset } from './use-keyboard-inset';
@@ -24,12 +25,23 @@ export function SpineSheet(props: SheetHostProps) {
   const { title, moreMenu, onConfirm, confirmDisabled, confirmLabel } = props;
   const { dirty, discardMenu, leaving, onLeave, children } = props;
   const insets = useSafeAreaInsets();
+  const { height: screenHeight } = useWindowDimensions();
   // The native sheet rises above the keyboard itself, so the scroll takes no keyboard inset: that
   // would size the content twice and stretch the fitted detent. The field reveal stays for the tall,
   // scrollable sheet, where the keyboard can still cover a focused field.
   const { scrollRef, revealFocusedField, noteOffset, handleLayout } = useKeyboardInset();
   const navigation = useNavigation();
   const { key: routeKey } = useRoute();
+
+  // The detents the sheet presents now; the plan compares against them so the options only move when
+  // the content's fitted height does so meaningfully.
+  const presentedDetents = useRef<number[]>([]);
+  const measureContent = (contentHeight: number) => {
+    const plan = planDetents({ contentHeight, screenHeight, current: presentedDetents.current });
+    if (!plan.changed) return;
+    presentedDetents.current = plan.detents;
+    navigation.setOptions({ sheetAllowedDetents: plan.detents });
+  };
 
   // A habit reminder's tap removes the route itself, so the guard asks about unsaved changes before
   // it may; it is also what stops a swipe on a dirty sheet. After Discard, what was stopped still
@@ -101,8 +113,12 @@ export function SpineSheet(props: SheetHostProps) {
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         onLayout={handleLayout}
-        // A growing note or a new checklist row pushes the focused field down.
-        onContentSizeChange={() => revealFocusedField()}
+        // A growing note or a new checklist row pushes the focused field down, and moves the sheet's
+        // fitted detent with it.
+        onContentSizeChange={(width, height) => {
+          measureContent(height);
+          revealFocusedField();
+        }}
         contentContainerClassName="gap-4 px-page"
         contentContainerStyle={{
           paddingTop: SPINE_HEADER_HEIGHT,
