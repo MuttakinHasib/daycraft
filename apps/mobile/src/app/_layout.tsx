@@ -46,8 +46,9 @@ function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
   const reduceMotion = useReducedMotion();
   const scheme = useColorScheme();
-  // The habit and goal sheets are transparent modals over the dimmed screen, with their own discard guard; the
-  // Activity sheet joins them on Android. The route fades so the scrim stays put while the sheet slides up.
+  // Android's create and edit sheets (and its pickers) are transparent modals over the dimmed screen, with
+  // their own discard guard; iOS presents those sheets as the system's form sheet instead (nativeSheet below).
+  // The route fades so the scrim stays put while the sheet slides up.
   const createSheet: NativeStackNavigationOptions = {
     presentation: 'transparentModal',
     animation: reduceMotion ? 'none' : 'fade',

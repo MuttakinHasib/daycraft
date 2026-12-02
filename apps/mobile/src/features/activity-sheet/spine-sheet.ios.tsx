@@ -3,7 +3,7 @@ import { StackActions } from 'expo-router/react-navigation';
 import { useEffect, useMemo, useRef } from 'react';
 import { Keyboard, View, useWindowDimensions } from 'react-native';
 import Animated, { runOnJS, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IconButtonMenu } from '@/components/ui/icon-button-types';
 import { ScrollEdgeFade } from '@/components/ui/scroll-edge-fade';
@@ -26,6 +26,9 @@ export function SpineSheet(props: SheetHostProps) {
   const { dirty, discardMenu, leaving, onLeave, children } = props;
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
+  // The system sizes detent fractions against the sheet's maximum detent — the screen minus its top
+  // inset — so the plan measures against the same base, or every fitted sheet comes out short.
+  const detentBase = screenHeight - (initialWindowMetrics?.insets.top ?? 0);
   // The native sheet rises above the keyboard itself, so the scroll takes no keyboard inset: that
   // would size the content twice and stretch the fitted detent. The field reveal stays for the tall,
   // scrollable sheet, where the keyboard can still cover a focused field.
@@ -37,7 +40,7 @@ export function SpineSheet(props: SheetHostProps) {
   // the content's fitted height does so meaningfully.
   const presentedDetents = useRef<number[]>([]);
   const measureContent = (contentHeight: number) => {
-    const plan = planDetents({ contentHeight, screenHeight, current: presentedDetents.current });
+    const plan = planDetents({ contentHeight, screenHeight: detentBase, current: presentedDetents.current });
     if (!plan.changed) return;
     presentedDetents.current = plan.detents;
     navigation.setOptions({ sheetAllowedDetents: plan.detents });
@@ -73,9 +76,8 @@ export function SpineSheet(props: SheetHostProps) {
     }
   });
 
-  // The sections are frozen per draft render: the sheet's own state changes (keyboard height, content
-  // size) re-render the sheet without rebuilding them, which was re-mounting-scale work on every
-  // keyboard frame of change.
+  // The sections are frozen per draft render: the sheet's own state changes re-render the sheet
+  // without rebuilding them, which was re-mounting-scale work on every keyboard frame of change.
   const content = useMemo(() => children(revealFocusedField), [children, revealFocusedField]);
 
   // Leaving hands the route back to UIKit, which draws the slide-down. It pops this sheet by its own
@@ -83,17 +85,14 @@ export function SpineSheet(props: SheetHostProps) {
   // removes this sheet and goes on to where it was headed.
   useEffect(() => {
     if (!leaving) return;
-    const popSheet = () => {
-      const state = navigation.getState();
-      if (!state?.routes.some((route) => route.key === routeKey)) return;
-      if (blockedRemoval.current) {
-        blockedRemoval.current();
-        return;
-      }
-      navigation.dispatch({ ...StackActions.pop(), source: routeKey, target: state.key });
-    };
     Keyboard.dismiss();
-    popSheet();
+    const state = navigation.getState();
+    if (!state?.routes.some((route) => route.key === routeKey)) return;
+    if (blockedRemoval.current) {
+      blockedRemoval.current();
+      return;
+    }
+    navigation.dispatch({ ...StackActions.pop(), source: routeKey, target: state.key });
   }, [leaving, navigation, routeKey]);
 
   const closeMenu: IconButtonMenu | undefined = dirty
