@@ -1,7 +1,7 @@
 import { durations } from '@daycraft/design-tokens';
 import { useNavigation, usePreventRemove, useRoute } from 'expo-router';
 import { StackActions } from 'expo-router/react-navigation';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -22,7 +22,8 @@ import type { IconButtonMenu } from '@/components/ui/icon-button-types';
 import { ScrollEdgeFade } from '@/components/ui/scroll-edge-fade';
 
 import { confirmDiscard } from './discard';
-import { SPINE_HEADER_HEIGHT, SpineHeader, type SpineHeaderProps } from './spine-header';
+import type { SheetHostProps } from './sheet-host-types';
+import { SPINE_HEADER_HEIGHT, SpineHeader } from './spine-header';
 import { useKeyboardInset } from './use-keyboard-inset';
 
 // Pulling the header this far down — or flicking it at this speed — dismisses the sheet;
@@ -38,38 +39,13 @@ const FULL_HEIGHT_SHARE = 0.94;
 // Height changes and a released drag move as the sheet opens: the slide-in's duration on its default curve.
 const SETTLE = { duration: durations.sheetUp };
 
-/** The wording of the menu × turns into while there are unsaved changes. */
-interface DiscardMenu {
-  /** The question, such as "Discard your changes?". */
-  title: string;
-  /** The destructive item, such as "Discard changes". */
-  action: string;
-}
-
-type SheetHeaderProps = Pick<
-  SpineHeaderProps,
-  'title' | 'moreMenu' | 'onConfirm' | 'confirmDisabled' | 'confirmLabel'
->;
-
-interface SpineSheetProps extends SheetHeaderProps {
-  /** There are unsaved changes, so every way of closing asks first. */
-  dirty: boolean;
-  discardMenu: DiscardMenu;
-  /** True once the caller has saved or deleted, or the person has discarded: the sheet closes without asking. */
-  leaving: boolean;
-  /** Sets `leaving`: the sheet calls it for a discard, or for a pull-down with nothing to lose. */
-  onLeave: () => void;
-  /** The sheet's sections. Each of their text fields calls `onFieldFocus` to stay above the keyboard. */
-  children: (onFieldFocus: () => void) => ReactNode;
-}
-
 /**
  * A create or edit sheet over a dimmed screen: a glass panel with a floating header and one scroll of sections,
  * drawn on a transparent modal route. It opens at the height of its content; pulling the header up makes it full
  * height, and so does the keyboard while it is open. It owns that height, the unsaved-changes guard,
  * pull-to-dismiss and keyboard handling; the caller owns the draft.
  */
-export function SpineSheet(props: SpineSheetProps) {
+export function SpineSheet(props: SheetHostProps) {
   const { title, moreMenu, onConfirm, confirmDisabled, confirmLabel } = props;
   const { dirty, discardMenu, leaving, onLeave, children } = props;
   const insets = useSafeAreaInsets();
