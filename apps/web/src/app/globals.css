@@ -27,7 +27,7 @@
 @layer components {
   /* Timeline capsule: set --capsule-hue: var(--color-sage) etc. on the element */
   .capsule {
-    @apply relative grid w-12 min-h-12 place-items-center overflow-hidden rounded-capsule text-on-hue touch-none transition active:scale-95 motion-reduce:transition-none;
+    @apply relative grid w-12 min-h-12 place-items-center overflow-hidden rounded-capsule text-on-hue touch-none transition-[scale,opacity] active:scale-95 motion-reduce:transition-none;
   }
   .capsule[data-state="done"] {
     @apply opacity-45;
@@ -37,7 +37,7 @@
   }
 
   .check-ring {
-    @apply relative grid size-6 place-items-center rounded-full border-2 transition active:scale-90 motion-reduce:transition-none;
+    @apply relative grid size-6 place-items-center rounded-full border-2 transition-[scale,background-color] active:scale-90 motion-reduce:transition-none;
   }
   .check-ring::after {
     content: "";
@@ -62,10 +62,10 @@
   }
 
   .btn-primary {
-    @apply flex h-13 w-full items-center justify-center gap-2 rounded-full bg-accent type-body font-semibold text-on-accent transition hover:bg-accent-hover active:scale-98 disabled:opacity-50 disabled:hover:bg-accent motion-reduce:transition-none;
+    @apply flex h-13 w-full items-center justify-center gap-2 rounded-full bg-accent type-body font-semibold text-on-accent transition-[background-color,scale,opacity] hover:bg-accent-hover active:scale-98 disabled:opacity-50 disabled:hover:bg-accent motion-reduce:transition-none;
   }
   .btn-secondary {
-    @apply flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sunken type-body font-semibold text-ink transition hover:bg-line disabled:opacity-50 disabled:hover:bg-sunken motion-reduce:transition-none;
+    @apply flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sunken type-body font-semibold text-ink transition-[background-color,opacity] hover:bg-line disabled:opacity-50 disabled:hover:bg-sunken motion-reduce:transition-none;
   }
   .btn-md {
     @apply h-11;
@@ -91,10 +91,17 @@
   }
   /* One pill that springs to the selected option; set --segment-count and --segment-index on .segmented. */
   .segmented-indicator {
-    @apply absolute inset-y-0.75 left-0.75 rounded-segment bg-raised shadow-thumb motion-reduce:transition-none;
+    @apply absolute inset-y-0.75 left-0.75 rounded-segment bg-raised shadow-thumb;
     width: calc((100% - 6px - (var(--segment-count) - 1) * 2px) / var(--segment-count));
     transform: translateX(calc(var(--segment-index) * (100% + 2px)));
     transition: transform var(--spring-snap-duration) var(--ease-spring-snap);
+  }
+
+  /* The explicit transition above would override a motion-reduce utility, so the guard is its own rule. */
+  @media (prefers-reduced-motion: reduce) {
+    .segmented-indicator {
+      transition: none;
+    }
   }
 
   .sheet {

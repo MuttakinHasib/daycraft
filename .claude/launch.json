@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mobile-metro",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "--cwd", "/Users/hasib/Development/daycraft/apps/mobile", "start", "--port", "8083"],
+      "port": 8083
+    }
+  ]
+}

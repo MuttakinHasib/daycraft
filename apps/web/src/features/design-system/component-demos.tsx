@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { HueBackground, HueBorder } from "./token-classes";
 
 const LABELS = ["Work", "Personal", "Health"] as const;
+const ACTIVITY_HUES = Object.values(ActivityHue);
 const FILTERS = [
   { value: "open", label: "Open" },
   { value: "today", label: "Today" },
@@ -59,16 +60,18 @@ export function SegmentedDemo() {
 }
 
 export function CheckRingDemo() {
-  const [done, setDone] = useState<ReadonlySet<ActivityHue>>(new Set([ActivityHue.PINE, ActivityHue.SKY]));
+  const [done, setDone] = useState<ReadonlySet<ActivityHue>>(() => new Set([ActivityHue.PINE, ActivityHue.SKY]));
   const toggle = (hue: ActivityHue) => {
-    const next = new Set(done);
-    if (next.has(hue)) next.delete(hue);
-    else next.add(hue);
-    setDone(next);
+    setDone((current) => {
+      const next = new Set(current);
+      if (next.has(hue)) next.delete(hue);
+      else next.add(hue);
+      return next;
+    });
   };
   return (
     <div className="flex flex-wrap gap-5">
-      {Object.values(ActivityHue).map((hue) => {
+      {ACTIVITY_HUES.map((hue) => {
         const checked = done.has(hue);
         return (
           <button

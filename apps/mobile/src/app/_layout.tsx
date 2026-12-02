@@ -40,6 +40,10 @@ import '@/global.css';
 // Focus is full-screen, outside the tabs: the tab bar is hidden and × returns to Plan (navigation-and-modules).
 const FOCUS_MODAL: NativeStackNavigationOptions = { presentation: 'fullScreenModal' };
 
+// Launch work that must not land under the splash's first frames, where the whole tree is mounting:
+// it waits out the mount flood instead of the whole animation.
+const afterLaunchSettles = (work: () => void) => setTimeout(work, 400);
+
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
   const reduceMotion = useReducedMotion();
@@ -66,8 +70,11 @@ function RootStack() {
   useEffect(() => {
     if (interruptedSessionRecovered.current) return;
     interruptedSessionRecovered.current = true;
-    if (focusEndLaunchResponse() !== null) return;
-    recoverInterruptedSession();
+    // The SQLite write lands after the launch's first frames, not under them.
+    afterLaunchSettles(() => {
+      if (focusEndLaunchResponse() !== null) return;
+      recoverInterruptedSession();
+    });
   }, []);
   // The end notification's tap returns to Focus at its Done state (the Focus slice's ticket 07):
   // the route the notification's activity names, whose screen recovers the stored session it left
@@ -93,8 +100,12 @@ function RootStack() {
     });
   }, [navigationKey]);
   // Habit reminders are rebuilt here at launch, after every write and on each return to the app. As above,
-  // MigrationsGate has the database ready.
-  useEffect(() => startHabitReminderSync(), []);
+  // MigrationsGate has the database ready. At launch the rebuild waits out the mount flood, so its reads
+  // and writes never land under the splash's first frames.
+  useEffect(() => {
+    const settle = afterLaunchSettles(startHabitReminderSync);
+    return () => clearTimeout(settle);
+  }, []);
   // A habit reminder's tap opens the Habits tab's list on today, closing what is open over the tabs; a sheet with
   // unsaved changes asks first. `dismissTo` only works with something over the tabs: with the tabs in front it
   // reaches the tab navigator, which ignores it, so there `navigate` picks the tab, once any Habit detail left in

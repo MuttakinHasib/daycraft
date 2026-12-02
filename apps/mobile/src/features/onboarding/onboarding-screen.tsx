@@ -27,7 +27,7 @@ import {
 } from '@daycraft/domain';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useEffect, useReducer, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -61,7 +61,6 @@ const SHEET_GAP = 16;
 // none to spare, so there the CTA stays clear above it.
 const BOTTOM_TUCK = Platform.OS === 'ios' ? 12 : -8;
 const MIN_EDGE = 16;
-const COUNT_MS = 1000;
 // Room the fitted Day edges timeline keeps clear: its top padding, the Wind down row and the CTA.
 const FIT_RESERVED = 200;
 const MIN_FIT_SCALE = 0.25;
@@ -159,29 +158,6 @@ function taskActivity(task: OnboardingTask, date: ISODate): Activity {
   return { ...blankActivity(date), id: TASK_ID, ...task };
 }
 
-/** The intro's cost beat counts its headline up from 0 to the list's total. */
-function useCountUp(active: boolean, to: number): number {
-  const reduceMotion = useReducedMotion();
-  const counting = active && !reduceMotion;
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (!counting) return;
-    const startedAt = Date.now();
-    let frame = 0;
-    const tick = () => {
-      const progress = Math.min(1, (Date.now() - startedAt) / COUNT_MS);
-      setValue(Math.round((to * (1 - (1 - progress) ** 3)) / 5) * 5);
-      if (progress < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frame);
-      setValue(0);
-    };
-  }, [counting, to]);
-  return counting ? value : to;
-}
-
 interface StepperProps {
   edge: DayEdge;
   onStep: (edge: DayEdge, by: 1 | -1) => void;
@@ -252,10 +228,17 @@ export function OnboardingScreen() {
   // Day edges moves its two routines. On Place it only the task moves: the rest of the day is there for context.
   const isDraggable = (id: string) => !placing || id === TASK_ID;
   const hasDragActions = (id: string) => placing && id === TASK_ID;
-  const activities = placing
-    ? [...edgeActivities(edges, today), ...saved, taskActivity(task, today)]
-    : edgeActivities(edges, today);
-  const layout = layoutDay({ activities, scale, isToday: placing, now, preview: drag.preview });
+  const activities = useMemo(
+    () =>
+      placing ? [...edgeActivities(edges, today), ...saved, taskActivity(task, today)] : edgeActivities(edges, today),
+    [placing, edges, today, saved, task],
+  );
+  // Only the Day-edges and Place-it steps draw the timeline, so the other steps don't pay for its layout.
+  const showsTimeline = !intro && screen !== Screen.HABITS;
+  const layout = useMemo(
+    () => layoutDay({ activities, scale, isToday: placing, now, preview: drag.preview }),
+    [activities, scale, placing, now, drag.preview],
+  );
 
   // A light tap on each 15-minute step while dragging a day edge.
   const lastStart = useRef<number | null>(null);
@@ -338,10 +321,10 @@ export function OnboardingScreen() {
     };
   });
 
-  const count = useCountUp(intro && beat === IntroBeat.COST, STORY_TOTAL_MINUTES);
+  // The cost beat's count-up runs inside Headline now, so its ticks don't re-render this screen.
   const introCopy = INTRO_COPY[beat];
   const headline: HeadlineCopy = intro
-    ? { ...introCopy, highlight: introCopy.highlight ?? formatDuration(count) }
+    ? { ...introCopy, highlight: introCopy.highlight ?? formatDuration(STORY_TOTAL_MINUTES) }
     : STEP_COPY[screen];
 
   const canGoBack = intro ? beat > IntroBeat.PROBLEM : true;
@@ -409,7 +392,7 @@ export function OnboardingScreen() {
             </ScrollView>
           </View>
         )}
-        {screen !== Screen.HABITS && (
+        {showsTimeline && (
           <Timeline
             layout={layout}
             now={now}
@@ -455,7 +438,12 @@ export function OnboardingScreen() {
           pointerEvents="box-none"
           onLayout={(event) => setHeadBottom(event.nativeEvent.layout.y + event.nativeEvent.layout.height)}
         >
-          <Headline step={intro ? null : view.step} {...headline} />
+          <Headline
+            step={intro ? null : view.step}
+            counting={intro && beat === IntroBeat.COST}
+            countTo={STORY_TOTAL_MINUTES}
+            {...headline}
+          />
         </View>
         <View pointerEvents="box-none" className="flex-1">
           {intro && <IntroStory beat={beat} />}

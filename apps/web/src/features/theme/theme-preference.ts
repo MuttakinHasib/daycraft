@@ -2,16 +2,24 @@ import { isThemePreference, ThemePreference } from "@daycraft/domain";
 
 /** Cookie holding the device's theme preference (decision W2). Read before first paint. */
 const THEME_COOKIE = "daycraft-theme";
+const THEME_COOKIE_RE = /(?:^|; )daycraft-theme=([^;]*)/;
 const THEME_CHANGE_EVENT = "daycraft-theme-change";
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
+// Cached so `useSyncExternalStore`'s snapshot reads are O(1): `document.cookie` is a synchronous
+// cookie-jar read, and React compares snapshots on every render.
+let cached: ThemePreference | null = null;
+
 export function readThemePreference(): ThemePreference {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${THEME_COOKIE}=([^;]*)`));
+  if (cached !== null) return cached;
+  const match = document.cookie.match(THEME_COOKIE_RE);
   const value = match?.[1];
-  return isThemePreference(value) ? value : ThemePreference.SYSTEM;
+  cached = isThemePreference(value) ? value : ThemePreference.SYSTEM;
+  return cached;
 }
 
 export function writeThemePreference(preference: ThemePreference): void {
+  cached = preference;
   document.cookie = `${THEME_COOKIE}=${preference}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax`;
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }

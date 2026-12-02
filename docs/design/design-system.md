@@ -96,7 +96,7 @@ Heatmap cells (`heatmapShades`) sit on `card` with the `check` radius. A filled 
 | `type-label` | Uppercase section labels (add `uppercase`) |
 | `type-micro` | Timeline gutter, tab labels |
 | `type-clock` | Focus timer only |
-| `type-wordmark` | The "daycraft" wordmark under the mark (splash) |
+| `type-wordmark` | The "daycraft" wordmark (not on any screen now) |
 
 Weights in use: 400, 500, 600 (700 and 800 stay embedded for edge cases but no preset uses them). Times and durations use tabular figures.
 
@@ -184,7 +184,7 @@ From `@daycraft/icons` (ADR-0002): Lucide at stroke 1.9, plus the prototype's ow
 - **Logo:** Blocks and pen, sun with rays (canvas board "17 · Blocks, sun and pen", version S2). On the left, a planned day as three blocks: a sun with three short rays, a task chip and a rounded block. On the right, the timeline capsule as a fountain pen with a nib, its slit and breather hole cut out. The wordmark is lowercase "daycraft" in Onest 600, `ink` (`#F4F4F2` on dark).
 - **Colours:** flat, no gradients. Sun `#FFC233`, chip `sage` `#39A25B`, block `#4A7FF8`, pen `clay` `#FF541A`. The icon sits on white. One-colour versions (iOS tinted, Android themed, print) draw every part in one colour and keep the nib cut-outs.
 - **Small sizes:** at 32px and below, use the small drawing: no rays, a larger sun, a solid nib.
-- **Splash:** the native launch screen is only the background, `#FFFFFF` (`#111111` in dark); `splash-icon.png` is a transparent placeholder. On top of it, `AnimatedSplash` (`apps/mobile/src/features/splash`) builds the mark once the database is ready, over 2.6 s: the blue block drops in with a bounce, then the green chip (0–520 ms); the pen slides up (310–880 ms); the sun rises (570–990 ms); the rays pop out from their inner ends, 70 ms apart (960–1360 ms); the wordmark fades up (1250–1610 ms); then everything fades and scales to 104% into the app (2240–2600 ms). Reduce Motion: the full lockup holds 400 ms, then fades. Storyboard and live loop: canvas board "18 · Splash animation".
+- **Splash:** the native launch screen is only the background, `#FFFFFF` (`#111111` in dark); `splash-icon.png` is a transparent placeholder. On top of it, `AnimatedSplash` (`apps/mobile/src/features/splash`) shows the mark alone, with no wordmark, once the database is ready, over 2.6 s, drawn with React Native Skia: grains gather into the mark (0–460 ms); the solid mark with a soft glow fades in over them (340–540 ms) and holds; from 1050 ms it breaks up from its top right corner to its bottom left one (about 650 ms), each grain rising up the screen, fanning out and shrinking away over 450–750 ms; then the overlay fades into the app (2250–2600 ms). The grains keep the mark's colors on the launch background in both themes. Reduce Motion: the whole mark holds 400 ms, then fades. Timings live in `SPLASH_TIMING` (`mark-particles.ts`). Canvas board "18 · Splash animation" shows the earlier animation.
 
 ### App icons
 

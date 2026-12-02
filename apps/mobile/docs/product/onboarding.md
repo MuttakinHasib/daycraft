@@ -2,7 +2,7 @@
 
 The first run: the animated splash, a three-beat story about the problem, then four short setup steps that end on the real Plan screen. About a minute, and every step can be skipped. Phone only; the web app has no onboarding yet.
 
-**Status:** built (2026-11-26, with the Habits slice). The splash, the intro story, Day edges, Habits, One thing, Place it and the Ready toast are in `src/features/splash/` and `src/features/onboarding/`; the flow's rules are in `packages/domain/src/onboarding/`. The counter reads "Step N of 4". Checked on 2026-11-26 in light and dark at 390×844 and 375×812, with Reduce Motion on, and that Done and Skip end on Plan from a first run and from Replay; the Habits step's rows, strip and copy were checked in light and dark, and its save is covered by the transaction tests. The screens follow the canvas: page "v3 · Clean", board "v3 · Onboarding · light (splash → setup)" (interactive, with a Start tweak per step), board "18 · Splash animation", and the "Onboarding spec" board on the page "Splash & onboarding".
+**Status:** built (2026-11-26, with the Habits slice). The splash, the intro story, Day edges, Habits, One thing, Place it and the Ready toast are in `src/features/splash/` and `src/features/onboarding/`; the flow's rules are in `packages/domain/src/onboarding/`. The counter reads "Step N of 4". Checked on 2026-11-26 in light and dark at 390×844 and 375×812, with Reduce Motion on, and that Done and Skip end on Plan from a first run and from Replay; the Habits step's rows, strip and copy were checked in light and dark, and its save is covered by the transaction tests. The screens follow the canvas: page "v3 · Clean", board "v3 · Onboarding · light (splash → setup)" (interactive, with a Start tweak per step), and the "Onboarding spec" board on the page "Splash & onboarding".
 
 ## Principles
 
@@ -17,7 +17,7 @@ The first run: the animated splash, a three-beat story about the problem, then f
 
 | #   | Screen          | Headline                                   | CTA                                                     |
 | --- | --------------- | ------------------------------------------ | ------------------------------------------------------- |
-| —   | Splash          | (mark + wordmark)                          | — (advances on its own after 2.6s)                      |
+| —   | Splash          | (the mark)                                 | — (advances on its own after 2.6s)                      |
 | 0a  | Intro · problem | Your list looks **short**.                 | Continue                                                |
 | 0b  | Intro · cost    | That's **6 hr 30 min**.                    | Continue                                                |
 | 0c  | Intro · answer  | Daycraft gives each one **a time**.        | Set up today                                            |
@@ -31,7 +31,7 @@ Bold words are the headline highlight: a soft marker in the step's hue (sky, ros
 
 ## Splash
 
-See [design-system](../../../../docs/design/design-system.md#brand) for the exact timings. The native launch screen shows only the background (`#FFFFFF`, dark `#111111`); `AnimatedSplash` builds the mark over it once the database is ready: the blue block and green chip drop in, the pen slides up, the sun rises and its rays pop, the wordmark fades up, then everything fades out. Reduce Motion shows the full lockup and only fades.
+See [design-system](../../../../docs/design/design-system.md#brand) for the exact timings. The native launch screen shows only the background (`#FFFFFF`, dark `#111111`); `AnimatedSplash` draws over it once the database is ready: the mark gathers out of grain, holds solid, then breaks up from its top right corner and rises away as grain before everything fades out. There is no wordmark. Reduce Motion shows the whole mark and only fades.
 
 After the splash: Onboarding if `hasOnboarded` is not set, otherwise Plan.
 
