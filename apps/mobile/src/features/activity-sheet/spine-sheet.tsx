@@ -1,12 +1,14 @@
 import { durations } from '@daycraft/design-tokens';
 import { useNavigation, usePreventRemove, useRoute } from 'expo-router';
 import { StackActions } from 'expo-router/react-navigation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Keyboard, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Keyboard, Pressable, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
+  runOnJS,
   SlideInDown,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -72,7 +74,7 @@ export function SpineSheet(props: SpineSheetProps) {
   const { dirty, discardMenu, leaving, onLeave, children } = props;
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const { scrollRef, keyboardHeight, keyboardOpen, revealFocusedField, handleScroll, handleLayout } =
+  const { scrollRef, keyboardHeight, keyboardOpen, revealFocusedField, noteOffset, handleLayout } =
     useKeyboardInset();
   const navigation = useNavigation();
   const { key: routeKey } = useRoute();
@@ -102,6 +104,22 @@ export function SpineSheet(props: SpineSheetProps) {
   };
 
   const scrollY = useSharedValue(0);
+  // The scroll runs on the UI thread; only the keyboard's offset bookkeeping crosses to JavaScript,
+  // and no more often than every 4pt — a per-event crossing re-runs JS work at 60Hz while scrolling.
+  const notedOffset = useSharedValue(0);
+  const scrollHandler = useAnimatedScrollHandler((event) => {
+    const y = event.contentOffset.y;
+    scrollY.set(y);
+    if (Math.abs(y - notedOffset.get()) >= 4) {
+      notedOffset.set(y);
+      runOnJS(noteOffset)(y);
+    }
+  });
+
+  // The sections are frozen per draft render: SpineSheet's own state changes (keyboard height, pull-up,
+  // content size) re-render the sheet without rebuilding them, which was re-mounting-scale work on
+  // every keyboard frame of change.
+  const content = useMemo(() => children(revealFocusedField), [children, revealFocusedField]);
 
   // The sheet is as tall as its content until the person pulls it up or the keyboard opens.
   const fullHeight = useWindowDimensions().height * FULL_HEIGHT_SHARE;
@@ -261,13 +279,11 @@ export function SpineSheet(props: SpineSheetProps) {
         <Animated.View style={dragStyle} pointerEvents="box-none" className="flex-1 justify-end">
           <GlassPanel maxHeight={fullHeight}>
             <Animated.View style={heightStyle} className="shrink">
-              <ScrollView
+              {/* Reanimated's scroll handler needs the animated scroll view. */}
+              <Animated.ScrollView
                 keyboardShouldPersistTaps="handled"
                 ref={scrollRef}
-                onScroll={(event) => {
-                  scrollY.set(event.nativeEvent.contentOffset.y);
-                  handleScroll(event);
-                }}
+                onScroll={scrollHandler}
                 scrollEventThrottle={16}
                 onLayout={handleLayout}
                 // A growing note or a new checklist row pushes the focused field down.
@@ -284,8 +300,8 @@ export function SpineSheet(props: SpineSheetProps) {
                 }}
                 scrollIndicatorInsets={{ top: SPINE_HEADER_HEIGHT, bottom: keyboardHeight }}
               >
-                {children(revealFocusedField)}
-              </ScrollView>
+                {content}
+              </Animated.ScrollView>
             </Animated.View>
             {/* Outside the scroll, so the check stays reachable while typing. */}
             <View className="absolute inset-x-0 top-0">

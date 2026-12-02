@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   Dimensions,
   Keyboard,
@@ -52,13 +52,18 @@ export function useKeyboardInset() {
     covering.current = shown ? coveredBy(shown.screenY) : 0;
     const subscription = Keyboard.addListener('keyboardWillChangeFrame', (event) => {
       covering.current = coveredBy(event.endCoordinates.screenY);
-      setKeyboardHeight(covering.current);
+      // The keyboard fires this repeatedly during an interactive drag; skipping equal heights keeps
+      // the (memoized) sheet from re-rendering per frame of that drag.
+      setKeyboardHeight((current) => {
+        const next = covering.current;
+        return current === next ? current : next;
+      });
     });
     return () => subscription.remove();
   }, []);
 
   /** Scrolls just far enough to show the focused field above the keyboard; never scrolls back up. */
-  const revealFocusedField = () => {
+  const revealFocusedField = useCallback(() => {
     // After the frame that applies the new inset or layout.
     requestAnimationFrame(() => {
       const field = TextInput.State.currentlyFocusedInput();
@@ -69,17 +74,21 @@ export function useKeyboardInset() {
         if (target > offset.current) scrollRef.current?.scrollTo({ y: target, animated: true });
       });
     });
-  };
+  }, []);
 
   useEffect(() => {
     if (keyboardHeight > 0) revealFocusedField();
-  }, [keyboardHeight]);
+  }, [keyboardHeight, revealFocusedField]);
 
   return {
     scrollRef,
     keyboardHeight,
     keyboardOpen: keyboardHeight > 0 || androidKeyboardOpen,
     revealFocusedField,
+    // Tracks the offset for reveal math; `noteOffset` is its form for `runOnJS` from a scroll worklet.
+    noteOffset: (contentOffsetY: number) => {
+      offset.current = contentOffsetY;
+    },
     handleScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       offset.current = event.nativeEvent.contentOffset.y;
     },
