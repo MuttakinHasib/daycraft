@@ -144,10 +144,11 @@ function RootStack() {
   // The month picker is on `surface`; the sheet's own background fills the space under its grid.
   const monthPickerSheet: NativeStackNavigationOptions =
     Platform.OS === 'android' ? createSheet : { ...pickerSheet, contentStyle: { backgroundColor: colors.surface } };
-  // The Activity sheet is the system's form sheet on iOS: UIKit slides it in, dismisses it interactively and
-  // raises it above the keyboard, and its panel is the system sheet material under the translucent surface veil
-  // the glass panel used. Android keeps the transparent modal that draws its own panel.
-  const activitySheet: NativeStackNavigationOptions =
+  // The create and edit sheets (Activity, Habit and Goal) are the system's form sheet on iOS: UIKit slides
+  // them in, dismisses them interactively and raises them above the keyboard, and their panel is the system
+  // sheet material under the translucent surface veil the glass panel used. Android keeps the transparent
+  // modal that draws its own panel.
+  const nativeSheet: NativeStackNavigationOptions =
     Platform.OS === 'android'
       ? createSheet
       : {
@@ -171,10 +172,10 @@ function RootStack() {
       }}
     >
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="activity/new" options={activitySheet} />
-      <Stack.Screen name="activity/[id]/index" options={activitySheet} />
-      <Stack.Screen name="habit/new" options={createSheet} />
-      <Stack.Screen name="goal/new" options={createSheet} />
+      <Stack.Screen name="activity/new" options={nativeSheet} />
+      <Stack.Screen name="activity/[id]/index" options={nativeSheet} />
+      <Stack.Screen name="habit/new" options={nativeSheet} />
+      <Stack.Screen name="goal/new" options={nativeSheet} />
       <Stack.Screen name="month-picker" options={monthPickerSheet} />
       <Stack.Screen name="activity/pick-date" options={pickerSheet} />
       <Stack.Screen name="activity/pick-time" options={pickerSheet} />
