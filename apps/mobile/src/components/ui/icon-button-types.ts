@@ -13,6 +13,7 @@ export type IconButtonSize = (typeof IconButtonSize)[keyof typeof IconButtonSize
 export interface IconButtonMenuItem {
   /** Also the item's key, so unique within its menu. */
   label: string;
+  subtitle?: string;
   /** `copy` or `trash`; each has its symbol in `sf-symbols.ts`. */
   icon: MenuIconName;
   /** `danger`, in its own group below the others. */

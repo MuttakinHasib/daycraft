@@ -1,18 +1,25 @@
-import type { SemanticColor } from '@daycraft/design-tokens';
+import { glass, type SemanticColor, withOpacity } from '@daycraft/design-tokens';
+import type { ColorScheme } from '@daycraft/domain';
 import type { NativeStackNavigationOptions } from 'expo-router';
 import type { PlatformOSType } from 'react-native';
+
+interface IosSurfaceParams {
+  liquidGlass: boolean;
+  scheme: ColorScheme;
+  surfaceColor: string;
+}
 
 export interface SheetRouteOptionsParams {
   platform: PlatformOSType;
   liquidGlass: boolean;
   reduceMotion: boolean;
+  scheme: ColorScheme;
   colors: Record<SemanticColor, string>;
 }
 
 export interface SheetRouteOptions {
   formSheet: NativeStackNavigationOptions;
-  toolbarPicker: NativeStackNavigationOptions;
-  datePicker: NativeStackNavigationOptions;
+  childPicker: NativeStackNavigationOptions;
   monthPicker: NativeStackNavigationOptions;
 }
 
@@ -46,48 +53,44 @@ function iosToolbarHeader(liquidGlass: boolean): NativeStackNavigationOptions {
   };
 }
 
-function iosSurface(liquidGlass: boolean, fallbackColor: string): NativeStackNavigationOptions['contentStyle'] {
-  return { backgroundColor: liquidGlass ? 'transparent' : fallbackColor };
+function iosSurface(params: IosSurfaceParams): NativeStackNavigationOptions['contentStyle'] {
+  const { liquidGlass, scheme, surfaceColor } = params;
+  return {
+    backgroundColor: liquidGlass ? withOpacity(surfaceColor, glass.veil[scheme].opacity) : surfaceColor,
+  };
 }
 
 export function buildSheetRouteOptions(params: SheetRouteOptionsParams): SheetRouteOptions {
-  const { platform, liquidGlass, reduceMotion, colors } = params;
+  const { platform, liquidGlass, reduceMotion, scheme, colors } = params;
+
+  const overlayModal: NativeStackNavigationOptions = {
+    presentation: 'transparentModal',
+    headerShown: false,
+    animation: reduceMotion ? 'none' : 'fade',
+  };
 
   if (platform !== 'ios') {
-    const customModal: NativeStackNavigationOptions = {
-      presentation: 'transparentModal',
-      headerShown: false,
-      animation: reduceMotion ? 'none' : 'fade',
-    };
     return {
-      formSheet: customModal,
-      toolbarPicker: customModal,
-      datePicker: customModal,
-      monthPicker: customModal,
+      formSheet: overlayModal,
+      childPicker: overlayModal,
+      monthPicker: overlayModal,
     };
   }
 
   const toolbarHeader = iosToolbarHeader(liquidGlass);
+  const surfaceStyle = iosSurface({ liquidGlass, scheme, surfaceColor: colors.surface });
+
   return {
     formSheet: {
       ...IOS_BASE_SHEET,
       ...toolbarHeader,
-      contentStyle: iosSurface(liquidGlass, colors.surface),
+      contentStyle: surfaceStyle,
     },
-    toolbarPicker: {
-      ...IOS_BASE_SHEET,
-      ...toolbarHeader,
-      contentStyle: iosSurface(liquidGlass, colors.elevated),
-    },
-    datePicker: {
-      ...IOS_BASE_SHEET,
-      headerShown: false,
-      contentStyle: iosSurface(liquidGlass, colors.elevated),
-    },
+    childPicker: overlayModal,
     monthPicker: {
       ...IOS_BASE_SHEET,
       headerShown: false,
-      contentStyle: iosSurface(liquidGlass, colors.surface),
+      contentStyle: surfaceStyle,
     },
   };
 }

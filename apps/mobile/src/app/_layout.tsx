@@ -1,3 +1,4 @@
+import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import {
   router,
   Stack,
@@ -15,6 +16,7 @@ import { Uniwind } from 'uniwind';
 
 import { APP_GLASS_TARGET, DialogHost, GlassBehindContext, GlassTarget, ToastProvider } from '@/components/ui';
 import { MigrationsGate } from '@/data/migrations-gate';
+import { buildSheetRouteOptions } from '@/features/activity-sheet/sheet-route-options';
 import {
   addFocusEndResponseListener,
   clearFocusEndLaunchResponse,
@@ -32,12 +34,12 @@ import { resetHabitsDate } from '@/features/habits/habits-date';
 import { popToHabitsList } from '@/features/habits/pop-to-habits-list';
 import { hasOnboarded } from '@/features/onboarding/onboarding-store';
 import { AnimatedSplash } from '@/features/splash/animated-splash';
-import { AppTheme, useScreenStatusBarStyle, useThemeColors } from '@/theme/app-theme';
+import { AppTheme, useColorScheme, useScreenStatusBarStyle, useThemeColors } from '@/theme/app-theme';
 
 import '@/features/notifications/notification-handler';
 import '@/global.css';
 
-// Focus is full-screen, outside the tabs: the tab bar is hidden and × returns to Plan (navigation-and-modules).
+const LIQUID_GLASS = isLiquidGlassAvailable();
 const FOCUS_MODAL: NativeStackNavigationOptions = { presentation: 'fullScreenModal' };
 
 // Launch work that must not land under the splash's first frames, where the whole tree is mounting:
@@ -137,9 +139,15 @@ function RootStack() {
     if (hasHabitReminderLaunchResponse()) openHabits();
     return addHabitReminderResponseListener(() => openHabits());
   }, [navigationKey]);
+  const scheme = useColorScheme();
   const colors = useThemeColors();
-  // On iOS the pickers are native form sheets sized to their content, with no grabber. Android's form sheet takes
-  // vertical drags from the wheels, so there each is a transparent modal that draws its own panel (`PickerFrame`).
+  const sheetOptions = buildSheetRouteOptions({
+    platform: Platform.OS,
+    liquidGlass: LIQUID_GLASS,
+    reduceMotion,
+    scheme,
+    colors,
+  });
   const pickerSheet: NativeStackNavigationOptions =
     Platform.OS === 'android'
       ? createSheet
@@ -149,13 +157,11 @@ function RootStack() {
           sheetGrabberVisible: false,
           contentStyle: { backgroundColor: colors.elevated },
         };
-  // The month picker is on `surface`; the sheet's own background fills the space under its grid.
   const monthPickerSheet: NativeStackNavigationOptions =
     Platform.OS === 'android' ? createSheet : { ...pickerSheet, contentStyle: { backgroundColor: colors.surface } };
   return (
     <Stack
       screenOptions={{ headerShown: false, statusBarStyle }}
-      // Each screen is a layer glass can blur, and knows the one under it: a sheet's panel blurs that.
       screenLayout={({ children, route, navigation }) => {
         const routes = navigation.getState().routes;
         const under = routes[routes.findIndex((other: { key: string }) => other.key === route.key) - 1]?.key;
@@ -167,8 +173,8 @@ function RootStack() {
       }}
     >
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="activity/new" options={createSheet} />
-      <Stack.Screen name="activity/[id]/index" options={createSheet} />
+      <Stack.Screen name="activity/new" options={sheetOptions.formSheet} />
+      <Stack.Screen name="activity/[id]/index" options={sheetOptions.formSheet} />
       <Stack.Screen name="habit/new" options={createSheet} />
       <Stack.Screen name="goal/new" options={createSheet} />
       <Stack.Screen name="month-picker" options={monthPickerSheet} />

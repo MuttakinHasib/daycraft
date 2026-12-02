@@ -36,7 +36,7 @@ interface MenuRowProps {
 }
 
 function MenuRow({ item, onPress }: MenuRowProps) {
-  const { label, icon, destructive = false, disabled = false } = item;
+  const { label, subtitle, icon, destructive = false, disabled = false } = item;
   const tone = cn({ 'text-danger': destructive, 'text-ink': !destructive });
   return (
     <Pressable
@@ -47,7 +47,10 @@ function MenuRow({ item, onPress }: MenuRowProps) {
       className="min-h-12 flex-row items-center gap-3 px-4 py-2 active:bg-ink/8 disabled:opacity-40"
     >
       <Icon name={icon} size={18} colorClassName={tone} />
-      <Text className={cn('shrink type-body', tone)}>{label}</Text>
+      <View className="min-w-0 flex-1">
+        <Text className={cn('type-body', tone)}>{label}</Text>
+        {subtitle ? <Text className="type-meta text-ink-muted">{subtitle}</Text> : null}
+      </View>
     </Pressable>
   );
 }

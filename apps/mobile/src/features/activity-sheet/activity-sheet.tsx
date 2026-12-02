@@ -24,12 +24,12 @@ import { activityRepository } from '@/data/activity-store';
 import { markJustCreated } from '@/features/plan/plan-state';
 import { askScope, ScopeAction, scopeToastSuffix } from '@/features/repeat/ask-scope';
 
+import { FormSheet } from './form-sheet';
 import { openPicker, type PickResult, subscribePick } from './pick-channel';
 import { ChecklistSection, NotesSection } from './spine-checklist-notes';
 import { ColourRow } from './spine-colour-row';
 import { IdentityRow } from './spine-identity';
 import { LocationSection } from './spine-location';
-import { SpineSheet } from './spine-sheet';
 import { WhenCard } from './spine-when-card';
 
 interface ActivitySheetProps {
@@ -146,22 +146,25 @@ export function ActivitySheet({ initial, today, activityId }: ActivitySheetProps
   const duplicate = () => {
     if (activityId) router.replace({ pathname: '/activity/new', params: { from: activityId } });
   };
-  // Duplicate copies the stored task, so it waits for unsaved changes.
   const moreMenu: IconButtonMenu | undefined = isNew
     ? undefined
     : {
-        title: dirty ? 'Save changes to duplicate' : undefined,
         items: [
-          { label: 'Duplicate', icon: 'copy', disabled: dirty, onPress: duplicate },
+          {
+            label: 'Duplicate',
+            subtitle: dirty ? 'Save changes to duplicate' : undefined,
+            icon: 'copy',
+            disabled: dirty,
+            onPress: duplicate,
+          },
           { label: `Delete ${noun}`, icon: 'trash', destructive: true, onPress: remove },
         ],
       };
 
   return (
-    <SpineSheet
+    <FormSheet
       title={`${isNew ? 'New' : 'Edit'} ${noun}`}
       moreMenu={moreMenu}
-      // A new task always has the check, so an untouched duplicate can be saved.
       onConfirm={isNew || dirty ? save : undefined}
       confirmDisabled={!validateActivity(draft).ok}
       confirmLabel={isNew ? `Add ${noun}` : 'Save changes'}
@@ -225,6 +228,6 @@ export function ActivitySheet({ initial, today, activityId }: ActivitySheetProps
           <NotesSection notes={draft.notes} onChangeNotes={(notes) => change({ notes })} onFieldFocus={onFieldFocus} />
         </>
       )}
-    </SpineSheet>
+    </FormSheet>
   );
 }
