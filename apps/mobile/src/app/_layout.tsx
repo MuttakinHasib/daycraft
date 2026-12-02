@@ -157,18 +157,13 @@ function RootStack() {
   const monthPickerSheet: NativeStackNavigationOptions =
     Platform.OS === 'android' ? createSheet : { ...pickerSheet, contentStyle: { backgroundColor: colors.surface } };
   // The create and edit sheets (Activity, Habit and Goal) are the system's form sheet on iOS: UIKit slides
-  // them in, dismisses them interactively and raises them above the keyboard, and their panel is the system
-  // sheet material under the translucent surface veil the glass panel used. Android keeps the transparent
-  // modal that draws its own panel.
+  // them in, sizes them to their content, dismisses them interactively and raises them above the keyboard,
+  // and their panel is the system sheet material under the translucent surface veil the glass panel used.
+  // Android keeps the transparent modal that draws its own panel.
   const nativeSheet: NativeStackNavigationOptions =
     Platform.OS === 'android'
       ? createSheet
-      : {
-          presentation: 'formSheet',
-          sheetAllowedDetents: 'fitToContents',
-          sheetGrabberVisible: false,
-          contentStyle: { backgroundColor: withOpacity(colors.surface, glass.veil[scheme].opacity) },
-        };
+      : { ...pickerSheet, contentStyle: { backgroundColor: withOpacity(colors.surface, glass.veil[scheme].opacity) } };
   return (
     <Stack
       screenOptions={{ headerShown: false, statusBarStyle }}
