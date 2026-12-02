@@ -19,11 +19,18 @@ export interface SheetRouteOptionsParams {
 
 export interface SheetRouteOptions {
   formSheet: NativeStackNavigationOptions;
-  childPicker: NativeStackNavigationOptions;
+  toolbarPicker: NativeStackNavigationOptions;
+  datePicker: NativeStackNavigationOptions;
   monthPicker: NativeStackNavigationOptions;
 }
 
-const IOS_BASE_SHEET: NativeStackNavigationOptions = {
+const IOS_FORM_SHEET: NativeStackNavigationOptions = {
+  presentation: 'formSheet',
+  sheetAllowedDetents: [1.0],
+  sheetGrabberVisible: false,
+};
+
+const IOS_FIT_SHEET: NativeStackNavigationOptions = {
   presentation: 'formSheet',
   sheetAllowedDetents: 'fitToContents',
   sheetGrabberVisible: false,
@@ -63,32 +70,42 @@ function iosSurface(params: IosSurfaceParams): NativeStackNavigationOptions['con
 export function buildSheetRouteOptions(params: SheetRouteOptionsParams): SheetRouteOptions {
   const { platform, liquidGlass, reduceMotion, scheme, colors } = params;
 
-  const overlayModal: NativeStackNavigationOptions = {
-    presentation: 'transparentModal',
-    headerShown: false,
-    animation: reduceMotion ? 'none' : 'fade',
-  };
-
   if (platform !== 'ios') {
+    const customModal: NativeStackNavigationOptions = {
+      presentation: 'transparentModal',
+      headerShown: false,
+      animation: reduceMotion ? 'none' : 'fade',
+    };
     return {
-      formSheet: overlayModal,
-      childPicker: overlayModal,
-      monthPicker: overlayModal,
+      formSheet: customModal,
+      toolbarPicker: customModal,
+      datePicker: customModal,
+      monthPicker: customModal,
     };
   }
 
   const toolbarHeader = iosToolbarHeader(liquidGlass);
   const surfaceStyle = iosSurface({ liquidGlass, scheme, surfaceColor: colors.surface });
+  const elevatedStyle = iosSurface({ liquidGlass, scheme, surfaceColor: colors.elevated });
 
   return {
     formSheet: {
-      ...IOS_BASE_SHEET,
+      ...IOS_FORM_SHEET,
       ...toolbarHeader,
       contentStyle: surfaceStyle,
     },
-    childPicker: overlayModal,
+    toolbarPicker: {
+      ...IOS_FIT_SHEET,
+      ...toolbarHeader,
+      contentStyle: elevatedStyle,
+    },
+    datePicker: {
+      ...IOS_FIT_SHEET,
+      headerShown: false,
+      contentStyle: elevatedStyle,
+    },
     monthPicker: {
-      ...IOS_BASE_SHEET,
+      ...IOS_FIT_SHEET,
       headerShown: false,
       contentStyle: surfaceStyle,
     },

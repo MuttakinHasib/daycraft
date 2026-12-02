@@ -39,6 +39,10 @@ import { AppTheme, useColorScheme, useScreenStatusBarStyle, useThemeColors } fro
 import '@/features/notifications/notification-handler';
 import '@/global.css';
 
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
+
 const LIQUID_GLASS = isLiquidGlassAvailable();
 const FOCUS_MODAL: NativeStackNavigationOptions = { presentation: 'fullScreenModal' };
 
@@ -49,12 +53,6 @@ const afterLaunchSettles = (work: () => void) => setTimeout(work, 400);
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
   const reduceMotion = useReducedMotion();
-  // The activity, habit and goal sheets are transparent modals over the dimmed screen, with their own discard guard.
-  // The route fades so the scrim stays put while the sheet slides up.
-  const createSheet: NativeStackNavigationOptions = {
-    presentation: 'transparentModal',
-    animation: reduceMotion ? 'none' : 'fade',
-  };
   const navigationKey = useRootNavigationState()?.key;
   // The first launch opens onboarding under the splash, so it is there when the splash fades.
   // Opened once per launch: the navigation state can report ready more than once.
@@ -148,17 +146,6 @@ function RootStack() {
     scheme,
     colors,
   });
-  const pickerSheet: NativeStackNavigationOptions =
-    Platform.OS === 'android'
-      ? createSheet
-      : {
-          presentation: 'formSheet',
-          sheetAllowedDetents: 'fitToContents',
-          sheetGrabberVisible: false,
-          contentStyle: { backgroundColor: colors.elevated },
-        };
-  const monthPickerSheet: NativeStackNavigationOptions =
-    Platform.OS === 'android' ? createSheet : { ...pickerSheet, contentStyle: { backgroundColor: colors.surface } };
   return (
     <Stack
       screenOptions={{ headerShown: false, statusBarStyle }}
@@ -177,13 +164,13 @@ function RootStack() {
       <Stack.Screen name="activity/[id]/index" options={sheetOptions.formSheet} />
       <Stack.Screen name="habit/new" options={sheetOptions.formSheet} />
       <Stack.Screen name="goal/new" options={sheetOptions.formSheet} />
-      <Stack.Screen name="month-picker" options={monthPickerSheet} />
-      <Stack.Screen name="activity/pick-date" options={pickerSheet} />
-      <Stack.Screen name="activity/pick-time" options={pickerSheet} />
-      <Stack.Screen name="activity/pick-repeat" options={pickerSheet} />
-      <Stack.Screen name="activity/pick-colour" options={pickerSheet} />
-      <Stack.Screen name="activity/pick-icon" options={pickerSheet} />
-      <Stack.Screen name="habit/pick-reminder" options={pickerSheet} />
+      <Stack.Screen name="month-picker" options={sheetOptions.monthPicker} />
+      <Stack.Screen name="activity/pick-date" options={sheetOptions.datePicker} />
+      <Stack.Screen name="activity/pick-time" options={sheetOptions.toolbarPicker} />
+      <Stack.Screen name="activity/pick-repeat" options={sheetOptions.toolbarPicker} />
+      <Stack.Screen name="activity/pick-colour" options={sheetOptions.toolbarPicker} />
+      <Stack.Screen name="activity/pick-icon" options={sheetOptions.toolbarPicker} />
+      <Stack.Screen name="habit/pick-reminder" options={sheetOptions.toolbarPicker} />
       <Stack.Screen name="focus/index" options={FOCUS_MODAL} />
       <Stack.Screen name="focus/[activityId]" options={FOCUS_MODAL} />
       <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />

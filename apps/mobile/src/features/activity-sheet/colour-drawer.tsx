@@ -1,10 +1,11 @@
 import { hexFromHsv, hsvFromHex } from '@daycraft/design-tokens';
 import { ActivityHue, recentCustomColors, toHexColor, type ActivityColor, type IconName } from '@daycraft/domain';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { colorValue, Icon, inkClassOn, SectionLabel, strokeColor } from '@/components/ui';
 import { useUsedCustomColors } from '@/data/activity-store';
+import { TABULAR } from '@/lib/tabular';
 import { useColorScheme } from '@/theme/app-theme';
 
 import { ColourSlider, RAINBOW } from './colour-slider';
@@ -87,8 +88,6 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
     <Drawer>
       <DrawerHeader
         title="Choose a color"
-        value={hex.toUpperCase()}
-        valueColor={hexColor}
         onClose={onClose}
         onConfirm={() => onCommit(picked)}
         confirmLabel="Set color"
@@ -119,7 +118,12 @@ export function ColourDrawer({ color, icon, onClose, onCommit }: ColourDrawerPro
         >
           <Icon name={icon} size={22} colorClassName={inkClassOn(picked)} />
         </View>
-        <SectionLabel muted>Presets</SectionLabel>
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} style={[TABULAR, { color: hexColor }]} className="type-activity">
+            {hex.toUpperCase()}
+          </Text>
+          <SectionLabel muted>Presets</SectionLabel>
+        </View>
       </View>
       <View className="flex-row flex-wrap gap-y-3 px-page">
         {presets.map((preset) => (

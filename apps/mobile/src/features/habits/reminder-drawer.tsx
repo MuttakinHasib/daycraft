@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { Chip, ChipTone } from '@/components/ui';
 import { Drawer, DrawerHeader } from '@/features/activity-sheet/drawer';
+import { usePickerDismiss } from '@/features/activity-sheet/picker-frame';
 import { ClockWheels } from '@/features/activity-sheet/time-wheels';
 import { scaledSlop } from '@/lib/scale';
 
@@ -26,7 +27,26 @@ interface ReminderDrawerProps {
   onCommit: (time: MinutesOfDay | null) => void;
 }
 
-/** "Reminder": one time of day on the time drawer's wheels. */
+interface TurnOffActionProps {
+  onTurnOff: () => void;
+}
+
+function TurnOffAction({ onTurnOff }: TurnOffActionProps) {
+  const dismiss = usePickerDismiss();
+  return (
+    <View className="flex-row justify-center pb-3">
+      <Chip
+        tone={ChipTone.TRANSLUCENT}
+        hitSlop={OFF_SLOP}
+        accessibilityLabel="Turn the reminder off"
+        onPress={() => dismiss(onTurnOff)}
+      >
+        Turn off
+      </Chip>
+    </View>
+  );
+}
+
 export function ReminderDrawer({ time, onClose, onCommit }: ReminderDrawerProps) {
   const [initial] = useState(() => time ?? DEFAULT_REMINDER_TIME);
   const [picked, setPicked] = useState(initial);
@@ -36,18 +56,7 @@ export function ReminderDrawer({ time, onClose, onCommit }: ReminderDrawerProps)
       <View className="px-3 pt-1 pb-2">
         <ClockWheels initial={initial} onTick={setPicked} />
       </View>
-      {time !== null && (
-        <View className="flex-row justify-center pb-3">
-          <Chip
-            tone={ChipTone.TRANSLUCENT}
-            hitSlop={OFF_SLOP}
-            accessibilityLabel="Turn the reminder off"
-            onPress={() => onCommit(null)}
-          >
-            Turn off
-          </Chip>
-        </View>
-      )}
+      {time !== null && <TurnOffAction onTurnOff={() => onCommit(null)} />}
     </Drawer>
   );
 }
