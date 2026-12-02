@@ -57,18 +57,18 @@ src/app/
       journal.tsx
   focus/index.tsx             # full-screen modal, no activity
   focus/[activityId].tsx      # full-screen modal, on one activity
-  activity/new.tsx            # activity sheet, creating (formSheet presentation)
+  activity/new.tsx            # activity sheet, creating (native formSheet on iOS, ADR-0012)
   activity/[activityId].tsx   # activity sheet, opened editable; no separate edit route
-  habit/new.tsx               # habit sheet, creating and editing (?id=), transparent modal
+  habit/new.tsx               # habit sheet, creating and editing (?id=)
   habit/pick-reminder.tsx     # the habit sheet's reminder drawer
-  goal/new.tsx                # goal sheet, creating and editing (?id=), transparent modal
+  goal/new.tsx                # goal sheet, creating and editing (?id=)
   routine/new.tsx
   month-picker.tsx
 ```
 
 The + is not a route. It is a button in the tab bar that reads the focused route and opens the matching sheet.
 
-Prefer Expo Router modal / form-sheet presentation for sheets so they get native gestures and back handling. Check the SDK 58 docs for the current presentation options before implementing.
+Every sheet route's presentation options come from `buildSheetRouteOptions` (`features/activity-sheet/sheet-route-options.ts`): native `formSheet`s with the UIKit navigation bar on iOS (`[1.0]` detent for the create/edit sheets so stacked pickers never shrink them, `'fitToContents'` for the pickers), and `transparentModal`s with the matching custom hosts on Android. See ADR-0012.
 
 ## Screens
 
@@ -217,7 +217,7 @@ Built from [goal-detail.png](../../../../docs/design/reference/screens/phone/dar
 
 ### Goal sheet
 
-One sheet creates and edits, built from the task sheet's parts. It is a transparent modal over the dimmed screen with a floating header (see [interaction patterns](interaction-patterns.md#sheet-headers-confirm-check-decided-2026-11-29)).
+One sheet creates and edits, built from the task sheet's parts. It presents on the shared `FormSheet` host — a native `formSheet` with the `Stack.Title` / `Stack.Toolbar` header on iOS, the matching custom glass host on Android (ADR-0012; see [interaction patterns](interaction-patterns.md#sheet-headers-confirm-check-decided-2026-11-29)).
 
 - **Header:** ×, **New goal** or **Edit goal**, and the check. Editing adds ⋯ with **Delete goal**.
 - **Sections, in order:**

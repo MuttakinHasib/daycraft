@@ -44,15 +44,14 @@ Toast behavior:
 ## Sheets
 
 - Every create and edit flow opens in a **bottom sheet**. Full-screen screens are reserved for Focus.
-- **Opening:** the sheet slides up (`sheet-up`: 48pt, 340ms, `ease-snap`) and the scrim fades in.
-- **Closing:** tap the scrim or × (top-left), or swipe down (native sheet).
+- **Opening:** the sheet presents as a native `formSheet` on iOS (ADR-0012), or slides up (`sheet-up`: 48pt, 340ms, `ease-snap`) with the scrim fading in on Android.
+- **Closing:** tap the scrim or × (top-left), or swipe down (the native sheet on iOS; the header on Android).
 - **Height of the creation sheets (New task, New goal, New habit, and their edit forms on the same sheet):**
-  - It opens at the height of its content, up to 94%.
-  - Pulling it up makes it full height. The header is what you pull.
-  - While the keyboard is open it is full height; when the keyboard closes it goes back to what it was before.
-  - Closing by ×, a tap outside, a pull-down or the check slides the sheet down as it slid up, while the dimmed screen clears. These sheets take no touches while closing. Android's back button with nothing to lose only fades.
-  - A sheet pulled up before typing stays full when a pull-down closes the keyboard.
-  - Pulling down steps back one level first: a full sheet closes the keyboard or returns to its content's height, and the next pull closes the sheet.
+  - On iOS the sheet presents at the system's full sheet detent, so a stacked picker `formSheet` never shrinks or collapses it (the pickers themselves are `'fitToContents'`).
+  - On Android it opens at the height of its content, up to 94%.
+  - While the keyboard is open the sheet grows to keep the focused field visible; when the keyboard closes it goes back to what it was before.
+  - Closing by ×, a tap outside, a pull-down or the check slides the sheet down as it slid up, while the dimmed screen clears (Android's host; on iOS the system dismisses natively). These sheets take no touches while closing. Android's back button with nothing to lose only fades.
+  - On Android, pulling down steps back one level first: a full sheet closes the keyboard or returns to its content's height, and the next pull closes the sheet.
 - **Sheet types:**
   - **Activity sheet** (one sheet to open, edit and create tasks and events; canvas row "Activity sheet" on the v3 page):
     - **Opens editable.** Tapping a capsule, a list row or a search result opens the sheet with every field live. There is no read-only view, no pencil and no separate edit screen.
@@ -104,7 +103,7 @@ The previous activity sheet (the hue header band, the pills and its small floati
 
 ### Android sheets, menus and dialogs (decided 2026-12-01)
 
-Android's native form sheet takes every vertical drag to move itself, so wheels inside it can't scroll and a swipe on one closes the sheet. There, each picker route is a transparent modal that draws its own bottom panel (`PickerFrame`); a tap on the dimmed screen or the back button closes it. iOS keeps its form sheets. Menus and dialogs are Daycraft's own, drawn like the iOS ones, on [Android glass](../design/components.md#iconbutton-and-textbutton-native).
+Android's native form sheet takes every vertical drag to move itself, so wheels inside it can't scroll and a swipe on one closes the sheet. There, each picker route is a transparent modal that draws its own bottom panel (`PickerFrame`); a tap on the dimmed screen or the back button closes it, and a pull-down on the panel's header dismisses it with the same slide-down exit as `FormSheet`. iOS keeps its form sheets. Menus and dialogs are Daycraft's own, drawn like the iOS ones, on [Android glass](../design/components.md#iconbutton-and-textbutton-native).
 
 ### Sheet headers: confirm check (decided 2026-11-29)
 
@@ -119,10 +118,10 @@ The current canvas replaces the bottom primary button of every form sheet and dr
 - **Duplicate** swaps the sheet for a **New task** holding a copy: same title, color, icon, length, notes and subtasks (unticked), starting when the original ends, never repeating. Nothing is saved until the check. While there are unsaved changes it is disabled, under "Save changes to duplicate".
 - **While editing, the check shows only once something has changed.** A new task always shows it, so an untouched copy can be saved. The reference screen [sheet-edit-task.png](../../../../docs/design/reference/screens/phone/dark/sheet-edit-task.png) predates the ⋯ menu: it still shows the Delete task row and an always-visible check.
 - **How the task and goal sheets open.** Creating and editing use the same transparent modal over the dimmed screen. A form sheet would show as a second sheet behind it. Events and routines use the same sheet (2026-12-01). The goal sheet is built from the task sheet's parts, so the keyboard and unsaved-changes rules below apply to both.
-- **A custom sheet (decided 2026-11-29).** We tried native sheets on iOS 26.3. Opening a picker over a native form sheet hid the task sheet, and the `@expo/ui` BottomSheet failed with the date picker and the discard prompt. Both sheets stay on `SpineSheet`. It has to work on every supported device, so anything in it that depends on iOS 26 needs a fallback.
-- **Header blur.** Content blurs progressively as it scrolls under the sheet header ([ScrollEdgeFade](../design/components.md#iconbutton-and-textbutton-native)). Android draws a near-opaque fade with no blur. iOS before 26 has not been tested.
-- **Keyboard on these sheets (iOS).** They don't use `automaticallyAdjustKeyboardInsets`. We think it measured the scroll view during the slide-in, while it was still below the screen. On a phone, the content scrolled out of view, and replacing it fixed that. `useKeyboardInset` adds an inset equal to the keyboard's height and scrolls only as far as the focused field needs.
-- **Unsaved-changes guard.** On these sheets, once something has changed, × turns into a native menu. A new task shows "Discard this task?" and **Discard task**, and a new goal says "goal" in both. Editing shows "Discard your changes?" and **Discard changes**. A tap outside the menu keeps editing. A tap on the dimmed screen or a pull down on the header asks "You have unsaved changes." with **Discard changes** and **Keep editing**. Other sheets ask the same.
+- **Native form sheets (decided 2026-12-02, ADR-0012; supersedes the 2026-11-29 custom-sheet note).** The task, habit and goal sheets present as native `formSheet` routes on iOS with the real UIKit navigation bar (`Stack.Title`, `Stack.Toolbar`) and the system's Liquid Glass material; the earlier "picker over a native sheet hid the task sheet" was UIKit collapsing a partial-height sheet, solved by presenting the create/edit sheets at the full detent (`[1.0]`) so stacked `fitToContents` pickers never shrink them. The ×, ⋯ and ✓ buttons are native toolbar items (a dirty × becomes a native discard menu; an edit ⋯ offers Duplicate disabled under "Save changes to duplicate" with a destructive Delete below the divider), and the unsaved-changes guard is `usePreventRemove`. Android keeps a matching custom host (`FormSheet`) on a `transparentModal` route; `SpineSheet` is deleted. Route presentation options for every sheet category come from one builder, `buildSheetRouteOptions`.
+- **Header blur.** iOS 26+ uses the system's own scroll-edge blur (`scrollEdgeEffects`, top edge soft — no hand-drawn blur layers); below 26 the native navigation bar's `headerBlurEffect` takes over, and Android draws `ScrollEdgeFade`, a near-opaque fade with no blur.
+- **Keyboard on these sheets (iOS).** The native form sheet relies on UIKit: `automaticallyAdjustKeyboardInsets` lifts the sheet, and the content insets under the bar with `useHeaderHeight()` padding. The custom `useKeyboardInset` path remains the Android host's.
+- **Unsaved-changes guard.** On these sheets, once something has changed, × turns into a native toolbar menu. A new task shows "Discard this task?" and **Discard task**, and a new goal says "goal" in both. Editing shows "Discard your changes?" and **Discard changes**. A tap outside the menu keeps editing. A tap on the dimmed screen or a pull down on the header asks "You have unsaved changes." with **Discard changes** and **Keep editing**. Other sheets ask the same. `usePreventRemove` blocks the native swipe-down and any outside removal (such as a habit reminder's tap).
 
 - Switching a task from Anytime to Timeline restores the last start time. An event can never be unscheduled.
 

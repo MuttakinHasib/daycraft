@@ -87,13 +87,15 @@ These are composed parts that one module built and another reuses, so each stays
 
 | Part | File (under `src/features/`) | Used by |
 |---|---|---|
-| `SpineSheet`: scrim, slide-up, content-fit height that pulls up to full (and is full under the keyboard), pull-to-dismiss, glass panel, floating header, keyboard handling, unsaved-changes guard | `activity-sheet/spine-sheet.tsx` | Task, habit and goal sheets |
+| `FormSheet`: the create/edit sheet host — native `formSheet` + `Stack.Title`/`Stack.Toolbar` on iOS (ADR-0012), the matching custom glass host on Android and fallback | `activity-sheet/form-sheet.*.tsx` | Task, habit and goal sheets |
+| `buildSheetRouteOptions`: every sheet route's presentation options (platform × Liquid Glass × Reduce Motion), pure and unit-tested | `activity-sheet/sheet-route-options.ts` | The root layout |
 | `IdentityRow` (a 56pt circle filled with the activity's color, its icon in `inkClassOn`, that opens the icon picker, beside a pill `card` title field; the caller sets the placeholder and, with `fieldLabel`, the field's name), `ColourRow` (a color wheel, a divider, the hues, in a scroll whose edge items turn soft), `ValueRow` (at accessibility text sizes the value moves under its label) | `activity-sheet/spine-*.tsx` | Task, habit and goal sheets |
 | `ChecklistSection` (subtasks or milestones: round marks, inline titles, add row) and `NotesSection` | `activity-sheet/spine-checklist-notes.tsx` | Task and goal sheets |
-| Date, color, icon and Repeat drawers, which answer through `pick-channel.ts` (the newest subscriber gets the result). `clearable` adds **Clear** to the date drawer; `requiresDay` takes **Never** off the Repeat drawer and holds its check while no day is selected | `activity-sheet/` | Task and goal sheets; the habit sheet uses color, icon and Repeat |
+| Date, color, icon and Repeat drawers, which answer through `pick-channel.ts` (the newest subscriber gets the result). `clearable` adds **Clear** to the date drawer; `requiresDay` takes **Never** off the Repeat drawer and holds its check while no day is selected. The drawer headers render native `Stack.Title` + `Stack.Toolbar` on iOS and the custom glass header on Android | `activity-sheet/` | Task and goal sheets; the habit sheet uses color, icon, Repeat and Reminder |
+| `PickerFrame`: a picker route's panel — the native form sheet is the panel on iOS; on Android a bottom glass panel with header-scoped swipe-down and a slide-down exit | `activity-sheet/picker-frame.tsx` | Every picker and the month picker |
 | `DateHeader` and `WeekStrip` (`onBrowse` for paging, `onSelectDate` for a day tap, `hideDots` on Habits) | `plan/` | Plan, Habits and Goals headers |
 | `RingArcs`: the track and arc that `ProgressRing`, `GoalRing` and a count habit's check ring draw (`strokeWidth` thins it) | `plan/progress-ring.tsx` | Plan, Habits and Goals headers, Goal detail, Habits rows and detail |
-| `useKeyboardInset` | `activity-sheet/use-keyboard-inset.ts` | `SpineSheet`, Goal detail |
+| `useKeyboardInset` | `activity-sheet/use-keyboard-inset.ts` | The Android `FormSheet` host, Goal detail |
 | `DashedAddRow` | `goals/dashed-add-row.tsx` | New goal and New habit on their tabs, Add milestone on Goal detail |
 
 ### EmptyState
