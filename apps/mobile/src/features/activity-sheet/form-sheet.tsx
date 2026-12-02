@@ -28,7 +28,6 @@ import { useKeyboardInset } from './use-keyboard-inset';
 
 const DISMISS_TRANSLATION = 120;
 const DISMISS_VELOCITY = 900;
-const EXPAND_TRANSLATION = 40;
 const DRAG_ACTIVATION: [number, number] = [-12, 12];
 const FULL_HEIGHT_SHARE = 0.94;
 const SETTLE = { duration: durations.sheetUp };
@@ -74,10 +73,8 @@ export function FormSheet(props: FormSheetProps) {
   const content = useMemo(() => children(revealFocusedField), [children, revealFocusedField]);
 
   const fullHeight = useWindowDimensions().height * FULL_HEIGHT_SHARE;
-  const [pulledUp, setPulledUp] = useState(false);
   const [contentHeight, setContentHeight] = useState(0);
-  const expanded = pulledUp || keyboardOpen;
-  const raised = pulledUp && contentHeight < fullHeight;
+  const expanded = keyboardOpen;
   const fitHeight = Math.min(contentHeight, fullHeight);
   const minHeight = useSharedValue(0);
   const wasExpanded = useRef(false);
@@ -152,26 +149,14 @@ export function FormSheet(props: FormSheetProps) {
       if (!reduceMotion) dragY.set(Math.max(0, event.translationY));
     },
     onDeactivate: (event) => {
-      if (event.translationY < -EXPAND_TRANSLATION || event.velocityY < -DISMISS_VELOCITY) {
-        setPulledUp(true);
-        return;
-      }
       const pulled = event.translationY > DISMISS_TRANSLATION && event.velocityY >= 0;
       const flicked = event.velocityY > DISMISS_VELOCITY;
-      if ((pulled || flicked) && (keyboardOpen || raised)) {
+      if (pulled || flicked) {
         if (keyboardOpen) {
           Keyboard.dismiss();
-          if (pulledUp) {
-            dragY.set(withTiming(0, SETTLE));
-            return;
-          }
-        } else {
-          setPulledUp(false);
+          takeOverDrag();
+          return;
         }
-        takeOverDrag();
-        return;
-      }
-      if (pulled || flicked) {
         requestClose(() => dragY.set(withTiming(0, SETTLE)));
         return;
       }
