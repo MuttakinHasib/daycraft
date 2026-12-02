@@ -13,6 +13,8 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
+import { glass, withOpacity } from '@daycraft/design-tokens';
+
 import { APP_GLASS_TARGET, DialogHost, GlassBehindContext, GlassTarget, ToastProvider } from '@/components/ui';
 import { MigrationsGate } from '@/data/migrations-gate';
 import {
@@ -32,7 +34,7 @@ import { resetHabitsDate } from '@/features/habits/habits-date';
 import { popToHabitsList } from '@/features/habits/pop-to-habits-list';
 import { hasOnboarded } from '@/features/onboarding/onboarding-store';
 import { AnimatedSplash } from '@/features/splash/animated-splash';
-import { AppTheme, useScreenStatusBarStyle, useThemeColors } from '@/theme/app-theme';
+import { AppTheme, useColorScheme, useScreenStatusBarStyle, useThemeColors } from '@/theme/app-theme';
 
 import '@/features/notifications/notification-handler';
 import '@/global.css';
@@ -43,8 +45,9 @@ const FOCUS_MODAL: NativeStackNavigationOptions = { presentation: 'fullScreenMod
 function RootStack() {
   const statusBarStyle = useScreenStatusBarStyle();
   const reduceMotion = useReducedMotion();
-  // The activity, habit and goal sheets are transparent modals over the dimmed screen, with their own discard guard.
-  // The route fades so the scrim stays put while the sheet slides up.
+  const scheme = useColorScheme();
+  // The habit and goal sheets are transparent modals over the dimmed screen, with their own discard guard; the
+  // Activity sheet joins them on Android. The route fades so the scrim stays put while the sheet slides up.
   const createSheet: NativeStackNavigationOptions = {
     presentation: 'transparentModal',
     animation: reduceMotion ? 'none' : 'fade',
@@ -141,6 +144,18 @@ function RootStack() {
   // The month picker is on `surface`; the sheet's own background fills the space under its grid.
   const monthPickerSheet: NativeStackNavigationOptions =
     Platform.OS === 'android' ? createSheet : { ...pickerSheet, contentStyle: { backgroundColor: colors.surface } };
+  // The Activity sheet is the system's form sheet on iOS: UIKit slides it in, dismisses it interactively and
+  // raises it above the keyboard, and its panel is the system sheet material under the translucent surface veil
+  // the glass panel used. Android keeps the transparent modal that draws its own panel.
+  const activitySheet: NativeStackNavigationOptions =
+    Platform.OS === 'android'
+      ? createSheet
+      : {
+          presentation: 'formSheet',
+          sheetAllowedDetents: 'fitToContents',
+          sheetGrabberVisible: false,
+          contentStyle: { backgroundColor: withOpacity(colors.surface, glass.veil[scheme].opacity) },
+        };
   return (
     <Stack
       screenOptions={{ headerShown: false, statusBarStyle }}
@@ -156,8 +171,8 @@ function RootStack() {
       }}
     >
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="activity/new" options={createSheet} />
-      <Stack.Screen name="activity/[id]/index" options={createSheet} />
+      <Stack.Screen name="activity/new" options={activitySheet} />
+      <Stack.Screen name="activity/[id]/index" options={activitySheet} />
       <Stack.Screen name="habit/new" options={createSheet} />
       <Stack.Screen name="goal/new" options={createSheet} />
       <Stack.Screen name="month-picker" options={monthPickerSheet} />
