@@ -23,12 +23,16 @@ function ValueColumn({ column }: ValueColumnProps) {
     column.options.findIndex((option) => option.value === column.value),
   );
   const [initialIndex] = useState(index);
-  // The row the wheel is on. A value that came from the wheel itself leaves it where the finger has it.
   const shown = useRef(index);
+  const emitted = useRef<Set<number>>(new Set());
   useEffect(() => {
+    if (emitted.current.has(index)) {
+      if (shown.current === index) emitted.current.clear();
+      return;
+    }
     if (shown.current === index) return;
+    emitted.current.clear();
     shown.current = index;
-    // Without animation: the rows passed on the way would each report back as a new value.
     ref.current?.scrollTo({ y: index * WHEEL_ROW_HEIGHT, animated: false });
   }, [index, ref]);
   return (
@@ -39,7 +43,9 @@ function ValueColumn({ column }: ValueColumnProps) {
       accessibilityLabel={column.label}
       visibleRows={VISIBLE_ROWS}
       onChange={(value) => {
-        shown.current = column.options.findIndex((option) => option.value === value);
+        const nextIndex = column.options.findIndex((option) => option.value === value);
+        shown.current = nextIndex;
+        emitted.current.add(nextIndex);
         column.onChange(value);
       }}
       onRest={() => undefined}
@@ -47,7 +53,7 @@ function ValueColumn({ column }: ValueColumnProps) {
   );
 }
 
-/** Snap-scroll wheels side by side, one per column, where the platform has no native wheel (Android). */
+/** Snap-scroll wheels side by side, one per column, on every platform. */
 export function Wheel({ columns, accessibilityLabel }: WheelProps) {
   const scheme = useColorScheme();
   return (

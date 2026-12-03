@@ -34,6 +34,8 @@ const IOS_FIT_SHEET: NativeStackNavigationOptions = {
   presentation: 'formSheet',
   sheetAllowedDetents: 'fitToContents',
   sheetGrabberVisible: false,
+  // A picker holds wheels, which drag vertically: a swipe down on one must scroll it, not close the sheet.
+  gestureEnabled: false,
 };
 
 const IOS_SCROLL_EDGE_EFFECTS: NonNullable<NativeStackNavigationOptions['scrollEdgeEffects']> = {

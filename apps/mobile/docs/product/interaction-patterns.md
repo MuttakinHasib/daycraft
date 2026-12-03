@@ -45,7 +45,7 @@ Toast behavior:
 
 - Every create and edit flow opens in a **bottom sheet**. Full-screen screens are reserved for Focus.
 - **Opening:** the sheet presents as a native `formSheet` on iOS (ADR-0012), or slides up (`sheet-up`: 48pt, 340ms, `ease-snap`) with the scrim fading in on Android.
-- **Closing:** tap the scrim or × (top-left), or swipe down (the native sheet on iOS; the header on Android).
+- **Closing:** tap the scrim or × (top-left), or swipe down (the native sheet on iOS; the header on Android). The pickers don't swipe down on either platform: their wheels drag vertically, so they close on ×, the check or a pick, or a tap on the dimmed screen (Android).
 - **Height of the creation sheets (New task, New goal, New habit, and their edit forms on the same sheet):**
   - On iOS the sheet presents at the system's full sheet detent, so a stacked picker `formSheet` never shrinks or collapses it (the pickers themselves are `'fitToContents'`).
   - On Android it opens at the height of its content, up to 94%.
@@ -103,7 +103,7 @@ The previous activity sheet (the hue header band, the pills and its small floati
 
 ### Android sheets, menus and dialogs (decided 2026-12-01)
 
-Android's native form sheet takes every vertical drag to move itself, so wheels inside it can't scroll and a swipe on one closes the sheet. There, each picker route is a transparent modal that draws its own bottom panel (`PickerFrame`); a tap on the dimmed screen or the back button closes it, and a pull-down on the panel's header dismisses it with the same slide-down exit as `FormSheet`. iOS keeps its form sheets. Menus and dialogs are Daycraft's own, drawn like the iOS ones, on [Android glass](../design/components.md#iconbutton-and-textbutton-native).
+Android's native form sheet takes every vertical drag to move itself, so wheels inside it can't scroll and a swipe on one closes the sheet. There, each picker route is a transparent modal that draws its own bottom panel (`PickerFrame`); a tap on the dimmed screen, the back button, × or the check closes it, with the same slide-down exit as `FormSheet`. The panel takes no pull-down, so a drag only ever scrolls its wheels. iOS keeps its form sheets. Menus and dialogs are Daycraft's own, drawn like the iOS ones, on [Android glass](../design/components.md#iconbutton-and-textbutton-native).
 
 ### Sheet headers: confirm check (decided 2026-11-29)
 

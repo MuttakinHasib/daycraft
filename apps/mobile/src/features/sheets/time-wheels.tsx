@@ -9,20 +9,30 @@ import {
   type MinutesOfDay,
 } from '@daycraft/domain';
 import { glass } from '@daycraft/design-tokens';
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import MaskedViewExport from '@react-native-masked-view/masked-view';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import { Text, View, type ViewProps } from 'react-native';
 import Animated, { useAnimatedRef, useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { SnapWheelColumn, WHEEL_ROW_HEIGHT } from '@/components/inputs/snap-wheel-column';
 import type { WheelOption } from '@/components/inputs/wheel-types';
-import { useColorScheme, useThemeColors } from '@/theme/app-theme';
+import { useColorScheme } from '@/theme/app-theme';
 
 // The wheel's rhythm: five visible rows, the shared pill a touch taller than one row.
 const VISIBLE_ROWS = 5;
 const WHEEL_HEIGHT = WHEEL_ROW_HEIGHT * VISIBLE_ROWS;
 const PILL_HEIGHT = 52;
-// The fades cover the two rows above and below the picked one.
 const FADE_HEIGHT = WHEEL_ROW_HEIGHT * 2;
 const FADE_OPACITY = 0.85;
 
@@ -224,50 +234,50 @@ function SelectionPill() {
   );
 }
 
-interface WheelFadeProps {
-  /** Which edge of the wheels the fade hangs from. */
-  edge: 'top' | 'bottom';
-}
-
-/** Lets the outer wheel rows dissolve into the picker's `elevated`; the picked row stays clear. */
-function WheelFade({ edge }: WheelFadeProps) {
-  const colors = useThemeColors();
-  const toward = edge === 'top' ? { y1: '0%', y2: '100%' } : { y1: '100%', y2: '0%' };
-  const id = `wheel-fade-${edge}`;
-  return (
-    <View
-      pointerEvents="none"
-      className="absolute inset-x-0"
-      style={[{ height: FADE_HEIGHT }, edge === 'top' ? { top: 0 } : { bottom: 0 }]}
-    >
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id={id} x1="0%" x2="0%" y1={toward.y1} y2={toward.y2}>
-            {/* react-native-svg drops the alpha in `stopColor`, so it goes in `stopOpacity`. */}
-            <Stop offset={0} stopColor={colors.elevated} stopOpacity={FADE_OPACITY} />
-            <Stop offset={1} stopColor={colors.elevated} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
-    </View>
-  );
-}
-
 interface WheelStageProps {
   children: ReactNode;
 }
 
-/** What every time wheel sits in: five rows, the selection pill behind the middle one and the fading edges. */
+interface MaskedViewProps extends ViewProps {
+  maskElement: ReactElement;
+}
+
+// The library's class types don't type-check as JSX against React 19, so name the props used here.
+const MaskedView = MaskedViewExport as unknown as ComponentType<MaskedViewProps>;
+
+const MASK_ID = 'wheel-stage-mask';
+// Where the clear middle of the mask starts and ends, as a share of the wheel's height.
+const MASK_CLEAR_START = FADE_HEIGHT / WHEEL_HEIGHT;
+const MASK_CLEAR_END = 1 - MASK_CLEAR_START;
+
+/**
+ * Fades the outer wheel rows out instead of painting over them, so they dissolve into whatever the
+ * picker sheet shows behind them: solid, or the glass veil over the page. The picked row stays clear.
+ */
 function WheelStage({ children }: WheelStageProps) {
   return (
     <View className="relative">
       <SelectionPill />
-      <View className="flex-row" style={{ height: WHEEL_HEIGHT }}>
-        {children}
-      </View>
-      <WheelFade edge="top" />
-      <WheelFade edge="bottom" />
+      <MaskedView
+        style={{ height: WHEEL_HEIGHT }}
+        maskElement={
+          <Svg width="100%" height="100%">
+            <Defs>
+              <LinearGradient id={MASK_ID} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset={0} stopColor="#000" stopOpacity={1 - FADE_OPACITY} />
+                <Stop offset={MASK_CLEAR_START} stopColor="#000" stopOpacity={1} />
+                <Stop offset={MASK_CLEAR_END} stopColor="#000" stopOpacity={1} />
+                <Stop offset={1} stopColor="#000" stopOpacity={1 - FADE_OPACITY} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill={`url(#${MASK_ID})`} />
+          </Svg>
+        }
+      >
+        <View className="flex-row" style={{ height: WHEEL_HEIGHT }}>
+          {children}
+        </View>
+      </MaskedView>
     </View>
   );
 }
@@ -301,8 +311,8 @@ interface TimeWheelsProps {
 
 /**
  * The time drawer's dual start → end wheels: hour / minute / AM-PM twice with an arrow between, one
- * shared selection pill spanning both groups, and glass edge fades — the dark sheet-time-picker
- * export. The dials scroll independently; the pill and the fades stand still.
+ * shared selection pill spanning both groups, and edges that fade the rows out into the sheet — the dark
+ * sheet-time-picker export. The dials scroll independently; the pill stands still.
  */
 export function TimeWheels({ initialStart, initialEnd, startOnly = false, onTick }: TimeWheelsProps) {
   const [startRest, setStartRest] = useState(() => clampStart(initialStart));
@@ -321,12 +331,7 @@ export function TimeWheels({ initialStart, initialEnd, startOnly = false, onTick
   const restStart = useCallback((minutes: MinutesOfDay) => setStartRest(minutes), []);
   return (
     <WheelStage>
-      <WheelGroup
-        side={WheelSide.START}
-        initial={clockParts(initialStart)}
-        onTick={reportStart}
-        onRest={restStart}
-      />
+      <WheelGroup side={WheelSide.START} initial={clockParts(initialStart)} onTick={reportStart} onRest={restStart} />
       {!startOnly && (
         <>
           <View pointerEvents="none" className="w-10 items-center justify-center">

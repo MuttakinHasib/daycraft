@@ -34,7 +34,7 @@ interface RepeatDrawerProps {
 }
 
 /**
- * "Repeat": seven day toggles over a glass hairline, with the Never / Every day / Weekdays / Weekends
+ * "Repeat": seven day toggles, with the Never / Every day / Weekdays / Weekends
  * presets beneath. The circles are the only state — a preset or a tap rearranges them, deselecting
  * every day means one-time. A repeat the drawer cannot represent as weekdays opens with no day selected and is
  * kept until a toggle or a preset sets a new pattern.
@@ -60,8 +60,7 @@ export function RepeatDrawer({ repeat, requiresDay = false, onClose, onCommit }:
         confirmLabel="Set repeat"
         confirmDisabled={requiresDay && (days ?? []).length === 0}
       />
-      <View className="h-px bg-ink/8" />
-      <View className="flex-row gap-1 px-4 pb-5 pt-3">
+      <View className="flex-row items-center justify-between px-4 pb-5 pt-4">
         {TOGGLE_DAYS.map((day) => {
           const selected = (days ?? []).includes(day);
           return (
@@ -71,7 +70,7 @@ export function RepeatDrawer({ repeat, requiresDay = false, onClose, onCommit }:
               accessibilityState={{ selected }}
               accessibilityLabel={weekdayName(day)}
               onPress={() => toggle(day)}
-              className={cn('aspect-square flex-1 items-center justify-center rounded-full active:opacity-85', {
+              className={cn('size-11 items-center justify-center rounded-full active:opacity-85', {
                 'bg-accent': selected,
                 'bg-ink/8': !selected,
               })}

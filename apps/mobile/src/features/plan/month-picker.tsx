@@ -14,7 +14,7 @@ import Animated from 'react-native-reanimated';
 
 import { ButtonGroup, colorValue, Icon, Wheel, type WheelOption } from '@/components';
 import { useWeekDots } from '@/data/activity/activity-store';
-import { PickerDragArea, usePickerDismiss } from '@/features/sheets/picker-frame';
+import { usePickerDismiss } from '@/features/sheets/picker-frame';
 import { cn } from '@/lib/cn';
 import { MAX_CHROME_FONT_SCALE, scaledSlop } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
@@ -65,7 +65,7 @@ interface DayGridProps {
 interface MonthYearWheelProps {
   shown: CalendarMonth;
   today: ISODate;
-  onChange: (month: CalendarMonth) => void;
+  onChange: (update: (current: CalendarMonth) => CalendarMonth) => void;
 }
 
 /** The month's days in weeks, with hue dots; days of the neighbouring months are dimmed. */
@@ -156,14 +156,14 @@ function MonthYearWheel({ shown, today, onChange }: MonthYearWheelProps) {
           label: 'Month',
           options: MONTH_OPTIONS,
           value: shown.month,
-          onChange: (month) => onChange({ year: shown.year, month }),
+          onChange: (month) => onChange((current) => ({ ...current, month })),
         },
         {
           key: 'year',
           label: 'Year',
           options: years,
           value: shown.year,
-          onChange: (year) => onChange({ year, month: shown.month }),
+          onChange: (year) => onChange((current) => ({ ...current, year })),
         },
       ]}
     />
@@ -184,44 +184,44 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, elevate
 
   return (
     <View className="px-page pt-6 pb-2">
-      <PickerDragArea>
-        <View className="mb-4 flex-row items-center gap-2">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              months
-                ? `${monthName(shown.month)} ${shown.year}. Show days`
-                : `${monthName(shown.month)} ${shown.year}. Choose a month and year`
-            }
-            onPress={() => setView(months ? PickerView.DAYS : PickerView.MONTHS)}
-            hitSlop={TITLE_SLOP}
-            className="min-w-0 shrink flex-row items-center gap-1 active:opacity-70"
+      <View className="mb-4 flex-row items-center gap-2">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            months
+              ? `${monthName(shown.month)} ${shown.year}. Show days`
+              : `${monthName(shown.month)} ${shown.year}. Choose a month and year`
+          }
+          onPress={() => setView(months ? PickerView.DAYS : PickerView.MONTHS)}
+          hitSlop={TITLE_SLOP}
+          className="min-w-0 shrink flex-row items-center gap-1 active:opacity-70"
+        >
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+            className="shrink type-heading text-ink"
           >
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
-              className="shrink type-heading text-ink"
-            >
-              {`${monthName(shown.month)} `}
-              <Text className="text-accent-text">{shown.year}</Text>
-            </Text>
-            <Icon name={months ? 'chev-d' : 'chev-r'} size={18} strokeWidth={2.5} colorClassName="text-accent-text" />
-          </Pressable>
-          <View className="flex-1" />
-          <ButtonGroup
-            buttons={[
-              { label: 'Today', onPress: () => dismiss(onToday) },
-              ...(onClose ? [{ icon: 'x' as const, accessibilityLabel: 'Close', onPress: () => dismiss(onClose) }] : []),
-            ]}
-          />
-        </View>
-      </PickerDragArea>
-      <GestureDetector gesture={swipe.gesture}>
+            {`${monthName(shown.month)} `}
+            <Text className="text-accent-text">{shown.year}</Text>
+          </Text>
+          <Icon name={months ? 'chev-d' : 'chev-r'} size={18} strokeWidth={2.5} colorClassName="text-accent-text" />
+        </Pressable>
+        <View className="flex-1" />
+        <ButtonGroup
+          buttons={[
+            { label: 'Today', onPress: () => dismiss(onToday) },
+            ...(onClose ? [{ icon: 'x' as const, accessibilityLabel: 'Close', onPress: () => dismiss(onClose) }] : []),
+          ]}
+        />
+      </View>
+      {months ? (
         <Animated.View style={swipe.style}>
-          {months ? (
-            <MonthYearWheel shown={shown} today={today} onChange={setShown} />
-          ) : (
+          <MonthYearWheel shown={shown} today={today} onChange={setShown} />
+        </Animated.View>
+      ) : (
+        <GestureDetector gesture={swipe.gesture}>
+          <Animated.View style={swipe.style}>
             <DayGrid
               elevated={elevated}
               shown={shown}
@@ -229,9 +229,9 @@ export function MonthPicker({ selected, today, onPick, onClose, onToday, elevate
               today={today}
               onPick={(date) => dismiss(() => onPick(date))}
             />
-          )}
-        </Animated.View>
-      </GestureDetector>
+          </Animated.View>
+        </GestureDetector>
+      )}
     </View>
   );
 }

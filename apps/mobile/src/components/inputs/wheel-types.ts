@@ -1,4 +1,4 @@
-/** The wheel's height on screen: three to five rows of the native picker. */
+/** The wheel's height on screen: three to five rows of the wheel. */
 export const WHEEL_HEIGHT = 150;
 
 export interface WheelOption {
