@@ -3,7 +3,7 @@ import { formatDuration, IDEAS, isActivityHue, type OnboardingIdea } from '@dayc
 import { Pressable, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
-import { Icon, ONE_LINE_FIELD } from '@/components/ui';
+import { Icon, ONE_LINE_FIELD } from '@/components';
 import { cn } from '@/lib/cn';
 import { scaledSlop } from '@/lib/scale';
 import { useThemeColors } from '@/theme/app-theme';

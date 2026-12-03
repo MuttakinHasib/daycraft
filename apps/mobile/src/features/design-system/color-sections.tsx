@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 import { ActivityHue } from '@daycraft/domain';
 import { Text, View } from 'react-native';
 
-import { ActivityHueBackground, Icon } from '@/components/ui';
+import { ActivityHueBackground, Icon } from '@/components';
 import { cn } from '@/lib/cn';
 import { useColorScheme, useThemeColors } from '@/theme/app-theme';
 

@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { DesignSize, Icon } from '@/components/ui';
+import { DesignSize, Icon } from '@/components';
 import { MAX_CHROME_FONT_SCALE } from '@/lib/scale';
 import { useThemeColors } from '@/theme/app-theme';
 

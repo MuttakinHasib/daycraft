@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { publishPick, readPickParams } from '@/features/activity-sheet/pick-channel';
-import { RepeatDrawer, type RepeatDrawerParams } from '@/features/activity-sheet/repeat-drawer';
+import { publishPick, readPickParams } from '@/features/sheets/pick-channel';
+import { RepeatDrawer, type RepeatDrawerParams } from '@/features/sheets/pickers/repeat-drawer';
 
 export default function PickRepeatRoute() {
   const params = useLocalSearchParams<{ value?: string }>();

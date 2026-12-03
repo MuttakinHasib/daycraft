@@ -2,7 +2,7 @@ import { todayISO, type ISODate } from '@daycraft/domain';
 import { useNavigation } from 'expo-router';
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { TabRoute } from '@/components/ui';
+import { TabRoute } from '@/components';
 
 // The date the Habits tab shows, apart from Plan's. It lives outside the screen because the month picker and a
 // reminder's tap, which are not under it, set it too.

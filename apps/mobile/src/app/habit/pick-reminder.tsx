@@ -1,7 +1,7 @@
 import type { MinutesOfDay } from '@daycraft/domain';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { publishPick, readPickParams } from '@/features/activity-sheet/pick-channel';
+import { publishPick, readPickParams } from '@/features/sheets/pick-channel';
 import { ReminderDrawer } from '@/features/habits/reminder-drawer';
 
 export default function PickReminderRoute() {

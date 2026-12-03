@@ -8,7 +8,7 @@ import {
 } from '@daycraft/domain';
 import { Text, View } from 'react-native';
 
-import { SectionLabel } from '@/components/ui';
+import { SectionLabel } from '@/components';
 
 import { HabitTapCounter } from './habit-tap-counter';
 

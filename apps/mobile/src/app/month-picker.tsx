@@ -2,7 +2,7 @@ import { todayISO, type ISODate } from '@daycraft/domain';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { PickerFrame } from '@/features/activity-sheet/picker-frame';
+import { PickerFrame } from '@/features/sheets/picker-frame';
 import { selectHabitsDate, useHabitsDate } from '@/features/habits/habits-date';
 import { MonthPicker } from '@/features/plan/month-picker';
 import { MonthPickerTarget } from '@/features/plan/month-picker-target';

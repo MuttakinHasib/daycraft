@@ -1,7 +1,7 @@
 import type { useNavigationContainerRef } from 'expo-router';
 import { StackActions } from 'expo-router/react-navigation';
 
-import { TabRoute } from '@/components/ui';
+import { TabRoute } from '@/components';
 
 /** The parts of a navigation state read here. */
 interface StackState {

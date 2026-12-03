@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { Icon } from '@/components/ui';
+import { Icon } from '@/components';
 import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 import { useThemeColors } from '@/theme/app-theme';

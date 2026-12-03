@@ -1,7 +1,7 @@
 import { pendingHabitReminders, todayISO } from '@daycraft/domain';
 import { AppState } from 'react-native';
 
-import { habitRepository } from '@/data/habit-store';
+import { habitRepository } from '@/data/habits/habit-store';
 
 import { habitRemindersAllowed, replaceHabitReminders } from './habit-reminder-notification';
 

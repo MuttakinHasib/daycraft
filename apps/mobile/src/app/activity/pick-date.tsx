@@ -1,8 +1,8 @@
 import type { ISODate } from '@daycraft/domain';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { DateDrawer } from '@/features/activity-sheet/date-drawer';
-import { publishPick, readPickParams } from '@/features/activity-sheet/pick-channel';
+import { DateDrawer } from '@/features/sheets/pickers/date-drawer';
+import { publishPick, readPickParams } from '@/features/sheets/pick-channel';
 
 interface DatePickParams {
   date: ISODate | null;

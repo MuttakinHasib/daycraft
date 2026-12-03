@@ -1,7 +1,7 @@
 import { type FocusSessionInput, type FocusTimer, recoveredSession } from '@daycraft/domain';
 import { Storage } from 'expo-sqlite/kv-store';
 
-import { focusSessionRepository } from '@/data/focus-store';
+import { focusSessionRepository } from '@/data/focus/focus-store';
 import { cancelAllFocusEndNotifications } from '@/features/focus/focus-notification';
 
 // Device-only, like the onboarding flag (the focus spec's persistence-on-close): the running

@@ -32,9 +32,9 @@ import { AccessibilityInfo, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Icon, IconButton, useToast } from '@/components/ui';
-import { activityRepository, useDayActivities } from '@/data/activity-store';
-import { habitRepository } from '@/data/habit-store';
+import { Button, Icon, IconButton, useToast } from '@/components';
+import { activityRepository, useDayActivities } from '@/data/activity/activity-store';
+import { habitRepository } from '@/data/habits/habit-store';
 import { HabitRow } from '@/features/plan/habit-row';
 import { markJustCreated, requestLanding, selectDate } from '@/features/plan/plan-state';
 import { Timeline } from '@/features/plan/timeline';

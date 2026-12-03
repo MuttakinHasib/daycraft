@@ -2,8 +2,8 @@ import { HabitTap, type Habit, type HabitDay, type ISODate } from '@daycraft/dom
 import * as Haptics from 'expo-haptics';
 import { Pressable, Text, View } from 'react-native';
 
-import { Icon, useHueInks } from '@/components/ui';
-import { tapCheckIn } from '@/data/habit-store';
+import { Icon, useHueInks } from '@/components';
+import { tapCheckIn } from '@/data/habits/habit-store';
 import { cn } from '@/lib/cn';
 
 import { tapCounterLook, TapCounterBorder } from './habit-tap-counter-look';

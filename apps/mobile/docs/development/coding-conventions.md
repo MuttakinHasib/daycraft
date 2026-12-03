@@ -46,9 +46,9 @@
 
 ## Imports
 
-- Use the `@/` alias for anything outside the current folder; use relative imports within a folder (as `components/ui` does).
+- Use the `@/` alias for anything outside the current folder; use relative imports within a folder (as the files in one folder do).
 - Order (VS Code organizes on save): external packages, blank line, `@/` imports, blank line, relative imports, side-effect imports (`'@/global.css'`) last in the root layout.
-- Import primitives from `@/components/ui`.
+- Import primitives from `@/components`.
 
 ## Dependencies
 

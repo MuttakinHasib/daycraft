@@ -3,8 +3,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { activityRepository } from '@/data/activity-store';
-import { ActivitySheet } from '@/features/activity-sheet/activity-sheet';
+import { activityRepository } from '@/data/activity/activity-store';
+import { ActivitySheet } from '@/features/activity/activity-sheet';
 
 /** The activity sheet for an existing activity, open and ready to edit: the same one that creates them. */
 export default function ActivityRoute() {

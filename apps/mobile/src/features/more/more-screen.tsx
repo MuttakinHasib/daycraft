@@ -3,8 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { todayISO } from '@daycraft/domain';
 
-import { Icon, showDialog } from '@/components/ui';
-import { TabScreen } from '@/features/navigation/tab-screen';
+import { Icon, showDialog } from '@/components';
+import { TabScreen } from '@/components/navigation/tab-screen';
 
 // Development only. The import sits inside an `if (__DEV__)` block, which Metro removes from production bundles,
 // so the demo data never ships.

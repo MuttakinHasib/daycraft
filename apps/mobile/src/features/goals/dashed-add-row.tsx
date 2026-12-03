@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { Icon } from '@/components/ui';
+import { Icon } from '@/components';
 
 /** The dashed circle with a plus that leads a row which adds something. */
 export function DashedAddMark() {

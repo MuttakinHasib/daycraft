@@ -38,9 +38,9 @@ import {
   IconButtonSize,
   inkClassOn,
   popIn,
-} from '@/components/ui';
-import { activityRepository, useActivity } from '@/data/activity-store';
-import { focusSessionRepository } from '@/data/focus-store';
+} from '@/components';
+import { activityRepository, useActivity } from '@/data/activity/activity-store';
+import { focusSessionRepository } from '@/data/focus/focus-store';
 import {
   clearFocusEndNotification,
   focusNotificationsGranted,

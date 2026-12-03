@@ -1,8 +1,8 @@
 import type { ActivityColor, IconName } from '@daycraft/domain';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { IconDrawer } from '@/features/activity-sheet/icon-drawer';
-import { publishPick, readPickParams } from '@/features/activity-sheet/pick-channel';
+import { IconDrawer } from '@/features/sheets/pickers/icon-drawer';
+import { publishPick, readPickParams } from '@/features/sheets/pick-channel';
 
 interface IconPickParams {
   color: ActivityColor;

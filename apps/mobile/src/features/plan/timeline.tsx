@@ -15,7 +15,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import Svg, { Line } from 'react-native-svg';
 
-import { Chip, ChipTone, colorValue, DesignSize, Icon } from '@/components/ui';
+import { Chip, ChipTone, colorValue, DesignSize, Icon } from '@/components';
 import { useThemeColors } from '@/theme/app-theme';
 
 import { GUTTER_MAX_FONT_SCALE, ROW_TRANSITION, TimelineRow } from './timeline-row';

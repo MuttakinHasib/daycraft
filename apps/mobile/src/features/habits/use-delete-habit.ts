@@ -1,8 +1,8 @@
 import type { Habit } from '@daycraft/domain';
 
-import { showDialog, useToast } from '@/components/ui';
-import type { IconButtonMenu } from '@/components/ui/icon-button-types';
-import { habitRepository } from '@/data/habit-store';
+import { showDialog, useToast } from '@/components';
+import type { IconButtonMenu } from '@/components/buttons/icon-button-types';
+import { habitRepository } from '@/data/habits/habit-store';
 
 /** The ⋯ menu of a saved habit. */
 export function deleteHabitMenu(onPress: () => void): IconButtonMenu {

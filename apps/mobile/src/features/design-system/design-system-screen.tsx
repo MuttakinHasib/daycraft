@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { Icon } from '@/components/ui';
+import { Icon } from '@/components';
 import { useTopInset } from '@/lib/use-top-inset';
 
 import { ContrastSection, HueSection, HueTintSection, SemanticColorSection } from './color-sections';

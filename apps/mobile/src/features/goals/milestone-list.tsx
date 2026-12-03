@@ -2,8 +2,8 @@ import { MilestoneState, type ActivityColor, type GoalMilestoneListRow } from '@
 import { useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD, strokeColor, useToast } from '@/components/ui';
-import { goalRepository } from '@/data/goal-store';
+import { colorValue, Icon, inkClassOn, ONE_LINE_FIELD, strokeColor, useToast } from '@/components';
+import { goalRepository } from '@/data/goals/goal-store';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 

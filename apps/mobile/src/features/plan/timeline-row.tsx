@@ -22,7 +22,7 @@ import {
   Tag,
   TagTone,
   type CapsuleAccessibilityProps,
-} from '@/components/ui';
+} from '@/components';
 import { cn } from '@/lib/cn';
 import { TABULAR } from '@/lib/tabular';
 

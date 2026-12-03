@@ -13,9 +13,9 @@ import * as Haptics from 'expo-haptics';
 import { Text, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useDerivedValue, useSharedValue } from 'react-native-reanimated';
 
-import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components/ui';
-import { JellyPressable } from '@/components/ui/jelly-pressable';
-import { HorizontalScrollEdgeFade } from '@/components/ui/scroll-edge-fade';
+import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components';
+import { JellyPressable } from '@/components/buttons/jelly-pressable';
+import { HorizontalScrollEdgeFade } from '@/components/display/scroll-edge-fade';
 import { MAX_CHROME_FONT_SCALE, scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 import { tapCounterLook } from '@/features/habits/habit-tap-counter-look';

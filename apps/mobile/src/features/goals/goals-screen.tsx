@@ -2,8 +2,8 @@ import { milestoneCountLine, splitGoals, todayISO, type Goal, type ISODate } fro
 import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 
-import { Chip, ChipTone, SectionLabel } from '@/components/ui';
-import { useGoals } from '@/data/goal-store';
+import { Chip, ChipTone, SectionLabel } from '@/components';
+import { useGoals } from '@/data/goals/goal-store';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';
 

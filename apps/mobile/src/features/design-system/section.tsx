@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
-import { SectionLabel } from '@/components/ui';
+import { SectionLabel } from '@/components';
 
 interface SectionProps {
   title: string;

@@ -2,7 +2,7 @@ import { dateTitle, formatRelativeDate, type DailyProgress, type ISODate } from 
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { TextButton } from '@/components/ui';
+import { TextButton } from '@/components';
 
 import { DateHeader } from './date-header';
 import { ProgressRing } from './progress-ring';

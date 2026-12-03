@@ -1,8 +1,8 @@
 import type { MinutesOfDay } from '@daycraft/domain';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { publishPick, readPickParams } from '@/features/activity-sheet/pick-channel';
-import { TimeDrawer } from '@/features/activity-sheet/time-drawer';
+import { publishPick, readPickParams } from '@/features/sheets/pick-channel';
+import { TimeDrawer } from '@/features/sheets/pickers/time-drawer';
 
 interface TimePickParams {
   start: MinutesOfDay | null;

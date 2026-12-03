@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { habitRepository } from '@/data/habit-store';
+import { habitRepository } from '@/data/habits/habit-store';
 import { HabitSheet } from '@/features/habits/habit-sheet';
 
 /** The habit sheet: New habit from the tab's +, the empty state and Plan's + Habit circle; Edit habit with `id`. */

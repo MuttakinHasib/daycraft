@@ -12,9 +12,9 @@ import { Pressable, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
-import { ButtonGroup, colorValue, Icon, Wheel, type WheelOption } from '@/components/ui';
-import { useWeekDots } from '@/data/activity-store';
-import { PickerDragArea, usePickerDismiss } from '@/features/activity-sheet/picker-frame';
+import { ButtonGroup, colorValue, Icon, Wheel, type WheelOption } from '@/components';
+import { useWeekDots } from '@/data/activity/activity-store';
+import { PickerDragArea, usePickerDismiss } from '@/features/sheets/picker-frame';
 import { cn } from '@/lib/cn';
 import { MAX_CHROME_FONT_SCALE, scaledSlop } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';

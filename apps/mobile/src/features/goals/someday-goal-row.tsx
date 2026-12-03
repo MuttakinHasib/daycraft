@@ -1,7 +1,7 @@
 import type { Goal } from '@daycraft/domain';
 import { Pressable, Text, View } from 'react-native';
 
-import { Icon } from '@/components/ui';
+import { Icon } from '@/components';
 
 import { openGoal } from './open-goal';
 

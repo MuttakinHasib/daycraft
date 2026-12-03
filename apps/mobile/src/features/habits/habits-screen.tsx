@@ -2,8 +2,8 @@ import { habitListDay, todayISO, type Habit, type HabitListDay, type ISODate } f
 import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 
-import { Chip, ChipTone, SectionLabel } from '@/components/ui';
-import { useCheckInsOn, useHabits, useHabitsOn } from '@/data/habit-store';
+import { Chip, ChipTone, SectionLabel } from '@/components';
+import { useCheckInsOn, useHabits, useHabitsOn } from '@/data/habits/habit-store';
 import { DashedAddRow } from '@/features/goals/dashed-add-row';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';

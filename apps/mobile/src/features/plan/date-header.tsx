@@ -2,7 +2,7 @@ import { dateTitle, type ISODate } from '@daycraft/domain';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Icon } from '@/components/ui';
+import { Icon } from '@/components';
 import { scaledSlop } from '@/lib/scale';
 
 const TITLE_SLOP = { top: scaledSlop(31, 7), bottom: scaledSlop(31, 7) };

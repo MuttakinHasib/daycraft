@@ -23,4 +23,4 @@ This applies everywhere in the repo (apps, packages, anywhere). It also applies 
 
 ## Allowed exception
 
-A deliberately curated barrel `index.ts` that aggregates several sibling exports for a single public surface (for example `apps/mobile/src/components/ui/index.ts`, or a package's entry point) is fine. The rule is about files that exist only as a single redirection.
+A deliberately curated barrel `index.ts` that aggregates several sibling exports for a single public surface (for example `apps/mobile/src/components/index.ts`, or a package's entry point) is fine. The rule is about files that exist only as a single redirection.

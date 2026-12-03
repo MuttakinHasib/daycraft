@@ -2,8 +2,8 @@ import { addDays, datePartsOf, daysBetween, formatShortDate, weekOf, type ISODat
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-import { colorValue, Icon } from '@/components/ui';
-import { useWeekDots } from '@/data/activity-store';
+import { colorValue, Icon } from '@/components';
+import { useWeekDots } from '@/data/activity/activity-store';
 import { cn } from '@/lib/cn';
 import { MAX_CHROME_FONT_SCALE } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';

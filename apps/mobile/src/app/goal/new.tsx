@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { goalRepository } from '@/data/goal-store';
+import { goalRepository } from '@/data/goals/goal-store';
 import { GoalSheet } from '@/features/goals/goal-sheet';
 
 /** The goal sheet: New goal from the Goals tab's + and its empty state; Edit goal with `id`. */

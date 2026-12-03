@@ -1,7 +1,7 @@
 import type { ActivityColor } from '@daycraft/domain';
 import { Text, View } from 'react-native';
 
-import { useHueInks } from '@/components/ui';
+import { useHueInks } from '@/components';
 import { RING_STROKE, RingArcs } from '@/features/plan/progress-ring';
 import { MAX_CHROME_FONT_SCALE } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';

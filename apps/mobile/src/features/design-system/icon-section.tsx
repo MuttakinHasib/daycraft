@@ -1,7 +1,7 @@
 import { ACTIVITY_ICONS, INTERFACE_ICONS, MOOD_ICONS, type IconName } from '@daycraft/domain';
 import { Text, View } from 'react-native';
 
-import { Icon } from '@/components/ui';
+import { Icon } from '@/components';
 
 import { Section } from './section';
 

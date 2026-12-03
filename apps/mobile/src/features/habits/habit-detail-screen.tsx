@@ -16,8 +16,8 @@ import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
-import { colorValue, Icon, IconButton, IconButtonSize, inkClassOn, SectionLabel, useHueInks } from '@/components/ui';
-import { useCheckIns, useHabit } from '@/data/habit-store';
+import { colorValue, Icon, IconButton, IconButtonSize, inkClassOn, SectionLabel, useHueInks } from '@/components';
+import { useCheckIns, useHabit } from '@/data/habits/habit-store';
 import { scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 import { useNow } from '@/lib/use-now';

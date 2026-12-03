@@ -13,13 +13,13 @@ This is **Daycraft for iPhone and Android** (`apps/mobile` in the monorepo; root
   - See everything rendered on the in-app `/more/design-system` screen (More → Design system).
   - Interactive prototype: the "Daycraft" design canvas, page **v2 · Current**. Every screen and interaction in the docs was taken from it.
   - **Exported for you:** [docs/design/reference/](../../docs/design/reference/README.md) has screenshots of every phone screen and sheet (light and dark), plus a runnable offline prototype (`prototype/phone-dark.html`). Look at the screenshot of a screen before building it.
-- **What exists in code today:** tokens, fonts, the Uniwind theme, the primitives in `src/components/ui/`, local SQLite data, and the Plan, Habits, Goals, Focus and onboarding screens. More is still a placeholder. The live list is [status-and-decisions](docs/status-and-decisions.md#implementation-status).
+- **What exists in code today:** tokens, fonts, the Uniwind theme, the primitives in `src/components/`, local SQLite data, and the Plan, Habits, Goals, Focus and onboarding screens. More is still a placeholder. The live list is [status-and-decisions](docs/status-and-decisions.md#implementation-status).
 
 ## Non-negotiables
 
 1. **Tokens only.** Colors, type, radii, spacing and motion come from `@daycraft/design-tokens` and the docs below. No hex values, no `text-[13px]`-style arbitrary values, no new radii in feature code. If a token is missing, add it to `packages/design-tokens` and document it. See [design system](docs/design/design-system.md).
 2. **Both themes, always.** Use semantic classes (`bg-surface`, `text-ink-muted`, …). Never hardcode light-only colors. White is allowed only for icons and text on activity hues and colored sheet headers. See [theming](docs/design/theming.md).
-3. **Reuse before you build.** Check `src/components/ui/` and [components](docs/design/components.md) first. Never fork a primitive to tweak one style; extend its props.
+3. **Reuse before you build.** Check `src/components/` and [components](docs/design/components.md) first. Never fork a primitive to tweak one style; extend its props.
 4. **Fonts are families, not weights.** On native use the `type-*` presets, or `font-sans`, `font-sans-medium`, `font-sans-semibold` (nothing in the UI is bolder than semibold). Never `font-bold` and never `fontWeight`. See [typography](docs/design/typography.md).
 5. **The timeline is precious.** Follow [timeline guide](docs/product/timeline-guide.md) exactly. Label any new timeline behavior as a proposal and get it approved before building it.
 6. **Smallest correct change.** No rewrites of working code, no speculative abstractions, no new dependencies without a reason written in the PR or issue.
@@ -29,7 +29,7 @@ This is **Daycraft for iPhone and Android** (`apps/mobile` in the monorepo; root
 
 1. Understand the request. Read the matching issue in the root `.scratch/<feature-slug>/` if there is one.
 2. Read the guide(s) for the area and the related prototype screen.
-3. Inspect existing code: routes in `src/app/`, primitives in `src/components/ui/`, tokens in `packages/design-tokens`.
+3. Inspect existing code: routes in `src/app/`, primitives in `src/components/`, tokens in `packages/design-tokens`.
 4. Identify reusable components, tokens and helpers. Plan the smallest change that fits the existing architecture.
 5. Implement. Keep business logic out of screen components (see [architecture](docs/development/architecture.md)).
 6. Verify:

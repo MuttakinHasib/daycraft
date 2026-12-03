@@ -12,9 +12,9 @@ import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
-import { colorValue, Icon, IconButton, IconButtonSize, inkClassOn, SectionLabel } from '@/components/ui';
-import { useGoal } from '@/data/goal-store';
-import { useKeyboardInset } from '@/features/activity-sheet/use-keyboard-inset';
+import { colorValue, Icon, IconButton, IconButtonSize, inkClassOn, SectionLabel } from '@/components';
+import { useGoal } from '@/data/goals/goal-store';
+import { useKeyboardInset } from '@/features/sheets/use-keyboard-inset';
 import { scaled } from '@/lib/scale';
 import { TABULAR } from '@/lib/tabular';
 import { useNow } from '@/lib/use-now';

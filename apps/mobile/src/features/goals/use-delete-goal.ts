@@ -1,8 +1,8 @@
 import type { Goal } from '@daycraft/domain';
 
-import { showDialog, useToast } from '@/components/ui';
-import type { IconButtonMenu } from '@/components/ui/icon-button-types';
-import { goalRepository } from '@/data/goal-store';
+import { showDialog, useToast } from '@/components';
+import type { IconButtonMenu } from '@/components/buttons/icon-button-types';
+import { goalRepository } from '@/data/goals/goal-store';
 
 /** The ⋯ menu of a saved goal, in its sheet and on its detail screen. */
 export function deleteGoalMenu(onPress: () => void): IconButtonMenu {

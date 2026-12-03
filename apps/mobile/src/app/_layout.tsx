@@ -14,9 +14,9 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
-import { APP_GLASS_TARGET, DialogHost, GlassBehindContext, GlassTarget, ToastProvider } from '@/components/ui';
+import { APP_GLASS_TARGET, DialogHost, GlassBehindContext, GlassTarget, ToastProvider } from '@/components';
 import { MigrationsGate } from '@/data/migrations-gate';
-import { buildSheetRouteOptions } from '@/features/activity-sheet/sheet-route-options';
+import { buildSheetRouteOptions } from '@/features/sheets/sheet-route-options';
 import {
   addFocusEndResponseListener,
   clearFocusEndLaunchResponse,

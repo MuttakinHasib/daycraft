@@ -1,8 +1,8 @@
 import { allHabitsHeatmap, bestStreak, bestStreakLine, earliestCreatedDate, type ISODate } from '@daycraft/domain';
 import { View } from 'react-native';
 
-import { SectionLabel } from '@/components/ui';
-import { useAllHabits, useCheckInsFrom } from '@/data/habit-store';
+import { SectionLabel } from '@/components';
+import { useAllHabits, useCheckInsFrom } from '@/data/habits/habit-store';
 import { useThemeColors } from '@/theme/app-theme';
 
 import { HeatmapCard } from './heatmap-card';

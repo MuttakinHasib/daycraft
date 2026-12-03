@@ -14,7 +14,7 @@ import {
   type SubtaskInput,
 } from '@daycraft/domain';
 
-import { activityRepository } from './activity-store';
+import { activityRepository } from '@/data/activity/activity-store';
 
 // Development only: the design prototype's demo days, around today. More imports it inside an `if (__DEV__)`
 // block, so production bundles never include it.

@@ -2,10 +2,10 @@ import type { MinutesOfDay } from '@daycraft/domain';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Chip, ChipTone } from '@/components/ui';
-import { Drawer, DrawerHeader } from '@/features/activity-sheet/drawer';
-import { usePickerDismiss } from '@/features/activity-sheet/picker-frame';
-import { ClockWheels } from '@/features/activity-sheet/time-wheels';
+import { Chip, ChipTone } from '@/components';
+import { Drawer, DrawerHeader } from '@/features/sheets/drawer';
+import { usePickerDismiss } from '@/features/sheets/picker-frame';
+import { ClockWheels } from '@/features/sheets/time-wheels';
 import { scaledSlop } from '@/lib/scale';
 
 // Where the wheels open when the habit has no reminder yet: 9:00 AM.

@@ -2,9 +2,9 @@ import { duplicateDraft, editorDefaults, EntryPoint, minutesOfDay, todayISO } fr
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { activityRepository } from '@/data/activity-store';
+import { activityRepository } from '@/data/activity/activity-store';
 import { selectedDateOr } from '@/features/plan/plan-state';
-import { ActivitySheet } from '@/features/activity-sheet/activity-sheet';
+import { ActivitySheet } from '@/features/activity/activity-sheet';
 
 const ENTRY_POINTS: ReadonlySet<string> = new Set(Object.values(EntryPoint));
 

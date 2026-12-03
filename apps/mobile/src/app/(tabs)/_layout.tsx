@@ -1,7 +1,7 @@
 import { EntryPoint } from '@daycraft/domain';
 import { router, Tabs } from 'expo-router';
 
-import { CreateAction, GlassTarget, TabBar, TabRoute } from '@/components/ui';
+import { CreateAction, GlassTarget, TabBar, TabRoute } from '@/components';
 
 function create(action: CreateAction) {
   if (action === CreateAction.NEW_TASK) {

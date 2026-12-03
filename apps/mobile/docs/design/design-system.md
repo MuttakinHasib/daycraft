@@ -11,7 +11,7 @@ The tokens, their names and the rules for using them are in the root [design sys
 ## Colors and hues
 
 - Semantic classes only (`bg-surface`, `text-ink-muted`, `border-line`). See [theming](theming.md).
-- Hue classes come from the literal maps in `src/components/ui/hues.ts`: `ActivityHueBackground` and `ActivityHueBorder`, keyed by `ActivityHue` from `@daycraft/domain`. Add a map there (complete strings) when a new hue property is needed.
+- Hue classes come from the literal maps in `src/theme/hues.ts`: `ActivityHueBackground` and `ActivityHueBorder`, keyed by `ActivityHue` from `@daycraft/domain`. Add a map there (complete strings) when a new hue property is needed.
 - Hue tints: opacity utilities on the hue (`bg-sky/30`), or `withOpacity(hueColors[hue], 0.28)` when a computed color is unavoidable (the active capsule ring).
 
 ## Type
@@ -29,4 +29,4 @@ Rely on the platform focus ring (iPad keyboard, Android); never remove it.
 
 ## Icons
 
-`Icon` from `@/components/ui`: the shared `@daycraft/icons` glyphs, colored by a class through `colorClassName` (`<Icon name="run" size={22} colorClassName="text-on-hue" />` on a hue, `text-ink` elsewhere).
+`Icon` from `@/components`: the shared `@daycraft/icons` glyphs, colored by a class through `colorClassName` (`<Icon name="run" size={22} colorClassName="text-on-hue" />` on a hue, `text-ink` elsewhere).

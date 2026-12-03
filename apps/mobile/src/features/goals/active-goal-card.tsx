@@ -1,7 +1,7 @@
 import { goalProgress, nextMilestone, targetDateLine, type Goal, type ISODate } from '@daycraft/domain';
 import { Pressable, Text, View } from 'react-native';
 
-import { colorValue, Icon, inkClassOn, useHueInks } from '@/components/ui';
+import { colorValue, Icon, inkClassOn, useHueInks } from '@/components';
 import { TABULAR } from '@/lib/tabular';
 
 import { GoalProgressBar } from './goal-progress';

@@ -1,6 +1,6 @@
 # Components
 
-Primitives live in `src/components/ui/` and are exported from `src/components/ui/index.ts`. **Always look here first.** If a primitive almost fits, extend it with a prop. Never copy it into a feature folder.
+Primitives live in `src/components/` and are exported from `src/components/index.ts`. **Always look here first.** If a primitive almost fits, extend it with a prop. Never copy it into a feature folder.
 
 Conventions for primitives:
 
@@ -20,7 +20,7 @@ Sheets are not one primitive: routed sheets use Expo Router's modal presentation
 
 ## Component notes and specs still to build
 
-IconButton, TextButton and the tab bar are built; their mobile notes are here. For the rest, build a primitive in `src/components/ui/` when the first screen needs it, not before.
+IconButton, TextButton and the tab bar are built; their mobile notes are here. For the rest, build a primitive in `src/components/` when the first screen needs it, not before.
 
 ### IconButton and TextButton (native)
 
@@ -79,7 +79,7 @@ Small controls are the platform's own buttons, so they look and press like the s
 
 ### Goal progress bar
 
-`GoalProgressBar` (`features/goals/goal-progress.tsx`) is 4pt tall and `rounded-full`, with a `sunken` track filled in the goal's color. It has the progressbar role and reads "N percent complete". Inside a card that is one button, the card's label carries the percentage instead. `useHueInks` (`components/ui/use-hue-inks.ts`) gives the bar, ring and flag a 3:1 shade of the color on `card`, and the card's percentage a 4.5:1 one. Habits use the same hook for their rings, pending icons and filled bars; Plan's habit circle passes its own tinted background.
+`GoalProgressBar` (`features/goals/goal-progress.tsx`) is 4pt tall and `rounded-full`, with a `sunken` track filled in the goal's color. It has the progressbar role and reads "N percent complete". Inside a card that is one button, the card's label carries the percentage instead. `useHueInks` (`hooks/use-hue-inks.ts`) gives the bar, ring and flag a 3:1 shade of the color on `card`, and the card's percentage a 4.5:1 one. Habits use the same hook for their rings, pending icons and filled bars; Plan's habit circle passes its own tinted background.
 
 ### Shared sheet and header parts
 

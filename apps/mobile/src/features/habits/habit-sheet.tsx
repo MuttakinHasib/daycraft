@@ -13,14 +13,14 @@ import {
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { useToast } from '@/components/ui';
-import { habitRepository } from '@/data/habit-store';
-import { FormSheet } from '@/features/activity-sheet/form-sheet';
-import { openPicker, subscribePick, type PickResult } from '@/features/activity-sheet/pick-channel';
-import type { RepeatDrawerParams } from '@/features/activity-sheet/repeat-drawer';
-import { ColourRow } from '@/features/activity-sheet/spine-colour-row';
-import { IdentityRow } from '@/features/activity-sheet/spine-identity';
-import { ValueRow } from '@/features/activity-sheet/spine-value-row';
+import { useToast } from '@/components';
+import { habitRepository } from '@/data/habits/habit-store';
+import { FormSheet } from '@/features/sheets/form-sheet';
+import { openPicker, subscribePick, type PickResult } from '@/features/sheets/pick-channel';
+import type { RepeatDrawerParams } from '@/features/sheets/pickers/repeat-drawer';
+import { ColourRow } from '@/features/sheets/fields/spine-colour-row';
+import { IdentityRow } from '@/features/sheets/fields/spine-identity';
+import { ValueRow } from '@/features/sheets/fields/spine-value-row';
 
 import { deleteHabitMenu, useDeleteHabit } from './use-delete-habit';
 import { useReminderPermission } from './use-reminder-permission';

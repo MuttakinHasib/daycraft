@@ -1,7 +1,7 @@
 import { type ActivityHue, type IconName } from '@daycraft/domain';
 import { Text, View } from 'react-native';
 
-import { CheckRing, colorValue, Icon, inkClassOn } from '@/components/ui';
+import { CheckRing, colorValue, Icon, inkClassOn } from '@/components';
 import { cn } from '@/lib/cn';
 
 // The Habits step (onboarding doc §2): eight daily preset rows, at most four picked, with the picked ones

@@ -13,14 +13,14 @@ import {
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { SectionLabel, useToast } from '@/components/ui';
-import { goalRepository } from '@/data/goal-store';
-import { FormSheet } from '@/features/activity-sheet/form-sheet';
-import { openPicker, type PickResult, subscribePick } from '@/features/activity-sheet/pick-channel';
-import { ChecklistSection, NotesSection } from '@/features/activity-sheet/spine-checklist-notes';
-import { ColourRow } from '@/features/activity-sheet/spine-colour-row';
-import { IdentityRow } from '@/features/activity-sheet/spine-identity';
-import { ValueRow } from '@/features/activity-sheet/spine-value-row';
+import { SectionLabel, useToast } from '@/components';
+import { goalRepository } from '@/data/goals/goal-store';
+import { FormSheet } from '@/features/sheets/form-sheet';
+import { openPicker, type PickResult, subscribePick } from '@/features/sheets/pick-channel';
+import { ChecklistSection, NotesSection } from '@/features/sheets/fields/spine-checklist-notes';
+import { ColourRow } from '@/features/sheets/fields/spine-colour-row';
+import { IdentityRow } from '@/features/sheets/fields/spine-identity';
+import { ValueRow } from '@/features/sheets/fields/spine-value-row';
 import { useNow } from '@/lib/use-now';
 
 import { deleteGoalMenu, useDeleteGoal } from './use-delete-goal';

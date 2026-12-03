@@ -34,7 +34,7 @@ Keep three layers. Do not add more without a real need.
 ```text
 src/app/            Routes: compose features, read params, no business logic
 src/features/<x>/   Feature UI + hooks for one module (plan, inbox, habits…)
-src/components/ui/  Design-system primitives (no domain knowledge)
+src/components/  Design-system primitives (no domain knowledge)
 src/data/           Persistence and (later) API access behind small repository functions
 ```
 

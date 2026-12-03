@@ -14,7 +14,7 @@ import {
   Icon,
   Segmented,
   Tag,
-} from '@/components/ui';
+} from '@/components';
 import { useThemePreference } from '@/theme/app-theme';
 
 import { Section } from './section';

@@ -2,7 +2,7 @@ import type { HabitListDay, ISODate } from '@daycraft/domain';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { TextButton } from '@/components/ui';
+import { TextButton } from '@/components';
 import { DateHeader } from '@/features/plan/date-header';
 import { MonthPickerTarget } from '@/features/plan/month-picker-target';
 import { ProgressRing } from '@/features/plan/progress-ring';

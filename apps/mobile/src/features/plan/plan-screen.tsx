@@ -20,11 +20,11 @@ import { router, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { TabRoute, useToast } from '@/components/ui';
-import { activityRepository, useDayActivities } from '@/data/activity-store';
-import { tapCheckIn, useCheckInsOn, useHabitsOn } from '@/data/habit-store';
+import { TabRoute, useToast } from '@/components';
+import { activityRepository, useDayActivities } from '@/data/activity/activity-store';
+import { tapCheckIn, useCheckInsOn, useHabitsOn } from '@/data/habits/habit-store';
 import { useHasOnboarded } from '@/features/onboarding/onboarding-store';
-import { askScope, ScopeAction, scopeToastSuffix } from '@/features/repeat/ask-scope';
+import { askScope, ScopeAction, scopeToastSuffix } from '@/features/activity/ask-scope';
 import { useNow } from '@/lib/use-now';
 import { useTopInset } from '@/lib/use-top-inset';
 

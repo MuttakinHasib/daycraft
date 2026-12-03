@@ -10,8 +10,8 @@ import {
 } from '@daycraft/domain';
 import { Pressable, Text, View } from 'react-native';
 
-import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components/ui';
-import { useCheckIns } from '@/data/habit-store';
+import { colorValue, Icon, inkClassOn, tintOn, useHueInks } from '@/components';
+import { useCheckIns } from '@/data/habits/habit-store';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/app-theme';
 
